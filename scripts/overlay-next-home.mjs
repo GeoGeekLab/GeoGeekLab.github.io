@@ -1,0 +1,46 @@
+// Run after all existing legacy build and QA steps, before uploading dist.
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const dist = path.join(root, 'dist');
+const next = path.join(root, 'next');
+const namespace = '/assets/geogeek-v1/';
+const required = ['index.html','about-logo.html'];
+const oldPages = ['lab.html','field-notes.html','atlas.html','elsewhere.html'];
+const read = file => fs.readFile(file, 'utf8');
+const oldHome = await read(path.join(dist, 'index.html'));
+if (oldHome.includes('data-geogeek-edition="next-v1"')) throw new Error('Run against a fresh legacy build.');
+for (const page of oldPages) await fs.access(path.join(dist, page));
+const newPages = new Map();
+for (const page of required) {
+  let html = await read(path.join(next, page));
+  if (!html.includes('desktop-gate') || !html.includes('href="/legacy/"')) throw new Error('Missing edition gate or link: '+page);
+  html = html.replace(/\b(href|src)="assets\/([^"\s]+)"/g, (_, attr, asset) => attr+'="'+namespace+asset+'"');
+  html = html.replace(/<html\b/i, '<html data-geogeek-edition="next-v1"');
+  for (const match of html.matchAll(/\b(?:href|src)="\/assets\/geogeek-v1\/([^"?#]+)(?:[?#][^"]*)?"/g)) await fs.access(path.join(next, 'assets', match[1]));
+  newPages.set(page, html);
+}
+const target = path.join(dist, 'assets', 'geogeek-v1');
+const legacy = path.join(dist, 'legacy');
+await fs.mkdir(target, { recursive: false });
+await fs.mkdir(legacy, { recursive: false });
+await fs.cp(path.join(next,'assets'), target, { recursive: true, errorOnExist: true, force: false });
+await fs.copyFile(path.join(next,'THIRD-PARTY-NOTICES.md'),path.join(target,'THIRD-PARTY-NOTICES.md'));
+const oldHomeHref = html => html.replace(/(<a\b[^>]*?\bhref=)(["'])(?:\/)?index\.html(?=\2|#)/gi, '$1$2/legacy/');
+let archive = oldHomeHref(oldHome);
+if (/<base\b/i.test(archive)) throw new Error('Legacy homepage already has a base URL; inspect before migrating.');
+archive = archive.replace(/<head\b[^>]*>/i, '$&\n<base href="/">');
+archive = archive.replace(/(<a\b[^>]*?\bhref=)(["'])#/gi, '$1$2/legacy/#');
+if (/<\/footer>/i.test(archive)) archive = archive.replace(/<\/footer>/i, '<a href="/">Explore the new GeoGeek ↗</a></footer>');
+else throw new Error('Legacy homepage footer not found.');
+await fs.writeFile(path.join(legacy,'index.html'),archive);
+// Keep old content and science routes at their original URLs. Only change home links in four legacy landing pages.
+for (const page of oldPages) {
+  const file = path.join(dist,page);
+  const html = await read(file);
+  const updated = oldHomeHref(html);
+  if (updated !== html) await fs.writeFile(file,updated);
+}
+for (const [page,html] of newPages) await fs.writeFile(path.join(dist,page),html);
+console.log('GeoGeek next homepage overlay complete; old homepage at /legacy/, original science/content URLs retained.');

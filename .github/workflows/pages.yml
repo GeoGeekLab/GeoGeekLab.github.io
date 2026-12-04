@@ -136,6 +136,10 @@ jobs:
         run: npx playwright test -c playwright.config.mjs tests/browser/water-v102-uncertainty.spec.mjs tests/browser/water-v102-physics.spec.mjs tests/browser/water-v102-atm-sensor.spec.mjs tests/browser/water-v102-analysis.spec.mjs tests/browser/water-v102-integration.spec.mjs --project=desktop-chromium --project=mobile-chromium --workers=2
       - name: ORIENT release browsers
         run: npm run qa:orient:release-browser
+      - name: Assemble new homepage and preserve legacy edition
+        run: node scripts/overlay-next-home.mjs
+      - name: Verify final homepage artifact
+        run: node scripts/verify-next-home.mjs
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
