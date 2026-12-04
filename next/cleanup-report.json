@@ -1,0 +1,16 @@
+{
+  "source": "geogeek_celestial_hero_v19(1).html",
+  "release": "v1.0.0",
+  "source_html_bytes": 686954,
+  "release_html_bytes": 440385,
+  "css_before_chars": 80946,
+  "css_after_chars": 59406,
+  "old_stylesheet_blocks": 9,
+  "new_stylesheet_files": 2,
+  "removed_dead_selectors": 166,
+  "removed_redundant_declarations": 343,
+  "legacy_js_preserved": "Existing site, map, scale, geolocation and country interactions remain; only split into maintained files.",
+  "added_route": "about-logo.html",
+  "entry": "second-screen profile: About the logo",
+  "status": "Browser and static checks passed: home layout parity, Commons city/country controls, manual distance, and desktop/mobile About page."
+}
