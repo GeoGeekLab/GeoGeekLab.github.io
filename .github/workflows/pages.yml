@@ -14,139 +14,31 @@ concurrency:
 
 jobs:
   build:
-    # Playwright 1.55.1 does not support the ubuntu-26.04 image behind ubuntu-latest.
-    # Keep the release runner aligned with the passing quality workflow.
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/quality-core.yml
+    with:
+      release: true
+  publish:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    needs: build
     steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/download-artifact@v4
         with:
-          node-version: 24
-      - name: Verify recovery and preview contracts
-        run: node --test tests/data-supply/*.test.mjs
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-      - name: Prime data supply from live Pages
-        run: node scripts/prime-data-supply-from-live.mjs
-      - name: Materialize pinned reference supply
-        run: node scripts/prepare-data-references.mjs
-      - name: Refresh data supply for deploy
-        run: node scripts/update-data-supply.mjs
-      - name: Prepare Lab raster
-        run: |
-          mkdir -p site/assets/lab
-          curl --fail --location --retry 3 \
-            --output site/assets/lab/sentinel2.jpg \
-            https://raw.githubusercontent.com/GlobalFishingWatch/frontend/d43ab35fa2ccff9e4b5e22729190defe30e03b72/apps/platform/public/images/layer-library/sentinel2.jpg
-          test -s site/assets/lab/sentinel2.jpg
-          node scripts/verify-lab-cache-contract.mjs
-      - name: Verify data supply runtime and snapshots
-        env:
-          DATA_SUPPLY_REQUIRE_REFERENCES: '1'
-          DATA_SUPPLY_REQUIRE_LAST_KNOWN_GOOD: '1'
-        run: |
-          test -s site/core/data-supply.js
-          test -s site/core/provider-stability.js
-          test -s site/core/observatory-entry.js
-          test -s site/data/supply-registry.js
-          test -s site/orbital/orbital-engine.js
-          test -s site/orbital/orbit-worker.js
-          test -s site/orbital/orbit-catalog-source.js
-          test -s site/orbital/orbital-enhancements-v3.js
-          test -s site/orbital/orbital-lab-v3.css
-          test -s site/orbital/data/active.json
-          test -s site/orbital/data/active.meta.json
-          grep -F 'unified-supply-v2' site/orbital/orbit-catalog-source.js
-          grep -F '0b9a6ceb0a7032713abd9460ac1e995a9c60cd1e' site/core/provider-stability.js
-          grep -F 'www.spaceweather.gov/products/aurora-30-minute-forecast' site/core/provider-stability.js
-          ! grep -in '\bDEMO\b' site/orbital/orbital-engine.js site/orbital/orbit-worker.js
-          node scripts/verify-data-supply.mjs
-      - name: Install release browser tools
-        run: |
-          npm ci
-          npx playwright install --with-deps chromium firefox webkit
-      - name: Install responsive image optimizer
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends imagemagick
-          convert -version
-      - name: Capture real Lab previews
-        run: node scripts/capture-lab-previews.mjs
-      - name: Verify real Lab previews
-        run: node scripts/verify-lab-previews.mjs
-      - name: Build
-        run: node scripts/build.mjs
-      - name: Verify published Lab preview assets
-        run: |
-          node scripts/verify-lab-previews.mjs --dist
-          node scripts/verify-water-quiet-release.mjs --dist
-      - name: Verify World v12 release cache contract
-        run: node scripts/verify-world-v12-release.mjs
-      - name: Verify ORIENT release assets
-        run: |
-          test -s dist/play/orient/data/places.v1.json
-          test -s dist/play/orient/data/relations.v1.json
-          test -s dist/play/orient/orient-content.js
-          test -s dist/play/orient/orient-session.js
-          test -s dist/play/orient/orient-adaptation-guard.js
-          test -s dist/play/orient/orient-state.js
-          test -s dist/play/orient/orient-storage.js
-          test -s dist/play/orient/orient-feedback.js
-          test -s dist/play/orient/orient-trace-view.js
-          test -s dist/play/orient/orient-trace-enhancer.js
-          test -s dist/play/orient/orient-ergonomics.js
-          test -s dist/play/orient/orient-ergonomics.css
-          test -s dist/play/orient/orient.css
-          node scripts/verify-lab-cache-contract.mjs --dist
-          grep -E "lab-real-previews\.js\?v=capture-[0-9a-f]{12}" dist/lab.html
-          grep -F 'orient-state.js?v=20261003f' dist/play/play-runtime.js
-          grep -F 'orient-storage.js?v=20261003f' dist/play/play-runtime.js
-          grep -F 'orient-session.js?v=20261003f' dist/play/play-runtime.js
-          grep -F 'orient-adaptation-guard.js?v=20261003f' dist/play/play-runtime.js
-          grep -F 'orient.js?v=20261010-step09a' dist/play/play-runtime.js
-          grep -F 'orient-feedback.js?v=20261003g' dist/play/play-runtime.js
-          grep -F 'orient-trace-view.js?v=20261003h' dist/play/play-runtime.js
-          grep -F 'orient-trace-enhancer.js?v=20261003h' dist/play/play-runtime.js
-          grep -F 'orient-ergonomics.js?v=20261003i' dist/play/play-runtime.js
-          grep -F 'orient.css?v=20261003h' dist/play/play-runtime.js
-          grep -F 'orient-ergonomics.css?v=20261003i' dist/play/orient/orient-ergonomics.js
-      - name: Verify Field Note bodies
-        run: node scripts/verify-field-note-pages.mjs
-      - name: QA
-        run: |
-          node scripts/verify-water-rt-reference.mjs
-          node --test tests/water/*.test.mjs
-          node --test site/water/workbench-v10-2/tests/ui-foundation.test.mjs
-          node --test site/water/workbench-v10-2/tests/ui-components.test.mjs
-          node --test site/water/workbench-v10-2/tests/rt-ui.test.mjs
-          node --test site/water/workbench-v10-2/tests/bootstrap-order.test.mjs
-          node --test site/water/workbench-v10-2/tests/uncertainty-ui.test.mjs
-          node --test site/water/workbench-v10-2/tests/physics-ui.test.mjs
-          node --test site/water/workbench-v10-2/tests/atm-sensor-ui.test.mjs
-          node --test site/water/workbench-v10-2/tests/analysis-ui.test.mjs
-          node --test site/water/workbench-v10-2/tests/integration-ui.test.mjs
-          node scripts/qa.mjs
-          node --test tests/orbit/orbit-ui-contract.test.mjs
-          node scripts/verify-play-live-release.mjs --local
-      - name: Water V10.2 UI release browsers (desktop and mobile Chromium)
-        run: npx playwright test -c playwright.config.mjs tests/browser/water-v102-foundation.spec.mjs tests/browser/water-v102-components.spec.mjs tests/browser/water-quiet-workspace.spec.mjs tests/browser/water-v102-rt.spec.mjs --project=desktop-chromium --project=mobile-chromium --workers=2
-      - name: Water V10.2 Stages 5–7 release browsers (desktop and mobile Chromium)
-        run: npx playwright test -c playwright.config.mjs tests/browser/water-v102-uncertainty.spec.mjs tests/browser/water-v102-physics.spec.mjs tests/browser/water-v102-atm-sensor.spec.mjs tests/browser/water-v102-analysis.spec.mjs tests/browser/water-v102-integration.spec.mjs --project=desktop-chromium --project=mobile-chromium --workers=2
-      - name: ORIENT release browsers
-        run: npm run qa:orient:release-browser
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
+          name: ci-release
+          path: dist
+      - name: Verify artifact provenance
+        run: test "$(cat dist/release-sha.txt)" = "$GITHUB_SHA"
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
-
   deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
+    needs: publish
     permissions:
       pages: write
       id-token: write
@@ -167,6 +59,29 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Verify public new homepage, logo and legacy edition
+        env:
+          BASE_URL: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          base="${BASE_URL%/}"
+          for attempt in $(seq 1 12); do
+            if curl -fsSL -H 'Cache-Control: no-cache' "$base/release-sha.txt?check=$GITHUB_SHA" -o /tmp/geogeek-sha &&
+               test "$(cat /tmp/geogeek-sha)" = "$GITHUB_SHA" &&
+               curl -fsSL "$base/?check=$GITHUB_SHA" -o /tmp/geogeek-home &&
+               grep -Fq 'data-geogeek-edition="next-v1"' /tmp/geogeek-home &&
+               curl -fsSL "$base/about-logo.html?check=$GITHUB_SHA" -o /tmp/geogeek-logo &&
+               grep -Fq 'data-geogeek-edition="next-v1"' /tmp/geogeek-logo &&
+               curl -fsSL "$base/legacy/?check=$GITHUB_SHA" -o /tmp/geogeek-legacy &&
+               grep -Fq '<base href="/">' /tmp/geogeek-legacy &&
+               ! grep -Fq 'data-geogeek-edition="next-v1"' /tmp/geogeek-legacy; then
+              echo "Exact release SHA and public editions verified."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Public homepage or release SHA is not current."
+          exit 1
       - name: Verify public Lab preview images
         env:
           BASE_URL: ${{ needs.deploy.outputs.page_url }}
