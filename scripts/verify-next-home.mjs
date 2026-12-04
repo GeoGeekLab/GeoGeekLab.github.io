@@ -11,8 +11,9 @@ const server = createServer(async (req,res) => {
     let file = path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
     if (file!==root && !file.startsWith(root+path.sep)) throw new Error('outside root');
     if ((await fs.stat(file)).isDirectory()) file=path.join(file,'index.html');
+    const content=await fs.readFile(file);
     res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});
-    res.end(await fs.readFile(file));
+    res.end(content);
   } catch { res.writeHead(404); res.end('Not found'); }
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));

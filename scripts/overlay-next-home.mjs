@@ -1,4 +1,4 @@
-// Run after all existing legacy build and QA steps, before uploading dist.
+// Assemble the final release artifact from a clean legacy build.
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,10 +23,6 @@ for (const page of required) {
 }
 const target = path.join(dist, 'assets', 'geogeek-v1');
 const legacy = path.join(dist, 'legacy');
-await fs.mkdir(target, { recursive: false });
-await fs.mkdir(legacy, { recursive: false });
-await fs.cp(path.join(next,'assets'), target, { recursive: true, errorOnExist: true, force: false });
-await fs.copyFile(path.join(next,'THIRD-PARTY-NOTICES.md'),path.join(target,'THIRD-PARTY-NOTICES.md'));
 const oldHomeHref = html => html.replace(/(<a\b[^>]*?\bhref=)(["'])(?:\/)?index\.html(?=\2|#)/gi, '$1$2/legacy/');
 let archive = oldHomeHref(oldHome);
 if (/<base\b/i.test(archive)) throw new Error('Legacy homepage already has a base URL; inspect before migrating.');
@@ -34,6 +30,19 @@ archive = archive.replace(/<head\b[^>]*>/i, '$&\n<base href="/">');
 archive = archive.replace(/(<a\b[^>]*?\bhref=)(["'])#/gi, '$1$2/legacy/#');
 if (/<\/footer>/i.test(archive)) archive = archive.replace(/<\/footer>/i, '<a href="/">Explore the new GeoGeek ↗</a></footer>');
 else throw new Error('Legacy homepage footer not found.');
+// Validate both destinations before touching the build. fs.cp must create target.
+for (const destination of [target, legacy]) {
+  try {
+    await fs.lstat(destination);
+    throw new Error('Overlay destination already exists: '+destination);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+}
+await fs.access(path.join(next,'THIRD-PARTY-NOTICES.md'));
+await fs.cp(path.join(next,'assets'), target, { recursive: true, errorOnExist: true, force: false });
+await fs.copyFile(path.join(next,'THIRD-PARTY-NOTICES.md'),path.join(target,'THIRD-PARTY-NOTICES.md'));
+await fs.mkdir(legacy, { recursive: false });
 await fs.writeFile(path.join(legacy,'index.html'),archive);
 // Keep old content and science routes at their original URLs. Only change home links in four legacy landing pages.
 for (const page of oldPages) {
