@@ -32,7 +32,7 @@ jobs:
           node --check scripts/overlay-next-home.mjs
           node --check scripts/verify-next-home.mjs
           node --check scripts/verify-water-a12-public-preview.mjs
-          node --test tests/build/overlay-next-home.test.mjs tests/build/ci-scope.test.mjs tests/build/html-link-attributes.test.mjs
+          node --test tests/build/overlay-next-home.test.mjs tests/build/ci-scope.test.mjs tests/build/html-link-attributes.test.mjs tests/lab/lab-award-a10.test.mjs
       - name: Resolve affected modules
         id: scope
         env:
@@ -472,12 +472,10 @@ jobs:
           path: .award-submission
       - name: Lighthouse baseline
         run: npm run qa:lighthouse
-      - name: Verify award release candidate
-        run: node scripts/verify-award-release-candidate.mjs
-      - name: Upload award release candidate
+      - name: Upload award evidence for final verdict
         uses: actions/upload-artifact@v4
         with:
-          name: award-release-candidate
+          name: award-evidence
           if-no-files-found: error
           include-hidden-files: true
           path: .award-submission
@@ -502,7 +500,7 @@ jobs:
   gate:
     name: Quality gate
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 5
     if: always()
     needs: [plan, build, regression, targeted, a12, orient, award]
     steps:
@@ -532,3 +530,28 @@ jobs:
           fi
           if [[ "$SCOPE" = full || "$SCOPE" = play ]]; then test "$ORIENT" = success; else test "$ORIENT" = skipped; fi
           echo "All applicable checks passed for $SCOPE" >> "$GITHUB_STEP_SUMMARY"
+      - name: Checkout release verifier
+        if: needs.plan.outputs.scope == 'full'
+        uses: actions/checkout@v6
+      - name: Set up release verifier
+        if: needs.plan.outputs.scope == 'full'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Download validated award evidence
+        if: needs.plan.outputs.scope == 'full'
+        uses: actions/download-artifact@v4
+        with:
+          name: award-evidence
+          path: .award-submission
+      - name: Verify award release candidate
+        if: needs.plan.outputs.scope == 'full'
+        run: node scripts/verify-award-release-candidate.mjs
+      - name: Upload award release candidate
+        if: needs.plan.outputs.scope == 'full'
+        uses: actions/upload-artifact@v4
+        with:
+          name: award-release-candidate
+          if-no-files-found: error
+          include-hidden-files: true
+          path: .award-submission

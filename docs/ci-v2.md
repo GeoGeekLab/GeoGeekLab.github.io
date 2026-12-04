@@ -11,3 +11,5 @@
 - Initial target: preflight < 1 minute, build < 5 minutes, full PR 6–10 minutes, targeted 3–5 minutes, excluding runner queue. These are targets, not benchmarks. Keep the quality status required in repository branch protection. Do not bypass failed gates.
 
 Rollback: revert the CI v2 commit on a branch and verify with PR CI. Do not revert the homepage overlay fix independently unless reverting the homepage release.
+
+Award evidence is collected alongside browser regression. The full release-readiness verdict is issued only by the final gate after all four Chromium shards, Lighthouse and other required checks succeed. A targeted Water PR collects and validates Lighthouse evidence but does not claim full browser release readiness. Every main release requires the full verdict.
