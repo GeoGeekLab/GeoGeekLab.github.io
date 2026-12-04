@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
+import { htmlLinkAttributes } from './html-link-attributes.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -57,9 +58,8 @@ for (const file of htmlFiles) {
     continue;
   }
 
-  const attrPattern = /\b(?:href|src)\s*=\s*(["'])(.*?)\1/gi;
-  for (const match of html.matchAll(attrPattern)) {
-    const raw = match[2].trim();
+  for (const value of htmlLinkAttributes(html)) {
+    const raw = value.trim();
     if (!raw || raw.startsWith('#') || /^(?:mailto:|tel:|javascript:|data:|blob:)/i.test(raw)) continue;
 
     let resolved;
