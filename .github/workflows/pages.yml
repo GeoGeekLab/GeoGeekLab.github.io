@@ -139,7 +139,9 @@ jobs:
       - name: Assemble new homepage and preserve legacy edition
         run: node scripts/overlay-next-home.mjs
       - name: Verify final homepage artifact
-        run: node scripts/verify-next-home.mjs
+        run: |
+          node scripts/check-links.mjs
+          node scripts/verify-next-home.mjs
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:

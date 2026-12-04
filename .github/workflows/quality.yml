@@ -224,6 +224,13 @@ jobs:
           include-hidden-files: true
           path: .award-submission
 
+      - name: Assemble next edition and preserve legacy homepage
+        run: node scripts/overlay-next-home.mjs
+      - name: Verify final next edition links and browser behavior
+        run: |
+          node scripts/check-links.mjs
+          node scripts/verify-next-home.mjs
+
       - name: Upload quality reports
         if: always()
         uses: actions/upload-artifact@v4
