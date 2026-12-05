@@ -32,7 +32,7 @@ jobs:
           node --check scripts/overlay-next-home.mjs
           node --check scripts/verify-next-home.mjs
           node --check scripts/verify-water-a12-public-preview.mjs
-          node --test tests/build/overlay-next-home.test.mjs tests/build/ci-scope.test.mjs tests/build/html-link-attributes.test.mjs tests/lab/lab-award-a10.test.mjs
+          node --test tests/build/overlay-next-home.test.mjs tests/build/ci-scope.test.mjs tests/build/html-link-attributes.test.mjs tests/lab/lab-award-a10.test.mjs tests/build/pages-publication.test.mjs
       - name: Resolve affected modules
         id: scope
         env:
@@ -181,15 +181,8 @@ jobs:
       - name: Snapshot validated legacy build
         run: |
           tar -czf ci-legacy.tar.gz dist site
-      - name: Assemble next edition and preserve legacy homepage
-        run: node scripts/overlay-next-home.mjs
-      - name: Verify final next edition links and browser behavior
-        run: |
-          node scripts/check-links.mjs
-          node scripts/verify-next-home.mjs
-      - name: Stamp exact release commit
-        run: |
-          printf "%s\n" "$GITHUB_SHA" > dist/release-sha.txt
+      - name: Finalize and validate Pages artifact
+        run: bash scripts/finalize-pages.sh
       - uses: actions/upload-artifact@v4
         with:
           name: ci-legacy
