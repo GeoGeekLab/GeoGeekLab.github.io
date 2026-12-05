@@ -13,3 +13,7 @@
 Rollback: revert the CI v2 commit on a branch and verify with PR CI. Do not revert the homepage overlay fix independently unless reverting the homepage release.
 
 Award evidence is collected alongside browser regression. The full release-readiness verdict is issued only by the final gate after all four Chromium shards, Lighthouse and other required checks succeed. A targeted Water PR collects and validates Lighthouse evidence but does not claim full browser release readiness. Every main release requires the full verdict.
+
+## Scheduled data refresh
+
+Both production publishers (push-to-main and data refresh) must call the same finalizer and public edition verifier. The data refresh only skips a deployment if the data fingerprint is unchanged AND the currently public SHA, new homepage, Logo page and legacy entry all match. This prevents a previous bad deployment from being treated as current. The scheduled workflow retains its data checks and runs Chromium homepage verification on the final artifact before upload. The publication contract test inventories all direct Pages deploy workflows.

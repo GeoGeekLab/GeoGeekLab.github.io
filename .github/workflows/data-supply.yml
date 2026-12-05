@@ -14,7 +14,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
       changed: ${{ steps.delta.outputs.changed }}
@@ -26,7 +27,7 @@ jobs:
         with:
           node-version: 24
       - name: Verify recovery and preview contracts
-        run: node --test tests/data-supply/*.test.mjs
+        run: node --test tests/data-supply/*.test.mjs tests/build/pages-publication.test.mjs tests/build/overlay-next-home.test.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Prime from currently deployed data supply
@@ -51,12 +52,12 @@ jobs:
           BEFORE: ${{ steps.before.outputs.fingerprint }}
         run: |
           after=$(node scripts/data-supply-fingerprint.mjs)
-          if [ "$BEFORE" = "$after" ]; then
+          if [ "$BEFORE" = "$after" ] && BASE_URL=https://geogeeklab.github.io/ bash scripts/verify-public-edition.sh --once; then
             echo 'changed=false' >> "$GITHUB_OUTPUT"
             echo 'Published data supply is already current; deployment is unnecessary.'
           else
             echo 'changed=true' >> "$GITHUB_OUTPUT"
-            echo "Data supply changed: $BEFORE -> $after"
+            echo "Data supply changed or public release needs repair: $BEFORE -> $after"
           fi
       - name: Reuse current Lab preview assets
         if: steps.delta.outputs.changed == 'true'
@@ -93,6 +94,12 @@ jobs:
           test -s dist/core/provider-stability.js
           test -s dist/core/observatory-entry.js
           node scripts/qa.mjs
+      - name: Install homepage browser verifier
+        if: steps.delta.outputs.changed == 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Finalize and validate Pages artifact
+        if: steps.delta.outputs.changed == 'true'
+        run: bash scripts/finalize-pages.sh
       - name: Upload Pages artifact
         if: steps.delta.outputs.changed == 'true'
         uses: actions/upload-pages-artifact@v4
@@ -127,6 +134,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Verify public new homepage, logo and legacy edition
+        env:
+          BASE_URL: ${{ needs.deploy.outputs.page_url }}
+        run: bash scripts/verify-public-edition.sh
       - name: Verify refreshed public Observatory supply
         env:
           BASE_URL: ${{ needs.deploy.outputs.page_url }}

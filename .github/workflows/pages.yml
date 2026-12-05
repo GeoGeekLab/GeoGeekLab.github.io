@@ -62,26 +62,7 @@ jobs:
       - name: Verify public new homepage, logo and legacy edition
         env:
           BASE_URL: ${{ needs.deploy.outputs.page_url }}
-        run: |
-          set -euo pipefail
-          base="${BASE_URL%/}"
-          for attempt in $(seq 1 12); do
-            if curl -fsSL -H 'Cache-Control: no-cache' "$base/release-sha.txt?check=$GITHUB_SHA" -o /tmp/geogeek-sha &&
-               test "$(cat /tmp/geogeek-sha)" = "$GITHUB_SHA" &&
-               curl -fsSL "$base/?check=$GITHUB_SHA" -o /tmp/geogeek-home &&
-               grep -Fq 'data-geogeek-edition="next-v1"' /tmp/geogeek-home &&
-               curl -fsSL "$base/about-logo.html?check=$GITHUB_SHA" -o /tmp/geogeek-logo &&
-               grep -Fq 'data-geogeek-edition="next-v1"' /tmp/geogeek-logo &&
-               curl -fsSL "$base/legacy/?check=$GITHUB_SHA" -o /tmp/geogeek-legacy &&
-               grep -Fq '<base href="/">' /tmp/geogeek-legacy &&
-               ! grep -Fq 'data-geogeek-edition="next-v1"' /tmp/geogeek-legacy; then
-              echo "Exact release SHA and public editions verified."
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "::error::Public homepage or release SHA is not current."
-          exit 1
+        run: bash scripts/verify-public-edition.sh
       - name: Verify public Lab preview images
         env:
           BASE_URL: ${{ needs.deploy.outputs.page_url }}
