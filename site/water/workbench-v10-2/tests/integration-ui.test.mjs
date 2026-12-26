@@ -3,12 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import { addDeferToClassicLocalScripts as defer, accidentalBlockingLocalScripts, isDeclaredWaterV102SyncDependency } from '../../../../scripts/script-delivery.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const repo=path.resolve(root,'../../..');
 const app=fs.readFileSync(path.join(root,'app/index.html'),'utf8');
-const perf=fs.readFileSync(path.join(repo,'scripts/postbuild-performance.mjs'),'utf8');
-const perfQa=fs.readFileSync(path.join(repo,'scripts/qa-performance.mjs'),'utf8');
 const src=app.slice(app.indexOf('const __factories='),app.indexOf('</script>',app.indexOf('const __factories=')));
 const req=new Function(src.replace("__require('main.js');","return __require;"))();
 const critical=[
@@ -30,9 +29,6 @@ test('Stage 5–7 integration retains all nine stable tab/plot contracts and sch
   assert.ok(req(module),'missing '+module);
 });
 test('Stage 5–7 all four critical external view scripts execute before inline app bundle in deployed build',()=>{
- const first=perf.indexOf('function isIntentionalSyncBootstrap('),last=perf.indexOf('function addConnectionHints(',first);
- assert.ok(first>=0&&last>first);
- const defer=new Function(perf.slice(first,last)+'return addDeferToClassicLocalScripts;')();
  const transformed=defer(app),boot=transformed.indexOf('const __factories=');
  for(const [name,asset] of critical){
   const tag='<script data-geogeek-sync-dependency="'+name+'" src="../'+asset+'"></script>';
@@ -45,18 +41,14 @@ test('Stage 5–7 all four critical external view scripts execute before inline 
  assert.match(defer('<script src="../noncritical.js"></script>'),/\bdefer\b/);
 });
 test('Stage 5–7 performance QA permits only exact named and matching local view scripts',()=>{
- const start=perfQa.indexOf('function executableScripts('),end=perfQa.indexOf('function googleFontLinks(',start);
- assert.ok(start>=0&&end>start);
- const fn=new Function("function isIntentionalSyncBootstrap(src){return /ux-preinit\\.js/.test(src)}\n"+
-  perfQa.slice(start,end)+'return {accidentalBlockingLocalScripts,isDeclaredWaterV102SyncDependency};')();
  for(const [name,asset] of critical){
   const attrs=' data-geogeek-sync-dependency="'+name+'" src="../'+asset+'"';
-  assert.equal(fn.isDeclaredWaterV102SyncDependency(attrs,'../'+asset),true,name);
+  assert.equal(isDeclaredWaterV102SyncDependency(attrs,'../'+asset),true,name);
  }
  const bad='<script data-geogeek-sync-dependency="water-v102-physics" src="../totally-unrelated.js"></script>';
- assert.equal(fn.accidentalBlockingLocalScripts(bad).length,1,'must not permit arbitrary marked scripts');
- const transformed=new Function(perf.slice(perf.indexOf('function isIntentionalSyncBootstrap('),perf.indexOf('function addConnectionHints('))+'return addDeferToClassicLocalScripts;')()(app);
- assert.equal(fn.accidentalBlockingLocalScripts(transformed).length,0,'generated app is compliant');
+ assert.equal(accidentalBlockingLocalScripts(bad).length,1,'must not permit arbitrary marked scripts');
+ const transformed=defer(app);
+ assert.equal(accidentalBlockingLocalScripts(transformed).length,0,'generated app is compliant');
 });
 test('Stage 5–7 own presentation entrypoints do not edit upstream science modules',()=>{
  for(const [name,asset] of critical){

@@ -2,40 +2,17 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { accidentalBlockingLocalScripts } from './script-delivery.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const read = file => fs.readFile(path.join(dist, file), 'utf8');
 const exists = file => fs.access(path.join(dist, file)).then(() => true).catch(() => false);
-const isIntentionalSyncBootstrap = src => /(?:^|\/)ux-preinit\.js(?:[?#].*)?$/i.test(src);
 
 let failures = 0;
 function check(ok, label) {
   if (ok) console.log(`✓ ${label}`);
   else { failures += 1; console.error(`✗ ${label}`); }
-}
-
-function executableScripts(html) {
-  return [...html.matchAll(/<script\b([^>]*)><\/script>/gi)].flatMap(match => {
-    const attrs = match[1];
-    const source = attrs.match(/(?:^|\s)src\s*=\s*(['"])([^'"]+)\1/i);
-    return source ? [{ attrs, src: source[2] }] : [];
-  });
-}
-
-function isDeclaredWaterV102SyncDependency(attrs, src) {
-  const declared=attrs.match(/\bdata-geogeek-sync-dependency\s*=\s*(['"])water-v102-(physics|atm-sensor|analysis|uncertainty)\1/i);
-  return Boolean(declared && new RegExp('(?:^|/)v102-'+declared[2]+'-views\\.js(?:[?#].*)?$','i').test(src));
-}
-
-function accidentalBlockingLocalScripts(html) {
-  return executableScripts(html).filter(({ attrs, src }) =>
-    !/^(?:https?:)?\/\//i.test(src) &&
-    !isIntentionalSyncBootstrap(src) &&
-    !isDeclaredWaterV102SyncDependency(attrs, src) &&
-    !/\b(?:defer|async)\b/i.test(attrs) &&
-    !/\btype\s*=\s*(['"])module\1/i.test(attrs)
-  );
 }
 
 function hasStableFontContract(html, workbench = false) {

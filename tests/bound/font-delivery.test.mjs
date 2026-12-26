@@ -48,6 +48,8 @@ test('production font pass replaces optional async delivery with one stable swap
     assert.equal(count(outputHtml, /href="\/assets\/fonts\/site.css" data-geogeek-fonts="stable"/g), 1);
     const fonts = await readFile(path.join(dist, 'assets/fonts/site.css'), 'utf8');
     assert.match(fonts, /font-display:swap/);
+    const sans = fonts.split('}').filter(rule=>rule.includes('instrument-sans-latin-wght-normal.woff2'));
+    assert.deepEqual(sans.map(rule=>rule.match(/font-weight:([^;]+)/)[1]), ['400','500','600','700']);
     assert.doesNotMatch(fonts, /https:|font-display:optional/);
     for (const [,name] of fonts.matchAll(/url\(([^)]+)\)/g)) {
       const bytes = await readFile(path.join(dist, 'assets/fonts', name));

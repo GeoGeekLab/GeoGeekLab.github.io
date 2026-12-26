@@ -24,7 +24,17 @@ export async function publishFonts(dist) {
       for (const [,name] of files) {
         await fs.copyFile(path.join(source, 'files', name), path.join(target, name));
       }
-      sheets.push(css.replaceAll('./files/', '').replaceAll(" Variable'", "'"));
+      const local = css.replaceAll('./files/', '').replaceAll(" Variable'", "'");
+      // Preserve the original weight stops. An intermediate request such as 650
+      // should still match 700. All four faces share one file per subset.
+      if (variant === 'wght') {
+        if (!local.includes('font-weight: 400 700;')) throw new Error('Unexpected Instrument Sans range');
+        for (const weight of [400, 500, 600, 700]) {
+          sheets.push(local.replaceAll('font-weight: 400 700;', 'font-weight: ' + weight + ';'));
+        }
+      } else {
+        sheets.push(local);
+      }
     }
   }
   const css = sheets.join('\n').replace(/\s+/g, ' ').replace(/ *([{}:;,]) */g, '$1');
