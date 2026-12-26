@@ -44,22 +44,24 @@ test('production font pass replaces optional async delivery with one stable swap
     const outputHtml = await readFile(path.join(dist, 'index.html'), 'utf8');
     const outputCss = await readFile(path.join(dist, 'styles.css'), 'utf8');
 
-    assert.equal(count(outputHtml, /https:\/\/fonts\.googleapis\.com\/css2/g), 1);
-    assert.match(outputHtml, /data-geogeek-fonts="stable"/);
-    assert.match(outputHtml, /display=swap/);
-    assert.doesNotMatch(outputHtml, /display=optional/);
-    assert.doesNotMatch(outputHtml, /data-geogeek-fonts="async"/);
-    assert.doesNotMatch(outputHtml, /media="print"/);
-    assert.doesNotMatch(outputHtml, /onload="this\.media='all'"/);
-    assert.match(outputHtml, /rel="preconnect" href="https:\/\/fonts\.googleapis\.com"/);
-    assert.match(outputHtml, /rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin/);
-
+    assert.doesNotMatch(outputHtml, /fonts\.(googleapis|gstatic)\.com|data-geogeek-fonts="async"|media="print"/);
+    assert.equal(count(outputHtml, /href="\/assets\/fonts\/site.css" data-geogeek-fonts="stable"/g), 1);
+    const fonts = await readFile(path.join(dist, 'assets/fonts/site.css'), 'utf8');
+    assert.match(fonts, /font-display:swap/);
+    assert.doesNotMatch(fonts, /https:|font-display:optional/);
+    for (const [,name] of fonts.matchAll(/url\(([^)]+)\)/g)) {
+      const bytes = await readFile(path.join(dist, 'assets/fonts', name));
+      assert.equal(bytes.toString('ascii',0,4), 'wOF2');
+    }
     assert.doesNotMatch(outputCss, /fonts\.googleapis\.com/);
     assert.doesNotMatch(outputCss, /display=optional/);
 
     const waterHtml = await readFile(path.join(workbench, 'index.html'), 'utf8');
     assert.match(waterHtml, /data-geogeek-fonts="optional-workbench"/);
-    assert.match(waterHtml, /display=optional/);
+    assert.equal(count(waterHtml, /\/assets\/fonts\/workbench.css/g), 2);
+    const optional = await readFile(path.join(dist, 'assets/fonts/workbench.css'), 'utf8');
+    assert.match(optional, /font-display:optional/);
+    assert.doesNotMatch(optional, /font-display:swap/);
     assert.doesNotMatch(waterHtml, /display=swap/);
     assert.match(waterHtml, /media="print" onload="this.media='all'"/);
     assert.match(waterHtml, /<noscript><link rel="stylesheet"/);

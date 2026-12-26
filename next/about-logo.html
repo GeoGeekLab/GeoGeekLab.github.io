@@ -1,19 +1,17 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <meta content="#07110e" name="theme-color"/>
 <meta content="The philosophy and geometry behind the GeoGeek logo: Wei Ji, the I Ching, and spatial intelligence." name="description"/>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Newsreader:ital,wght@0,400;0,500;1,400&amp;display=swap" rel="stylesheet"/>
 <link href="assets/favicon-dark.png" rel="icon" sizes="64x64" type="image/png"/>
 <link href="assets/favicon-light.png" media="(prefers-color-scheme:dark)" rel="icon" sizes="64x64" type="image/png"/>
 <link href="assets/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
 <link href="assets/about-logo.css" rel="stylesheet"/>
 <title>About the Logo — GeoGeek</title>
+<link rel="preload" href="assets/about-chrome.js" as="script" media="(min-width:768px)">
+<link rel="stylesheet" href="/assets/fonts/site.css" data-geogeek-fonts="stable">
 </head>
 <body>
 <section class="desktop-gate" aria-labelledby="desktopOnlyTitle" role="main">
@@ -25,7 +23,6 @@
 <a class="skip-link" href="#about-main">Skip to content</a>
 <header class="about-header">
 <a aria-label="GeoGeek — back to home" class="brand" href="index.html#home" id="brandHome"><img alt="" aria-hidden="true" class="brand-symbol" height="26" src="assets/geogeek-symbol-white.png" width="30"/><span class="brand-label">GeoGeek</span></a>
-
 <nav aria-label="Primary navigation" class="desktop-nav"><a href="/lab.html">Lab</a><a href="/field-notes.html">Field Notes</a><a href="/atlas.html">Atlas</a><a href="/elsewhere.html">Elsewhere</a></nav><button aria-controls="aboutMobileNav" aria-expanded="false" aria-label="Open navigation" class="menu-toggle" id="aboutMenuToggle" type="button"><span></span><span></span></button></header><nav aria-label="Mobile navigation" class="mobile-nav" hidden="" id="aboutMobileNav"><a href="/lab.html">Lab<span aria-hidden="true">↗</span></a><a href="/field-notes.html">Field Notes<span aria-hidden="true">↗</span></a><a href="/atlas.html">Atlas<span aria-hidden="true">↗</span></a><a href="/elsewhere.html">Elsewhere<span aria-hidden="true">↗</span></a></nav>
 <!-- Shared geographic instruments: scale follows the About page's three editorial sections. -->
 <aside aria-label="Information scale" class="scale" id="scale" tabindex="0">
@@ -55,12 +52,12 @@
 </div>
 <div aria-label="The Wei Ji hexagram and the GeoGeek symbol" class="symbol-comparison">
 <figure class="symbol-origin">
-<img alt="Wei Ji hexagram: six horizontal lines alternating between unbroken and broken forms" height="1024" loading="eager" src="assets/wei-ji-transparent.png" width="1024"/>
+<picture><source media="(max-width:767px)" srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="><img alt="Wei Ji hexagram: six horizontal lines alternating between unbroken and broken forms" height="1024" loading="eager" src="assets/wei-ji-transparent.png" width="1024"/></picture>
 <figcaption><span>64 / 未济</span><strong>Before Completion</strong></figcaption>
 </figure>
 <div aria-hidden="true" class="transformation-rule"><span>→</span></div>
 <figure class="symbol-evolved">
-<img alt="GeoGeek logo: six open, concentric arc forms derived from the Wei Ji geometry" height="1024" loading="eager" src="assets/geogeek-logo-transparent.png" width="1024"/>
+<picture><source media="(max-width:767px)" srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="><img alt="GeoGeek logo: six open, concentric arc forms derived from the Wei Ji geometry" height="1024" loading="eager" src="assets/geogeek-logo-transparent.png" width="1024"/></picture>
 <figcaption><span>GEOGEEK / SYMBOL</span><strong>Always Becoming</strong></figcaption>
 </figure>
 </div>
@@ -80,9 +77,8 @@
 </div>
 </div></div>
 </section>
-
 </main>
 <footer class="about-footer"><span>GeoGeek / The Mark · <a class="legacy-edition-link" href="/legacy/">Legacy edition ↗</a></span><a href="index.html#home">Return to GeoGeek <span aria-hidden="true">↗</span></a></footer>
-<script src="assets/desktop-bootstrap.js" data-page="about" defer></script>
+<script src="assets/desktop-bootstrap.js?v=2" data-page="about" defer></script>
 </body>
 </html>

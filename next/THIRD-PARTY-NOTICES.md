@@ -27,3 +27,7 @@ Note: This site's map contains Natural Earth generalized geographic features.
 Some country/region labels require editorial normalization. For countries with
 multiple official languages, this UI displays one representative local name,
 not an exhaustive list of all local-language forms.
+
+Distance calculations use geographiclib-geodesic (MIT). The deployed package
+includes geographiclib-LICENSE.txt. Fontsource supplies Instrument Sans,
+Newsreader and IBM Plex Mono. Their licenses accompany the fonts in /assets/fonts/.

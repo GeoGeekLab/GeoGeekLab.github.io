@@ -94,13 +94,13 @@ test('OBSERVATORY and PLAY ship genuine, loaded captures for all 13 cards', asyn
 });
 
 test('Unavailable captured images remain truthful and can be retried', async ({page}) => {
-  await page.route('**/assets/lab/previews/water.jpg*', route => route.abort());
+  await page.route('**/assets/lab/previews/water.*', route => route.abort());
   await page.goto('/lab.html', { waitUntil: 'domcontentloaded' });
   const visual = page.locator('#l13 .project-visual');
   await visual.scrollIntoViewIfNeeded();
   await expect(visual.locator('.lab-preview-retry')).toBeVisible({timeout:15000});
   await expect(visual.locator('.play-preview-svg')).toHaveCount(0);
-  await page.unroute('**/assets/lab/previews/water.jpg*');
+  await page.unroute('**/assets/lab/previews/water.*');
   await visual.locator('.lab-preview-retry').click();
   await expect(visual).toHaveAttribute('data-real-preview','water');
   await expect.poll(() => visual.locator('img').evaluate(node =>

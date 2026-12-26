@@ -34,15 +34,13 @@
     }
 
     scheduleIdle(() => {
-      let chain = Promise.resolve();
+      // Fetch concurrently. Dynamically inserted classic scripts with
+      // async=false still execute in document order, including after failures.
       for (const node of nodes) {
-        chain = chain.then(() => new Promise(resolve => {
-          const s = document.createElement('script');
-          s.src = node.dataset.idleSrc;
-          s.defer = true;
-          s.onload = s.onerror = resolve;
-          node.replaceWith(s);
-        }));
+        const script = document.createElement('script');
+        script.async = false;
+        script.src = node.dataset.idleSrc;
+        node.replaceWith(script);
       }
     });
   };

@@ -35,8 +35,8 @@ test('home discovery and local observation scope are explicit', async ({page}) =
   expect(size).toBeGreaterThanOrEqual(11);
 });
 
-test('Water remains visible when its optional remote font stylesheet fails', async ({page}) => {
-  await page.route('https://fonts.googleapis.com/**', route => route.abort());
+test('Water remains visible when its optional local font stylesheet fails', async ({page}) => {
+  await page.route('**/assets/fonts/workbench.css', route => route.abort());
   await page.goto('/water/workbench-v10-2/app/index.html?embed=1', {waitUntil:'domcontentloaded'});
   await expect(page.locator('[data-geogeek-fonts="optional-workbench"]')).toHaveCount(1);
   await expect(page.locator('html')).toHaveAttribute('data-geogeek-boot','ready');

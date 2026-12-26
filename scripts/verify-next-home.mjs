@@ -5,7 +5,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 const root = path.resolve('dist');
-const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
+const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const server = createServer(async (req,res) => {
   try {
     let file = path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
@@ -33,11 +33,30 @@ try {
       assert.equal(await page.locator('html').getAttribute('data-geogeek-edition'),'next-v1');
       assert.equal(await page.locator('.desktop-gate').isVisible(),width<768);
       assert.equal(await page.locator('main').isVisible(),width>=768);
+      assert(!requests.some(u=>!u.startsWith(base)), 'Unexpected third-party request on ' + route);
+      const mapRequest = url => /\/(commons-map\.svg|commons\.js|geographiclib-geodesic\.min\.js)(?:\?|$)/.test(url);
+      assert(!requests.some(mapRequest), 'Commons must stay off the first screen');
       if(width<768) {
+        assert(!requests.some(u=>/earth-hero|transparent\.png/.test(u)));
         assert(await page.locator('.desktop-gate a[href="/legacy/"]').isVisible());
-        assert(!requests.some(u=>/\/(?:site|commons|about-chrome)\.js$/.test(u)));
+        assert(!requests.some(u=>/\/(?:site|commons|about-chrome)\.js(?:\?|$)/.test(u)));
       } else if(route==='/') {
+        await page.waitForFunction(()=>document.documentElement.dataset.geogeekMotion);
+        assert(!requests.some(mapRequest), 'Desktop bootstrap eagerly fetched the map');
+        await page.locator('#fieldDepthControl').press('End');
         await page.waitForFunction(()=>document.querySelectorAll('#v12-city-select option').length>=30);
+        assert.equal(await page.locator('.v18-country-hit').count(),177);
+        assert.equal(await page.locator('#v18-country-select option').count(),178);
+        assert(await page.evaluate(()=>Boolean(window.geodesic?.Geodesic?.WGS84)));
+        await page.selectOption('#v18-country-select', 'China');
+        assert.equal(await page.locator('.v18-country-hit.is-selected').getAttribute('data-country'), 'China');
+        await page.click('#v18-country-clear');
+        await page.click('#v12-manual-toggle');
+        await page.fill('#v12-lat','30.5928');
+        await page.fill('#v12-lon','114.3055');
+        await page.click('#v12-manual-panel button');
+        assert.match(await page.textContent('#v12-result'), /same point/);
+        assert.equal(requests.filter(u=>u.endsWith('/commons-map.svg')).length,1);
       } else {
         await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('/about-chrome.js')));
       }
@@ -46,6 +65,14 @@ try {
       await page.close();
     }
   }
+  // A failed lazy request must be recoverable without reloading the page.
+  const retryPage = await browser.newPage({viewport:{width:1440, height:900}});
+  await retryPage.route('**/commons-map.svg', route => route.abort(), {times:1});
+  await retryPage.goto(base+'/#commons');
+  await retryPage.click('#map-retry');
+  await retryPage.waitForFunction(()=>document.querySelectorAll('.v18-country-hit').length===177);
+  assert(await retryPage.locator('#v12-locate').isEnabled());
+  await retryPage.close();
   const response=await fetch(base+'/legacy/');
   assert(response.ok);
   const html=await response.text();

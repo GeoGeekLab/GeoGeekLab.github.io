@@ -31,19 +31,6 @@ function injectAssets(html) {
   return html;
 }
 
-function patchLab(html) {
-  const fallback = `<div class="runtime-fallback lab-static-fallback" role="note">
-    <strong>Lab index fallback</strong>
-    <p>The instrument index is enhanced with JavaScript. If it cannot initialize, the rest of GeoGeek remains available through the primary navigation.</p>
-    <a href="field-notes.html">Browse Field Notes ↗</a>
-  </div>`;
-  // Preserve accessibility/data attributes on the Lab collection shell. The
-  // fallback contract must not depend on one exact serialization of the tag.
-  html = html.replace(/(<section\b(?=[^>]*\bclass=["'][^"']*\blab-list\b[^"']*["'])(?=[^>]*\bid=["']labList["'])[^>]*>)(\s*)<\/section>/i,
-    (_, opening, space) => `${opening}${space}${fallback}</section>`);
-  return html;
-}
-
 function patchElsewhere(html) {
   const fallback = `<div class="runtime-fallback elsewhere-static-fallback" role="note">
     <strong>Elsewhere index fallback</strong>
@@ -67,7 +54,6 @@ for (const file of await htmlFiles(dist)) {
   let html = await fs.readFile(file, 'utf8');
   const base = path.basename(file).toLowerCase();
   const rel = path.relative(dist, file).replace(/\\/g, '/');
-  if (base === 'lab.html' || rel === 'lab.html') html = patchLab(html);
   if (base === 'elsewhere.html' || rel === 'elsewhere.html') html = patchElsewhere(html);
   if (base === 'atlas.html' || rel === 'atlas.html') html = patchAtlas(html);
   html = injectAssets(html);

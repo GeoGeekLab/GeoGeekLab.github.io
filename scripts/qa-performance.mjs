@@ -38,32 +38,23 @@ function accidentalBlockingLocalScripts(html) {
   );
 }
 
-function googleFontLinks(html) {
-  return [...html.matchAll(/<link\b[^>]*>/gi)]
-    .map(match => match[0])
-    .filter(tag => /fonts\.googleapis\.com\/css2/i.test(tag));
+function hasStableFontContract(html, workbench = false) {
+  if (/fonts\.(googleapis|gstatic)\.com/i.test(html)) return false;
+  const links = html.match(/<link\b[^>]*href="\/assets\/fonts\/[^"]+\.css"[^>]*>/gi) || [];
+  if (workbench) return links.length === 2 &&
+    links.every(tag => tag.includes('/workbench.css')) &&
+    /media="print" onload="this.media='all'" data-geogeek-fonts="optional-workbench"/.test(links[0]) &&
+    html.includes('<noscript>' + links[1] + '</noscript>');
+  return links.length === 1 && links[0].includes('rel="stylesheet" href="/assets/fonts/site.css" data-geogeek-fonts="stable"') &&
+    !/\b(media|onload)=/.test(links[0]);
 }
 
-function stableFontStylesheetLinks(html) {
-  return googleFontLinks(html)
-    .filter(tag => /\brel=(['"])stylesheet\1/i.test(tag))
-    .filter(tag => /data-geogeek-fonts=(['"])stable\1/i.test(tag));
-}
-
-function hasLegacyFontBehavior(tag) {
-  return /display=optional/i.test(tag) ||
-    /data-geogeek-fonts=(['"])async\1/i.test(tag) ||
-    /\bmedia=(['"])print\1/i.test(tag) ||
-    /\bonload\s*=/i.test(tag);
-}
-
-function hasStableFontContract(html) {
-  const delivery = googleFontLinks(html);
-  const stable = stableFontStylesheetLinks(html);
-  return delivery.length === 1 &&
-    stable.length === 1 &&
-    /display=swap/i.test(stable[0]) &&
-    !hasLegacyFontBehavior(delivery[0]);
+for (const [sheet, display] of [['site','swap'], ['workbench','optional']]) {
+  const css = await read('assets/fonts/' + sheet + '.css');
+  const files = [...css.matchAll(/url\(([^)]+)\)/g)];
+  check(files.length > 0 && (css.match(new RegExp('font-display:' + display, 'g')) || []).length === files.length &&
+    (await Promise.all(files.map(([,name]) => exists('assets/fonts/' + name)))).every(Boolean),
+    'PERF-06 local ' + sheet + ' font files and display policy');
 }
 
 const home = await read('index.html');
@@ -112,9 +103,7 @@ for (const file of htmlFiles) {
   malformedIdleCount += (html.match(/data-idle-\s+src\s*=/gi) || []).length;
   if (/[/\\]field-notes[/\\][^/\\]+[/\\]index\.html$/.test(file)) articleSrcsetCount += (html.match(/\bsrcset=(['"])/gi) || []).length;
   const relative = path.relative(dist, file).replaceAll('\\', '/');
-  const validFonts = relative === 'water/workbench-v10-2/app/index.html'
-    ? googleFontLinks(html).length === 2 && /display=optional[^>]*media="print" onload="this.media='all'" data-geogeek-fonts="optional-workbench"/.test(html) && /<noscript><link rel="stylesheet"[^>]*display=optional/.test(html) && !/display=swap/.test(html)
-    : hasStableFontContract(html);
+  const validFonts = hasStableFontContract(html, relative === 'water/workbench-v10-2/app/index.html');
   if (!validFonts) unstableFontPages.push(relative);
 }
 if (unstableFontPages.length) console.error(`Unstable font pages: ${unstableFontPages.join(', ')}`);

@@ -1,4 +1,4 @@
-// Commons behavior 4
+export function initializeCommons() {
 
 
 /* GeoGeek V12 Commons: isolated from frames 01/02. World map / solar field / location-only distance. */
@@ -16,7 +16,6 @@
   const out=q('#v12-city-distance');
   const status=q('#v12-location-status');
   const result=q('#v12-result');
-  let active=null;
   let userPos=null;
   if('IntersectionObserver' in window){
     const obs=new IntersectionObserver(entries=>{
@@ -43,11 +42,9 @@
     const number=km<1?fmt(km,2):fmt(km);
     return `We’re <strong>${number} km</strong> apart — ${analogy(km)}.`;
   }
-  const methodSuffix = '';
   function latlon(t){return `${Math.abs(t.lat).toFixed(3)}°${t.lat>=0?'N':'S'} · ${Math.abs(t.lon).toFixed(3)}°${t.lon>=0?'E':'W'}`}
   const markerByName = new Map();
   function focusCity(city){
-    active=city;
     markerByName.forEach((el,name)=>el.classList.toggle('is-active',name===city.name));
     if(select.value!==city.name)select.value=city.name;
     if(city.name===host.name){out.textContent='';route.replaceChildren();return;}
@@ -129,7 +126,6 @@
     status.textContent='';status.classList.remove('is-error');
     const label=q('.v12-result-label');label.textContent='DISTANCE / YOUR LOCATION TO WUHAN';
     result.querySelector('p').innerHTML=distanceSentence(km);
-    result.querySelector('small').textContent=methodSuffix;
     drawUserPosition(userPos);
     focusCity(host);
   }
@@ -205,57 +201,25 @@
     shade.append(svg('path',{d:lineD,fill:'none',stroke:'#d6a07a','stroke-width':'14','stroke-opacity':'.30',filter:'url(#v17-twilight-blur)',class:'v17-twilight'}));
     shade.append(svg('path',{d:lineD,fill:'none',stroke:'#dfb398','stroke-width':'1.8','stroke-opacity':'.40',class:'v17-terminator'}));
   }
-  nightShade();setInterval(nightShade,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)nightShade()});window.addEventListener('focus',nightShade);window.addEventListener('pageshow',nightShade);
-})();
-
-
-
-// Commons behavior 5
-
-/* The fixed scale yields to page text whenever the two rectangles would overlap. */
-(() => {
-  const scale = document.getElementById('scale');
-  if (!scale) return;
-  const selectors = [
-    '.hero-content', '.profile-content p',
-    '#frame-03 .v12-concept', '#frame-03 .v12-reference',
-    '#frame-03 .v12-actions', '#frame-03 .v12-result',
-    '#frame-03 .v12-city-focus'
-  ];
-  const items = Array.from(document.querySelectorAll(selectors.join(',')));
-  let frame = 0;
-  const intersects = (a, b, margin = 8) =>
-    a.left < b.right + margin && a.right > b.left - margin &&
-    a.top < b.bottom + margin && a.bottom > b.top - margin;
-  function update() {
-    frame = 0;
-    const sr = scale.getBoundingClientRect();
-    const isOverText = items.some(node => {
-      if (!node.isConnected) return false;
-      const style = getComputedStyle(node);
-      if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
-      const box = node.getBoundingClientRect();
-      if (box.width === 0 || box.height === 0 || box.bottom < 0 || box.top > innerHeight) return false;
-      return intersects(sr, box);
-    });
-    // Never hide a keyboard-focused control under a user who is operating it.
-    scale.classList.toggle('is-occluded', isOverText && !scale.contains(document.activeElement));
-    scale.setAttribute('aria-hidden', String(isOverText && !scale.contains(document.activeElement)));
+  let timer;
+  let visible = !('IntersectionObserver' in window);
+  function updateClock() {
+    clearInterval(timer);
+    if (!visible || document.hidden) return;
+    nightShade();
+    timer = setInterval(nightShade, 60000);
   }
-  function schedule() { if (!frame) frame = requestAnimationFrame(update); }
-  addEventListener('scroll', schedule, {passive:true});
-  addEventListener('resize', schedule, {passive:true});
-  addEventListener('orientationchange', schedule, {passive:true});
-  scale.addEventListener('focusin', schedule);
-  scale.addEventListener('focusout', schedule);
-  document.fonts?.ready?.then(schedule);
-  const res = document.getElementById('v12-result');
-  if (res) new MutationObserver(schedule).observe(res, {subtree:true, childList:true, characterData:true});
-  requestAnimationFrame(schedule);
+  if (!visible) new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    updateClock();
+  }).observe(root);
+  document.addEventListener('visibilitychange', updateClock);
+  updateClock();
 })();
 
 
-// Commons behavior 6
+
+// Country selector
 
 (() => {
   'use strict';
@@ -272,9 +236,19 @@
   let pinned='',hovered='';
   const countries=[...byName.keys()].sort((a,b)=>a.localeCompare(b,'en'));
   for(const name of countries){const opt=document.createElement('option');opt.value=name;opt.textContent=name;selector.append(opt)}
+  let lastHover, lastSelection;
   function render(){
     const name=hovered||pinned;
-    for(const hit of hits){hit.classList.toggle('is-hovered',hit.dataset.country===hovered);hit.classList.toggle('is-selected',hit.dataset.country===pinned)}
+    if (lastHover !== hovered) {
+      byName.get(lastHover)?.classList.remove('is-hovered');
+      byName.get(hovered)?.classList.add('is-hovered');
+      lastHover = hovered;
+    }
+    if (lastSelection !== pinned) {
+      byName.get(lastSelection)?.classList.remove('is-selected');
+      byName.get(pinned)?.classList.add('is-selected');
+      lastSelection = pinned;
+    }
     clear.hidden=!pinned;
     info.hidden=!name;
     if(!name){info.textContent='';return;}
@@ -303,4 +277,4 @@
   }else root.classList.add('v18-entered');
   reduced.addEventListener?.('change',()=>{if(reduced.matches)root.classList.add('v18-entered')});
 })();
-
+}

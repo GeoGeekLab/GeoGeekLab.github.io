@@ -12,36 +12,52 @@ document.documentElement.classList.add('js');
   document.addEventListener('pointerdown',e=>{if(!mobile.hidden&&!e.target.closest('#menuToggle,#mobileNav'))closeMenu()});
   const stages=[...document.querySelectorAll('main > section')];
   const levels=[['1 : 250,000','SITE'],['1 : 100,000','POSITION'],['1 : 25,000','COLLECTION']];
+  let lastScale = -1;
   const updateScale = () => {
     const center=window.scrollY+innerHeight*.48;
     let idx=0;
     stages.forEach((node,i)=>{if(center>=node.offsetTop)idx=i});
     idx=Math.min(2,idx);
+    if (idx === lastScale) return;
+    lastScale = idx;
     $('#scaleValue').textContent=levels[idx][0];$('#scaleLevel').textContent=levels[idx][1];
     document.querySelectorAll('.scale-legend [data-scale]').forEach(el=>el.setAttribute('data-active',String(+el.dataset.scale===idx)));
   };
+  const hero = $('.hero');
+  let lastProgress = -1;
   const updateDepth=()=>{
     let max=Math.max(1,document.documentElement.scrollHeight-innerHeight);
     let progress=Math.max(0,Math.min(100,window.scrollY/max*100));
-    $('#railPercent').textContent=`FIELD / ${Math.round(progress)}%`;
-    $('#railThumb').style.setProperty('--depth',`${progress}%`);
-    $('#fieldDepth').textContent=`${Math.round(progress)}%`; const depthControl=$('#fieldDepthControl'); depthControl.setAttribute('aria-valuenow',String(Math.round(progress)));depthControl.setAttribute('aria-valuetext',`Page depth ${Math.round(progress)} percent`);
-    const hero = $('.hero');
     const p = Math.min(1, Math.max(0, window.scrollY / Math.max(hero.clientHeight,1)));
+    updateScale();
+    $('#railThumb').style.setProperty('--depth', progress + '%');
+    const rounded = Math.round(progress);
+    if (rounded !== lastProgress) {
+      lastProgress = rounded;
+      $('#railPercent').textContent = 'FIELD / ' + rounded + '%';
+      $('#fieldDepth').textContent = rounded + '%';
+      $('#fieldDepthControl').setAttribute('aria-valuenow', rounded);
+      $('#fieldDepthControl').setAttribute('aria-valuetext', 'Page depth ' + rounded + ' percent');
+    }
     hero.style.setProperty('--hero-exit-y', `${Math.round(p * 42)}px`);
     hero.style.setProperty('--hero-exit-alpha', String(Math.max(0,1-Math.pow(p,1.8)*1.5)));
-    updateScale();
   };
   let pending=false;
   const schedule=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;updateDepth()})};
   addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});noMotion.addEventListener?.('change',schedule);
-  addEventListener('pointermove',e=>{
-    if(e.pointerType==='touch')return;
-    $('#fieldX').textContent=(e.clientX/Math.max(innerWidth,1)*100).toFixed(1);
-    $('#fieldY').textContent=(e.clientY/Math.max(innerHeight,1)*100).toFixed(1);
+  let pointerFrame = 0, latestPointer;
+  addEventListener('pointermove',event=>{
+    if(event.pointerType==='touch')return;
+    latestPointer = event;
+    if (pointerFrame) return;
+    pointerFrame = requestAnimationFrame(() => {
+      pointerFrame = 0;
+      const e = latestPointer;
+      $('#fieldX').textContent=(e.clientX/Math.max(innerWidth,1)*100).toFixed(1);
+      $('#fieldY').textContent=(e.clientY/Math.max(innerHeight,1)*100).toFixed(1);
+    });
   },{passive:true});
   updateDepth();
-  requestAnimationFrame(()=>document.documentElement.classList.add('ready'));
 })();
 
 
@@ -129,8 +145,16 @@ document.documentElement.classList.add('js');
     wake();
   };
   // Document-level range check permits a subtle magnet before the user enters the link.
-  document.addEventListener('pointermove',hoverMagnet,{passive:true});
-  document.addEventListener('pointerleave',()=>{states.forEach(s=>{s.x.target=0;s.y.target=0});wake()});
+  let magnetFrame = 0, pointer;
+  document.addEventListener('pointermove', e => {
+    if (reduce.matches || !finePointer.matches || e.pointerType === 'touch') return;
+    pointer = e;
+    if (!magnetFrame) magnetFrame = requestAnimationFrame(() => {
+      magnetFrame = 0;
+      hoverMagnet(pointer);
+    });
+  }, {passive:true});
+  document.addEventListener('pointerleave',()=>{cancelAnimationFrame(magnetFrame);magnetFrame=0;states.forEach(s=>{s.x.target=0;s.y.target=0});wake()});
   const navElastic=()=>{
     if(reduce.matches)return;
     menuSpring.value=1.35;menuSpring.target=1;menuSpring.velocity=0;
@@ -226,3 +250,46 @@ document.documentElement.classList.add('js');
   });
 })();
 
+// Scale occlusion is needed before the map is loaded.
+
+/* The fixed scale yields to page text whenever the two rectangles would overlap. */
+(() => {
+  const scale = document.getElementById('scale');
+  if (!scale) return;
+  const selectors = [
+    '.hero-content', '.profile-content p',
+    '#frame-03 .v12-concept', '#frame-03 .v12-reference',
+    '#frame-03 .v12-actions', '#frame-03 .v12-result',
+    '#frame-03 .v12-city-focus'
+  ];
+  const items = Array.from(document.querySelectorAll(selectors.join(',')));
+  let frame = 0;
+  const intersects = (a, b, margin = 8) =>
+    a.left < b.right + margin && a.right > b.left - margin &&
+    a.top < b.bottom + margin && a.bottom > b.top - margin;
+  function update() {
+    frame = 0;
+    const sr = scale.getBoundingClientRect();
+    const isOverText = items.some(node => {
+      if (!node.isConnected) return false;
+      const style = getComputedStyle(node);
+      if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+      const box = node.getBoundingClientRect();
+      if (box.width === 0 || box.height === 0 || box.bottom < 0 || box.top > innerHeight) return false;
+      return intersects(sr, box);
+    });
+    // Never hide a keyboard-focused control under a user who is operating it.
+    scale.classList.toggle('is-occluded', isOverText && !scale.contains(document.activeElement));
+    scale.setAttribute('aria-hidden', String(isOverText && !scale.contains(document.activeElement)));
+  }
+  function schedule() { if (!frame) frame = requestAnimationFrame(update); }
+  addEventListener('scroll', schedule, {passive:true});
+  addEventListener('resize', schedule, {passive:true});
+  addEventListener('orientationchange', schedule, {passive:true});
+  scale.addEventListener('focusin', schedule);
+  scale.addEventListener('focusout', schedule);
+  document.fonts?.ready?.then(schedule);
+  const res = document.getElementById('v12-result');
+  if (res) new MutationObserver(schedule).observe(res, {subtree:true, childList:true, characterData:true});
+  requestAnimationFrame(schedule);
+})();

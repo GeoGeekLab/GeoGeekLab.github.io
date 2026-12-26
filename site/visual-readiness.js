@@ -52,7 +52,7 @@
     if (!hasPreinit || window.__GEOGEEK_PREINIT_READY__ === true) return Promise.resolve();
     return withTimeout(new Promise(resolve => {
       addEventListener('geogeek:preinit-ready', resolve, { once: true });
-    }), 1800);
+    }), 350);
   };
 
   const waitForFonts = () => {
@@ -60,7 +60,9 @@
     // The completed local layout can be revealed without waiting on the CDN.
     if (document.querySelector('[data-geogeek-fonts="optional-workbench"]')) return Promise.resolve();
     if (!document.fonts?.ready) return Promise.resolve();
-    return withTimeout(document.fonts.ready.catch(() => {}), 800);
+    // Text already has a visible fallback. Do not hide a readable document
+    // behind the cover while the last font subset is still downloading.
+    return withTimeout(document.fonts.ready.catch(() => {}), 120);
   };
 
   const settle = async () => {

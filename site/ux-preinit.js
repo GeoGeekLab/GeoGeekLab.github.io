@@ -101,21 +101,18 @@
   `;
   document.head.appendChild(navScaleStyle);
 
-  // Editorial layout refinements load after the page stylesheet so short title
-  // statements can use available desktop measure before wrapping.
-  const editorialStyle = document.createElement('link');
-  editorialStyle.rel = 'stylesheet';
-  editorialStyle.href = '/editorial-layout.css?v=20260930a';
-  editorialStyle.dataset.editorialLayout = 'style';
-  document.head.appendChild(editorialStyle);
-
-  // Global Geo interaction layer. Versioned explicitly so Pages/browser caches
-  // cannot hide interaction or contract updates behind a stale bootstrap.
-  const interactionStyle = document.createElement('link');
-  interactionStyle.rel = 'stylesheet';
-  interactionStyle.href = '/geo-interactions.css?v=20260930g';
-  interactionStyle.dataset.geoInteraction = 'style';
-  document.head.appendChild(interactionStyle);
+  // Some routes already include these in the first response.
+  const ensureStyle = (href, key) => {
+    const existing = document.querySelector('link[rel="stylesheet"][href="' + href + '"]');
+    const style = existing || document.createElement('link');
+    style.dataset[key] = 'style';
+    if (existing) return;
+    style.rel = 'stylesheet';
+    style.href = href;
+    document.head.appendChild(style);
+  };
+  ensureStyle('/editorial-layout.css?v=20260930a', 'editorialLayout');
+  ensureStyle('/geo-interactions.css?v=20260930g', 'geoInteraction');
 
   // Homepage-only viewport fit. Load this after shared layout/interaction styles
   // so Coordinates and Commons can consume one desktop viewport without

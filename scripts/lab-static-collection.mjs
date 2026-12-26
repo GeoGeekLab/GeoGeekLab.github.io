@@ -5,6 +5,7 @@ import fs from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import sharp from 'sharp';
 
 const OBSERVATORY = ['l04', 'l05', 'l06', 'l10', 'l11', 'l12', 'l13'];
 const PLAY = ['l07', 'l08', 'l09', 'l14', 'l15', 'l16'];
@@ -77,7 +78,8 @@ function renderCard(item, cacheVersion, dist) {
   if (!hasJpg && process.env.CI === 'true') {
     throw new Error(`Lab first-paint: missing captured ${kind}.jpg; abort release`);
   }
-  const hasWebp = kind === 'orbit' && existsSync(path.join(previewDir, 'orbit.webp'));
+  const candidate = kind === 'orbit' ? 'orbit.webp' : kind + '.card.webp';
+  const hasWebp = existsSync(path.join(previewDir, candidate));
   const tags = (item.tags || []).slice(0, 3).join(' · ');
   return [
     '<article class="project-card contour-target is-actionable" data-record-ref="' + esc(ref) +
@@ -87,8 +89,8 @@ function renderCard(item, cacheVersion, dist) {
       (hasJpg ? ' is-real-output" data-real-preview="' : ' is-preview-fallback" data-preview-fallback="') + esc(kind) + '">',
     ...(hasJpg ? [
       ...(hasWebp ? [
-        '<picture class="lab-orbit-picture">',
-        '<source type="image/webp" srcset="/assets/lab/previews/orbit.webp?v=' + esc(cacheVersion) + '">'
+        kind === 'orbit' ? '<picture class="lab-orbit-picture">' : '<picture>',
+        '<source type="image/webp" srcset="/assets/lab/previews/' + candidate + '?v=' + esc(cacheVersion) + '">'
       ] : []),
       '<img src="' + esc(preview) + '" alt="' + esc(title) + ' — real instrument output" loading="lazy" decoding="async">',
       ...(hasWebp ? ['</picture>'] : [])
@@ -118,6 +120,20 @@ export async function staticLabCollection(html, dist, cacheVersion) {
   for (const id of expected) {
     if (!byId.has(id)) throw new Error('Lab first-paint: missing instrument ' + id);
   }
+  // Keep the original screenshots for fallback and explicit retries. Only
+  // publish a card rendition when it saves bytes. Orbit has a native WebP.
+  const dir = path.join(dist, 'assets', 'lab', 'previews');
+  for (const id of expected) {
+    const kind = byId.get(id).instrument;
+    if (kind === 'orbit' || !/^[a-z]+$/.test(kind)) continue;
+    const jpg = path.join(dir, kind + '.jpg');
+    if (!existsSync(jpg)) continue;
+    const image = await sharp(jpg).resize({width: 720, withoutEnlargement: true})
+      .webp({quality: 82, effort: 5}).toBuffer();
+    if (image.length < (await fs.stat(jpg)).size) {
+      await fs.writeFile(path.join(dir, kind + '.card.webp'), image);
+    }
+  }
   const collection = GROUPS.map(([key, label, purpose, ids]) => {
     const cards = ids.map(id => renderCard(byId.get(id), cacheVersion, dist)).join('\n');
     return '<section class="lab-group-block lab-group-' + key +
@@ -126,25 +142,14 @@ export async function staticLabCollection(html, dist, cacheVersion) {
       '</p><div class="project-grid">' + cards + '</div></section>';
   }).join('\n');
 
-  // runtime-stability.mjs has already injected a fallback inside the original
-  // collection section. Replace that shell, not an assumed empty section.
-  const section = /(<section\b(?=[^>]*\bclass=["'][^"']*\blab-list\b[^"']*["'])(?=[^>]*\bid=["']labList["'])[^>]*>)([\s\S]*?)<\/section>/i;
+  // The complete static grid also serves users without JavaScript.
+  const section = /(<section\b(?=[^>]*\bclass=["'][^"']*\blab-list\b[^"']*["'])(?=[^>]*\bid=["']labList["'])[^>]*>)\s*<\/section>/i;
   const existing = section.exec(html);
-  if (!existing || !existing[2].includes('lab-static-fallback')) {
-    throw new Error('Lab first-paint: expected Lab fallback collection shell not found.');
+  if (!existing || html.includes('data-static-lab-collection')) {
+    throw new Error('Lab first-paint: expected one empty collection shell.');
   }
-  if (html.includes('data-static-lab-collection')) {
-    throw new Error('Lab first-paint: duplicate collection injection.');
-  }
-  const fallback = existing[2].trim().replace(
-    '<div class="runtime-fallback lab-static-fallback"',
-    '<div hidden aria-hidden="true" class="runtime-fallback lab-static-fallback"'
-  );
-  // First paint is independent of app.js execution. Preserve the original
-  // runtime-fallback marker for static QA, but hide its obsolete copy because
-  // the entire 13-card collection now works without JavaScript.
   const opening = existing[1].replace(/>$/, ' data-static-lab-collection="v1">');
-  const result = html.replace(section, opening + '\n' + collection + '\n' + fallback + '\n</section>');
+  const result = html.replace(section, opening + '\n' + collection + '\n</section>');
   if ((result.match(/class="project-card contour-target is-actionable"/g) || []).length !== 13) {
     throw new Error('Lab first-paint: expected exactly 13 instrument cards.');
   }

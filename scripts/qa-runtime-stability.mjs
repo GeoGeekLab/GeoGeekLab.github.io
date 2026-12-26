@@ -38,7 +38,9 @@ ok(has(runtimeCss, '@media (prefers-reduced-motion: reduce)'), 'GG-05 reduced-mo
 const lab = await read(path.join(dist, 'lab.html'));
 const atlas = await read(path.join(dist, 'atlas.html'));
 const elsewhere = await read(path.join(dist, 'elsewhere.html'));
-ok(has(lab, 'lab-static-fallback'), 'GG-06 Lab has a first-response fallback');
+ok(has(lab, 'data-static-lab-collection="v1"') && !has(lab, 'lab-static-fallback') &&
+  (lab.match(/class="project-card contour-target is-actionable"/g) || []).length === 13,
+  'GG-06 Lab has all 13 static cards without a duplicate fallback');
 ok(!has(lab, 'Open Earth Observatory'), 'GG-06 Lab fallback does not resurrect the removed standalone Earth route');
 ok(has(atlas, 'atlas-static-fallback'), 'GG-06 Atlas has a first-response fallback');
 const elsewhereEntries = (elsewhere.match(/\belsewhere-entry\b/g) || []).length;

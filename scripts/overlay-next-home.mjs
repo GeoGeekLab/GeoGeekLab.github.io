@@ -41,6 +41,11 @@ for (const destination of [target, legacy]) {
 }
 await fs.access(path.join(next,'THIRD-PARTY-NOTICES.md'));
 await fs.cp(path.join(next,'assets'), target, { recursive: true, errorOnExist: true, force: false });
+if (newPages.get('index.html').includes('commons-map.svg')) {
+  const library = path.join(root, 'node_modules', 'geographiclib-geodesic');
+  await fs.copyFile(path.join(library, 'geographiclib-geodesic.min.js'), path.join(target, 'geographiclib-geodesic.min.js'));
+  await fs.copyFile(path.join(library, 'LICENSE.txt'), path.join(target, 'geographiclib-LICENSE.txt'));
+}
 await fs.copyFile(path.join(next,'THIRD-PARTY-NOTICES.md'),path.join(target,'THIRD-PARTY-NOTICES.md'));
 await fs.mkdir(legacy, { recursive: false });
 await fs.writeFile(path.join(legacy,'index.html'),archive);
