@@ -34,6 +34,13 @@ try {
       assert.equal(await page.locator('.desktop-gate').isVisible(),width<768);
       assert.equal(await page.locator('main').isVisible(),width>=768);
       assert(!requests.some(u=>!u.startsWith(base)), 'Unexpected third-party request on ' + route);
+      if (route === '/') {
+        assert(!requests.some(url => /\.css(?:\?|$)/.test(url)), 'Unexpected blocking homepage stylesheet');
+        if (width >= 768) {
+          await page.evaluate(() => document.fonts.ready);
+          assert(requests.some(url => url.includes('/assets/fonts/instrument-sans-latin-wght-normal.woff2')));
+        } else assert(!requests.some(url => url.includes('.woff2')), 'Fonts must stay off the mobile gate');
+      }
       const mapRequest = url => /\/(commons-map\.svg|commons\.js|geographiclib-geodesic\.min\.js)(?:\?|$)/.test(url);
       assert(!requests.some(mapRequest), 'Commons must stay off the first screen');
       if(width<768) {

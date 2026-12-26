@@ -13,9 +13,26 @@ const oldHome = await read(path.join(dist, 'index.html'));
 if (oldHome.includes('data-geogeek-edition="next-v1"')) throw new Error('Run against a fresh legacy build.');
 for (const page of oldPages) await fs.access(path.join(dist, page));
 const newPages = new Map();
+const homeStyle = path.join(next, 'assets/site.css');
+let embeddedStyle = false;
 for (const page of required) {
   let html = await read(path.join(next, page));
   if (!html.includes('desktop-gate') || !html.includes('href="/legacy/"')) throw new Error('Missing edition gate or link: '+page);
+  // Put the landing page's render-blocking CSS in the first response. Keep
+  // the actual WOFF2 files at the shared, cacheable URLs used by other pages.
+  if (page === 'index.html' && html.includes('assets/site.css')) {
+    const css = await read(homeStyle);
+    const fonts = await read(path.join(dist, 'assets/fonts/site.css'));
+    if (/<\/style/i.test(css + fonts) || /url\((?!#)/i.test(css) || /url\((?![\w.-]+\.woff2\))/i.test(fonts)) {
+      throw new Error('Check relative URLs or unsafe markup before embedding homepage CSS');
+    }
+    const fontCSS = fonts.replaceAll('url(', 'url(/assets/fonts/');
+    html = html.replace(/<link rel="stylesheet" href="assets\/site\.css[^"]*">/, () => '<style>' + css + '</style>')
+      .replace(/<link rel="stylesheet" href="\/assets\/fonts\/site\.css"[^>]*>/,
+        () => '<style media="(min-width:768px)">' + fontCSS + '</style>');
+    if (!html.includes(css) || !html.includes(fontCSS)) throw new Error('Homepage stylesheet link changed');
+    embeddedStyle = true;
+  }
   html = html.replace(/\b(href|src)="assets\/([^"\s]+)"/g, (_, attr, asset) => attr+'="'+namespace+asset+'"');
   html = html.replace(/<html\b/i, '<html data-geogeek-edition="next-v1"');
   for (const match of html.matchAll(/\b(?:href|src)="\/assets\/geogeek-v1\/([^"?#]+)(?:[?#][^"]*)?"/g)) await fs.access(path.join(next, 'assets', match[1]));
@@ -40,7 +57,10 @@ for (const destination of [target, legacy]) {
   }
 }
 await fs.access(path.join(next,'THIRD-PARTY-NOTICES.md'));
-await fs.cp(path.join(next,'assets'), target, { recursive: true, errorOnExist: true, force: false });
+await fs.cp(path.join(next,'assets'), target, {
+  recursive: true, errorOnExist: true, force: false,
+  filter: source => !embeddedStyle || source !== homeStyle
+});
 if (newPages.get('index.html').includes('commons-map.svg')) {
   const library = path.join(root, 'node_modules', 'geographiclib-geodesic');
   await fs.copyFile(path.join(library, 'geographiclib-geodesic.min.js'), path.join(target, 'geographiclib-geodesic.min.js'));

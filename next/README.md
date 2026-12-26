@@ -7,6 +7,9 @@ Standalone copies of this directory lack the generated font and geodesic assets.
 
 ## Loading behavior
 
+- The build embeds the homepage styles and desktop font definitions in the
+  HTML. Font files remain separate and share URLs with the rest of the site.
+
 - Below 768 CSS pixels the two entry documents offer the legacy edition.
   The home gate uses system fonts. Desktop-only images and interactions stay idle.
 - The desktop homepage paints the static hero first. The Commons module, map

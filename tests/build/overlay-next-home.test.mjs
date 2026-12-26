@@ -33,6 +33,22 @@ test('fresh overlay creates the namespace and preserves legacy home',async t=>{
   assert.equal(await read('assets/geogeek-v1/THIRD-PARTY-NOTICES.md'),'license');
   assert.notEqual(run().status,0,'repeat assembly must fail');
 });
+test('homepage CSS is in the first response and preserves font and SVG references', async t=>{
+  const {root,run}=await fixture(t);
+  const home=path.join(root,'next/index.html');
+  const links='<link rel="stylesheet" href="assets/site.css?v=2"><link rel="stylesheet" href="/assets/fonts/site.css">';
+  await fs.writeFile(home,(await fs.readFile(home,'utf8')).replace('</head>',links+'</head>'));
+  await fs.writeFile(path.join(root,'next/assets/site.css'),'path{fill:url(#land)}');
+  await fs.mkdir(path.join(root,'dist/assets/fonts'));
+  await fs.writeFile(path.join(root,'dist/assets/fonts/site.css'),'@font-face{src:url(test.woff2)}');
+  const result=run();
+  assert.equal(result.status,0,result.stderr);
+  const html=await fs.readFile(path.join(root,'dist/index.html'),'utf8');
+  assert.ok(html.includes('<style>path{fill:url(#land)}</style>'));
+  assert.ok(html.includes('<style media="(min-width:768px)">@font-face{src:url(/assets/fonts/test.woff2)}</style>'));
+  assert.ok(!html.includes('site.css'));
+  await assert.rejects(fs.access(path.join(root,'dist/assets/geogeek-v1/site.css')), {code:'ENOENT'});
+});
 test('existing namespace is never overwritten',async t=>{
   const {root,old,run}=await fixture(t);
   const target=path.join(root,'dist/assets/geogeek-v1');
