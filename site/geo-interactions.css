@@ -218,14 +218,12 @@ body.site-map-open .geo-depth-ruler { opacity:0!important; }
 .lab-row:hover { background-color:rgba(var(--geo-ink),.03); }
 .elsewhere-card:hover { transform:translateY(-3px); }
 
-/* Major blocks resolve into the field rather than flying in. */
+/* Keep text at full contrast before and during the entrance transition. */
 .geo-reveal {
-  opacity:.01;
   transform:translateY(15px);
-  filter:blur(2px);
-  transition:opacity .48s ease,transform .62s var(--ease,ease),filter .48s ease;
+  transition:transform .62s var(--ease,ease);
 }
-.geo-reveal.is-geo-visible { opacity:1; transform:none; filter:none; }
+.geo-reveal.is-geo-visible { transform:none; }
 
 .geo-ui a:focus-visible,
 .geo-ui button:focus-visible,
@@ -245,7 +243,7 @@ body.site-map-open .geo-depth-ruler { opacity:0!important; }
 
 @media(prefers-reduced-motion:reduce) {
   .geo-screen-axis,.geo-survey-readout { display:none!important; }
-  .geo-reveal,.geo-reveal.is-geo-visible { opacity:1; transform:none; filter:none; transition:none; }
+  .geo-reveal,.geo-reveal.is-geo-visible { transform:none; transition:none; }
   .geo-depth-track b,.geo-field-mark,.scale-ui,.nav-links a,.brand-mark,
   .filters button,.projections button,.commons-layer-controls button,.commons-horizon button,
   .commons-time-modes button,.commons-time-reference button,.commons-actions button,.lab-enter,

@@ -46,6 +46,7 @@
 }
 
 /* Instruments are the primary Lab content. Match the shared post-title rhythm. */
+.lab-page .play-proposition { color: var(--gg-soft); }
 .lab-instruments {
   margin-top: 38px;
 }

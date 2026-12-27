@@ -1000,6 +1000,12 @@ body.site-map-open{ overflow:hidden; }
 .instrument-status[data-state="demo"], .instrument-status[data-state="stale"]{ border-color:rgba(209,99,57,.42); color:#d8a18b; border-style:dashed; }
 .instrument-status[data-state="static"]{ border-style:dashed; }
 
+/* The Commons summary sits on white outside the dark instrument workspace. */
+#commonsStatus{ color:var(--gg-muted); border-color:var(--gg-line); }
+#commonsStatus[data-state="live"]{ color:var(--status-ready); }
+#commonsStatus[data-state="error"]{ color:var(--status-error); }
+#commonsStatus:is([data-state="demo"],[data-state="stale"]){ color:var(--status-stale); }
+
 
 /* Semantic scale */
 .scale-nudge{ display:none; position:absolute; top:12px; width:32px; height:34px; border:0; background:transparent; color:var(--muted); font:500 22px/1 var(--sans); cursor:pointer; }
