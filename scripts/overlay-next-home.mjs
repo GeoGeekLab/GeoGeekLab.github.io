@@ -18,6 +18,12 @@ let embeddedStyle = false;
 for (const page of required) {
   let html = await read(path.join(next, page));
   if (!html.includes('desktop-gate') || !html.includes('href="/legacy/"')) throw new Error('Missing edition gate or link: '+page);
+  // The two desktop documents share the document palette without a new blocking request.
+  if (html.includes('<!-- shared-design-tokens -->')) {
+    const tokens = await read(path.join(dist, 'design-tokens.css'));
+    if (/<\/style/i.test(tokens)) throw new Error('Unsafe style content in design tokens');
+    html = html.replace('<!-- shared-design-tokens -->', () => '<style data-gg-tokens>' + tokens + '</style>');
+  }
   // Put the landing page's render-blocking CSS in the first response. Keep
   // the actual WOFF2 files at the shared, cacheable URLs used by other pages.
   if (page === 'index.html' && html.includes('assets/site.css')) {
@@ -62,6 +68,8 @@ await fs.cp(path.join(next,'assets'), target, {
   filter: source => !embeddedStyle || source !== homeStyle
 });
 if (newPages.get('index.html').includes('commons-map.svg')) {
+  // Keep the old image URL available to already cached landing pages.
+  await fs.copyFile(path.join(dist,'assets/brand/geogeek-symbol-white.png'), path.join(target,'geogeek-symbol-white.png'));
   const library = path.join(root, 'node_modules', 'geographiclib-geodesic');
   await fs.copyFile(path.join(library, 'geographiclib-geodesic.min.js'), path.join(target, 'geographiclib-geodesic.min.js'));
   await fs.copyFile(path.join(library, 'LICENSE.txt'), path.join(target, 'geographiclib-LICENSE.txt'));

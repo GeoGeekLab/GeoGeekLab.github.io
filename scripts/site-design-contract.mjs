@@ -5,7 +5,9 @@ const destinations = new Map([
   ['index.html', 'Home'], ['field-notes.html', 'Field Notes'],
   ['lab.html', 'Lab'], ['atlas.html', 'Atlas'], ['elsewhere.html', 'Elsewhere'],
 ]);
-const changedAssets = /^\/(?:app\.js|ux-refinements\.js|coordinates-field\.css|design-tokens\.css|styles(?:\.base)?\.css|atlas-page\.css|core\/modules\.js)$/;
+const themeRelease = SITE_ASSET_RELEASE + '-theme1';
+const themeAssets = /^\/(?:design-tokens|styles(?:\.base)?|atlas-page|ux-refinements|lab-optimization|stories\/geospatial-ai-limits\/style)\.css$/;
+const changedAssets = /^\/(?:app\.js|ux-refinements\.js|coordinates-field\.css|core\/modules\.js)$/;
 const attr = (tag, name) => tag.match(new RegExp(`\\s${name}\\s*=\\s*(["'])(.*?)\\1`, 'i'))?.[2];
 const setAttr = (tag, name, value) => tag.replace(new RegExp(`(\\s${name}\\s*=\\s*)(["'])(.*?)\\2`, 'i'), (_match, prefix, quote) => `${prefix}${quote}${value}${quote}`);
 
@@ -35,12 +37,13 @@ export function normalizePageDesign(html, relative = 'index.html') {
     for (const name of ['src', 'data-idle-src', 'href']) {
       const raw = attr(tag, name);
       const url = raw && localUrl(raw);
-      if (url && changedAssets.test(url.pathname)) tag = setAttr(tag, name, `${url.pathname}?v=${SITE_ASSET_RELEASE}`);
+      if (url && themeAssets.test(url.pathname)) tag = setAttr(tag, name, `${url.pathname}?v=${themeRelease}`);
+      else if (url && changedAssets.test(url.pathname)) tag = setAttr(tag, name, `${url.pathname}?v=${SITE_ASSET_RELEASE}`);
     }
     return tag;
   });
   if (!/<link\b[^>]*\shref\s*=\s*(['"])\/design-tokens\.css(?:[?#][^'"]*)?\1/i.test(html)) {
-    html = html.replace(/<head\b[^>]*>/i, head=>`${head}\n<link rel="stylesheet" href="/design-tokens.css?v=${SITE_ASSET_RELEASE}">`);
+    html = html.replace(/<head\b[^>]*>/i, head=>`${head}\n<link rel="stylesheet" href="/design-tokens.css?v=${themeRelease}">`);
   }
   return html;
 }

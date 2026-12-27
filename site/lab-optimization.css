@@ -1,11 +1,6 @@
 /* GeoGeek Lab entry-layer optimization.
    Keep the existing instrument runtimes intact; make the collection read as an instrument lab first. */
 
-.lab-page .nav-links a[aria-current="page"] {
-  color: var(--ink);
-  box-shadow: inset 0 -1px 0 var(--signal);
-}
-
 /* Keep the Lab entry header on the shared secondary-page grid.
    Field Notes, Atlas, Elsewhere, and Lab now use the same page-title geometry. */
 
@@ -155,8 +150,14 @@
   gap: 8px;
 }
 
+.lab-list .project-actions .project-cta {
+  font-family:var(--font-mono);
+  border-radius:var(--gg-control-radius);
+  letter-spacing:.055em;
+}
 .lab-list .project-link {
   border-color: transparent;
+  background:transparent;
   padding-inline: 2px 7px;
   color: var(--muted);
 }
@@ -173,15 +174,19 @@
 .lab-list .lab-enter {
   min-height: 38px;
   padding-inline: 12px;
-  border-color: rgba(166,70,36,.34);
-  color: var(--ink);
-  background: rgba(166,70,36,.055);
+  border-color:var(--gg-ink);
+  color:var(--gg-ivory);
+  background:var(--gg-ink);
 }
 
 .lab-list .lab-enter:hover,
 .lab-list .lab-enter:focus-visible {
-  border-color: var(--signal);
-  background: rgba(166,70,36,.09);
+  border-color:var(--gg-copper);
+  color:var(--gg-ivory);
+  background:var(--gg-soft);
+}
+.lab-list .lab-enter b {
+  color:var(--gg-focus-dark);
 }
 
 /* Shared links such as #l10 must reveal a real location in the collection. */

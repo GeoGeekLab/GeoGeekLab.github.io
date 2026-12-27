@@ -31,3 +31,11 @@
 @media (prefers-reduced-motion: reduce) {
   .bg-field canvas { opacity: .35; }
 }
+
+/* Plain no-index compatibility pages keep their own link destinations. */
+html:has(meta[name="robots"][content="noindex,follow"]) body:not([class]) > main:has(> h1:first-child){
+  color:var(--gg-body);font-family:var(--font-sans);
+}
+html:has(meta[name="robots"][content="noindex,follow"]) body:not([class]) > main:has(> h1:first-child) a{
+  color:var(--gg-oxide);text-underline-offset:.18em;
+}

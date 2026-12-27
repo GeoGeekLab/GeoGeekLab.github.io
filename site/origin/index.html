@@ -43,17 +43,15 @@ button{font:inherit;color:inherit}
 @keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(2.2%,-1.6%)}50%{transform:translate(-1.5%,2%)}75%{transform:translate(1.8%,1.1%)}100%{transform:translate(0,0)}}
 
 /* chrome */
-.brand{text-decoration:none;position:fixed;z-index:33;left:50%;top:20px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;color:var(--fg);font:680 16px/1 Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;letter-spacing:-.03em;text-shadow:0 1px 12px #000}
-.brand-mark{position:relative;width:14px;height:14px;border:1px solid rgba(242,240,233,.52);border-radius:50%;background:radial-gradient(circle at center,var(--signal) 0 2px,transparent 2.4px);flex:none}
-.brand-mark::before,.brand-mark::after{content:"";position:absolute;background:rgba(242,240,233,.52)}
-.brand-mark::before{left:6px;top:0;width:1px;height:14px}
-.brand-mark::after{left:0;top:6px;width:14px;height:1px}
+.brand{text-decoration:none;position:fixed;z-index:33;left:50%;top:20px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;color:var(--gg-ivory);font:700 18px/1.1 var(--font-sans);letter-spacing:var(--gg-brand-track);text-shadow:0 1px 12px #000}
+.brand-mark{width:24px;height:22px;flex:none;background:var(--gg-mark) center/contain no-repeat}
 .brand-edition{display:none}
 .origin-nav{position:fixed;z-index:32;top:20px;left:calc(50% + 128px);transform:none;display:flex;align-items:center;gap:18px;color:var(--muted);font:650 11px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.11em;text-transform:uppercase;text-shadow:0 1px 12px #000;white-space:nowrap}
 .origin-nav a{color:inherit;text-decoration:none;min-height:32px;display:inline-flex;align-items:center;transition:color .2s ease,border-color .2s ease,background-color .2s ease}
 .origin-nav a:hover,.origin-nav a:focus-visible{color:var(--fg)}
 .origin-nav a:focus-visible{outline:1px solid rgba(255,255,255,.72);outline-offset:3px}
-.origin-nav .is-active{color:var(--fg);pointer-events:none}
+.origin-nav{font-family:var(--font-mono)}
+.origin-nav .is-active{color:var(--gg-focus-dark);pointer-events:none}
 .origin-nav .divider{color:var(--faint)}
 .count{position:fixed;z-index:30;right:28px;top:24px;font:650 12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.13em;color:var(--muted);text-shadow:0 1px 12px #000}
 .count b{color:var(--fg);font-weight:650}

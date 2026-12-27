@@ -7,7 +7,7 @@ import { bootPreinit } from './boot-contract.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const runtime = '/visual-readiness.js?v=20261226a';
-const preinitVersion = '20261226a';
+const preinitVersion = '20261227a';
 
 const exists = file => fs.access(file).then(() => true).catch(() => false);
 
@@ -79,10 +79,8 @@ html[data-geogeek-boot="loading"] body>*:not(#geogeek-boot-cover),html[data-geog
 html[data-geogeek-boot-surface="dark"] #geogeek-boot-cover{background:var(--geogeek-boot-bg)!important}
 #geogeek-boot-cover::after{content:"";position:absolute;left:0;right:0;top:71px;height:1px;background:var(--geogeek-boot-line)}
 #geogeek-boot-cover .geogeek-boot-brand{position:absolute;left:var(--geogeek-boot-pad);top:0;height:72px;display:flex;align-items:center;gap:10px;font-family:var(--geogeek-boot-sans);font-size:16px;line-height:1;font-weight:680;letter-spacing:-.03em;color:var(--geogeek-boot-fg)}
-#geogeek-boot-cover .geogeek-boot-brand-mark{position:relative;width:14px;height:14px;flex:0 0 14px;border:1px solid var(--geogeek-boot-soft);border-radius:50%;background:radial-gradient(circle at center,var(--geogeek-boot-signal) 0 2px,transparent 2.4px)}
-#geogeek-boot-cover .geogeek-boot-brand-mark::before,#geogeek-boot-cover .geogeek-boot-brand-mark::after{content:"";position:absolute;background:var(--geogeek-boot-soft)}
-#geogeek-boot-cover .geogeek-boot-brand-mark::before{left:6px;top:0;width:1px;height:14px}
-#geogeek-boot-cover .geogeek-boot-brand-mark::after{left:0;top:6px;width:14px;height:1px}
+#geogeek-boot-cover .geogeek-boot-brand-mark{width:24px;height:22px;background:var(--gg-mark) center/contain no-repeat;filter:brightness(0)}
+html[data-geogeek-boot-surface="dark"] #geogeek-boot-cover .geogeek-boot-brand-mark{filter:none}
 #geogeek-boot-cover .geogeek-boot-scale{position:absolute;right:var(--geogeek-boot-pad);top:96px;min-width:148px;display:grid;gap:6px;text-align:right;font-family:var(--geogeek-boot-mono)}
 #geogeek-boot-cover .geogeek-boot-scale>span{color:var(--geogeek-boot-muted);font-size:11px;line-height:1;font-weight:700;letter-spacing:.085em}
 #geogeek-boot-cover .geogeek-boot-scale>strong{color:var(--geogeek-boot-fg);font-size:13px;line-height:1.25;font-weight:650;letter-spacing:.015em;text-transform:uppercase}

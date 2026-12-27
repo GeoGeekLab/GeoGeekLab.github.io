@@ -69,7 +69,7 @@
   border: 0;
   border-right: 1px solid var(--line-soft);
   background: transparent;
-  color: #69736c;
+  color: var(--gg-muted);
   cursor: pointer;
   font: 700 9px/1 var(--mono);
   letter-spacing: .07em;
@@ -84,9 +84,9 @@
   outline: none;
 }
 .atlas-page .projections button.is-active {
-  color: var(--fg);
-  background: rgba(166,70,36,.055);
-  box-shadow: inset 0 2px 0 var(--signal);
+  color:var(--gg-ivory);
+  background:var(--gg-ink);
+  box-shadow:inset 0 2px 0 var(--gg-copper);
 }
 .atlas-page .atlas-status {
   justify-self: end;
@@ -535,7 +535,7 @@
   border: 0;
   border-right: 1px solid var(--line-soft);
   background: transparent;
-  color: #69736c;
+  color: var(--gg-muted);
   cursor: pointer;
   font: 700 9px/1 var(--mono);
   letter-spacing: .08em;
@@ -549,11 +549,7 @@
   background: rgba(21,32,25,.035);
   outline: none;
 }
-.atlas-page .projections button.is-active {
-  color: var(--fg);
-  background: rgba(166,70,36,.06);
-  box-shadow: inset 0 2px 0 var(--signal);
-}
+
 .atlas-page .atlas-status {
   justify-self: end;
   color: #7b847e;

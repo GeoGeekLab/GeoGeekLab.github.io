@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const site = path.join(root, 'site');
-const preinitVersion = '20261226a';
+const preinitVersion = '20261227a';
 
 async function htmlFiles(dir) {
   const out = [];
@@ -64,7 +64,7 @@ for (const file of await htmlFiles(dist)) {
     'class="geogeek-boot-brand"',
     'class="geogeek-boot-brand-mark"',
     'class="geogeek-boot-scale"',
-    'border-radius:50%',
+    'background:var(--gg-mark) center/contain no-repeat',
     '--geogeek-boot-fg:#152019',
     '--geogeek-boot-signal:#a64624',
     '--geogeek-boot-sans:ui-sans-serif',
@@ -90,6 +90,10 @@ for (const file of await htmlFiles(dist)) {
   checked += 1;
 }
 
+await fs.access(path.join(dist, 'assets/brand/geogeek-symbol-white.png'));
+if (!(await fs.readFile(path.join(dist, 'design-tokens.css'),'utf8')).includes('/assets/brand/geogeek-symbol-white.png')) {
+  fail('Shared brand image is missing from the design tokens');
+}
 if (checked < 10) fail(`expected broad HTML coverage, checked only ${checked} documents`);
 
 const home = await fs.readFile(path.join(dist, 'index.html'), 'utf8');

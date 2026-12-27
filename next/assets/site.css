@@ -1,14 +1,14 @@
 /* GeoGeek v1.0.0 | consolidated canonical stylesheet. */
 :root {
-  --ink: #07110e;
-  --paper: #f6f4ee;
-  --ivory: #f2eee5;
-  --signal: #c87b56;
-  --hairline: rgba(235,239,230,.19);
+  --ink: var(--gg-ink,#07110e);
+  --paper: var(--gg-paper,#f6f4ee);
+  --ivory: var(--gg-ivory,#f2eee5);
+  --signal: var(--gg-copper,#c87b56);
+  --hairline: var(--gg-hairline,rgba(235,239,230,.19));
   --muted: rgba(230,236,227,.65);
-  --sans: "Instrument Sans",Arial,sans-serif;
-  --serif: "Newsreader",Georgia,serif;
-  --mono: "IBM Plex Mono",monospace;
+  --sans: var(--font-sans,"Instrument Sans",Arial,sans-serif);
+  --serif: var(--font-serif,"Newsreader",Georgia,serif);
+  --mono: var(--font-mono,"IBM Plex Mono",monospace);
   --pad: clamp(22px,4.2vw,76px);
   --ease: cubic-bezier(.22,.8,.23,1);
 }
@@ -708,7 +708,7 @@ body {
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background: #07110e;
+  background: var(--gg-ink,#07110e);
   isolation: isolate;
 }
 .observatory-backdrop .earth-media {
@@ -740,7 +740,7 @@ main {
 }
 #frame-03 {
   position: relative;
-  background: #07110e;
+  background: var(--gg-ink,#07110e);
   z-index: 2;
 }
 .hero-content {
@@ -912,14 +912,14 @@ main {
   top: var(--depth,0%);
   width: 11px;
   height: 11px;
-  background: #07110e;
+  background: var(--gg-ink,#07110e);
   border: 1.5px solid #dda183;
   box-shadow: 0 0 0 2px rgba(7,17,14,.42);
   pointer-events: none;
   transition: box-shadow .2s ease,background-color .2s ease;
 }
 .field-rail .rail-track:hover .rail-thumb, .field-rail .rail-track:focus-visible .rail-thumb, .field-rail .rail-track.is-dragging .rail-thumb {
-  background: #c87b56;
+  background: var(--gg-copper,#c87b56);
   box-shadow: 0 0 0 5px rgba(200,123,86,.18);
 }
 .field-rail .rail-track.is-dragging {
@@ -995,7 +995,7 @@ body > .skip, body > .site-header, body > .mobile-nav, body > .scale, body > .fi
   justify-content: center;
   padding: 32px 28px max(40px,env(safe-area-inset-bottom));
   color: var(--ivory);
-  background: #07110e;
+  background: var(--gg-ink,#07110e);
   text-align: center;
   gap: 0;
   overflow: auto;
@@ -1038,7 +1038,7 @@ body > .skip, body > .site-header, body > .mobile-nav, body > .scale, body > .fi
   overflow: hidden;
   min-height: 940px;
   position: relative;
-  background: #07110e;
+  background: var(--gg-ink,#07110e);
 }
 .commons-stage::before {
   content: none !important;
@@ -1072,7 +1072,7 @@ html.v12-commons-visible #readout {
   position: relative;
   overflow: hidden;
   display: block;
-  color: #f2eee5;
+  color: var(--gg-ivory,#f2eee5);
 }
 #frame-03.v12-commons::before {
   content: "";
@@ -1155,16 +1155,16 @@ html.v12-commons-visible #readout {
   r: 6.5;
 }
 .v12-marker:is(:hover,:focus-visible) .v12-ring {
-  stroke: #c87b56;
+  stroke: var(--gg-copper,#c87b56);
   stroke-width: 1.15;
 }
 .v12-marker--host .v12-core {
-  fill: #c87b56;
+  fill: var(--gg-copper,#c87b56);
   stroke: #fff;
   r: 7;
 }
 .v12-marker--host .v12-ring {
-  stroke: #c87b56;
+  stroke: var(--gg-copper,#c87b56);
   stroke-opacity: .5;
   stroke-width: 1.1;
 }
@@ -1207,7 +1207,7 @@ html.v12-commons-visible #readout {
   max-width: 200px;
   padding: 8px 11px;
   background: #0b1711;
-  color: #f2eee5;
+  color: var(--gg-ivory,#f2eee5);
   white-space: nowrap;
   box-shadow: 0 8px 20px rgba(0,0,0,.18);
   font: 600 11px/1.4 var(--mono);
@@ -1231,7 +1231,7 @@ html.v12-commons-visible #readout {
   font-weight: 400;
   line-height: .99;
   margin: 15px 0 22px;
-  color: #f2eee5;
+  color: var(--gg-ivory,#f2eee5);
 }
 .v12-concept em {
   font-weight: 400;
@@ -1245,7 +1245,7 @@ html.v12-commons-visible #readout {
 }
 .v12-reference strong {
   font: 500 18px/1.4 var(--sans);
-  color: #f2eee5;
+  color: var(--gg-ivory,#f2eee5);
 }
 .v12-reference small {
   font: 500 11px/1.5 var(--mono);
@@ -1263,7 +1263,7 @@ html.v12-commons-visible #readout {
   border: 0;
   appearance: none;
   cursor: pointer;
-  color: #f2eee5;
+  color: var(--gg-ivory,#f2eee5);
   background: transparent;
   font: 600 13px/1.4 var(--sans);
   padding: 4px 0;
@@ -1274,7 +1274,7 @@ html.v12-commons-visible #readout {
   border-bottom: 1px solid rgba(235,238,230,.43);
 }
 #frame-03 .v12-locate {
-  border-color: #c87b56;
+  border-color: var(--gg-copper,#c87b56);
 }
 #frame-03 .v12-manual {
   font: 500 11px var(--mono);
@@ -1725,7 +1725,7 @@ html.v12-commons-visible #readout {
 }
 }
 #frame-03.v12-commons {
-  --gg-bg: #07110e;
+  --gg-bg: var(--gg-ink,#07110e);
   --gg-map-ocean: #0b1713;
   --gg-map-land: #2c483b;
   --gg-map-land-secondary: #335346;
@@ -1778,7 +1778,7 @@ html.v12-commons-visible #readout {
 }
 }
 #frame-03.v12-commons {
-  --v17-void: #07110e;
+  --v17-void: var(--gg-ink,#07110e);
   --v17-ocean: #10221c;
   --v17-land: #32584b;
   --v17-grid: #8ca696;
@@ -2117,13 +2117,13 @@ body {
   text-rendering: optimizeLegibility;
 }
 .site-header .brand {
-  font-size: 20px;
+  font-size: var(--gg-brand-size,20px);
   font-weight: 700;
   letter-spacing: -.045em;
   line-height: 1.1;
 }
 .desktop-nav a {
-  font-size: 18px;
+  font-size: var(--gg-nav-size,18px);
   font-weight: 650;
   line-height: 1.4;
   letter-spacing: 0;
@@ -2201,7 +2201,7 @@ body {
   line-height: 1.55;
 }
 #frame-03.v12-commons {
-  --atlas-void: #07110e;
+  --atlas-void: var(--gg-ink,#07110e);
   --atlas-sea-top: #0d282a;
   --atlas-sea-mid: #0a2023;
   --atlas-sea-bottom: #071719;
@@ -2513,7 +2513,7 @@ body {
 }
 .profile-content > .about-mark-entry:hover,
 .profile-content > .about-mark-entry:focus-visible {
-  color: #f2eee5;
+  color: var(--gg-ivory,#f2eee5);
   border-color: #d5a17d;
 }
 .about-mark-entry img {display:block; width:24px; height:24px; flex:none; object-fit:contain; opacity:.9;}

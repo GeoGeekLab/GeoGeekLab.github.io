@@ -1,11 +1,11 @@
 /* GeoGeek v1.0.0 — About the Logo / two-section editorial edition.
    Uses the same brand, control dimensions, fonts and color tokens as the Observatory. */
 :root{
-  --void:#07110e;--ink:#07110e;--text:#f2eee5;--ivory:#f2eee5;
-  --muted:#aebdb3;--signal:#c87b56;--hairline:rgba(235,239,230,.19);
+  --void:var(--gg-ink,#07110e);--ink:var(--gg-ink,#07110e);--text:var(--gg-ivory,#f2eee5);--ivory:var(--gg-ivory,#f2eee5);
+  --muted:#aebdb3;--signal:var(--gg-copper,#c87b56);--hairline:var(--gg-hairline,rgba(235,239,230,.19));
   --line:rgba(237,241,234,.17);--pad:clamp(22px,4.2vw,76px);
-  --sans:"Instrument Sans",Arial,sans-serif;--serif:"Newsreader",Georgia,serif;
-  --mono:"IBM Plex Mono",monospace;--ease:cubic-bezier(.16,1,.3,1);
+  --sans:var(--font-sans,"Instrument Sans",Arial,sans-serif);--serif:var(--font-serif,"Newsreader",Georgia,serif);
+  --mono:var(--font-mono,"IBM Plex Mono",monospace);--ease:cubic-bezier(.16,1,.3,1);
 }
 *,*::before,*::after{box-sizing:border-box}
 html{background:var(--void);scroll-behavior:smooth}
@@ -17,14 +17,14 @@ a:focus-visible,button:focus-visible,[role="slider"]:focus-visible{outline:2px s
 .skip-link:focus{transform:translateY(10px)}
 /* Header matches the Observatory's brand hierarchy and right-aligned navigation. */
 .about-header{height:88px;position:sticky;top:0;z-index:70;padding:0 var(--pad);display:flex;align-items:center;gap:40px;background:linear-gradient(180deg,rgba(5,14,11,.995),rgba(5,14,11,.98));}
-.about-header .brand{display:inline-flex;align-items:center;gap:10px;min-height:48px;flex-shrink:0;white-space:nowrap;cursor:pointer;color:var(--ivory);font:700 20px/1.1 var(--sans);letter-spacing:-.045em;user-select:none}
+.about-header .brand{display:inline-flex;align-items:center;gap:10px;min-height:48px;flex-shrink:0;white-space:nowrap;cursor:pointer;color:var(--ivory);font:700 var(--gg-brand-size,20px)/1.1 var(--sans);letter-spacing:-.045em;user-select:none}
 .about-header .brand-symbol{width:30px;height:26px;object-fit:contain;flex-shrink:0;opacity:.92;transition:transform .42s var(--ease),opacity .25s ease}
 .about-header .brand-label{display:inline-block;transition:transform .38s var(--ease),color .25s ease}
 .about-header .brand:hover .brand-symbol,.about-header .brand:focus-visible .brand-symbol{transform:translateY(-2px) scale(1.065);opacity:1}
 .about-header .brand:hover .brand-label,.about-header .brand:focus-visible .brand-label{transform:translateX(2px);color:#fff}
 .about-header .brand:active .brand-symbol{transform:scale(.96)}
 .desktop-nav{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:clamp(20px,2.8vw,52px)}
-.desktop-nav a{font:650 18px/1.4 var(--sans);letter-spacing:0;color:rgba(240,242,236,.84);position:relative;transition:color .2s ease}
+.desktop-nav a{font:650 var(--gg-nav-size,18px)/1.4 var(--sans);letter-spacing:0;color:rgba(240,242,236,.84);position:relative;transition:color .2s ease}
 .desktop-nav a:hover,.desktop-nav a:focus-visible{color:var(--ivory)}
 .desktop-nav a::after{content:"";position:absolute;bottom:-7px;left:0;width:100%;height:1px;background:var(--signal);transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
 .desktop-nav a:hover::after,.desktop-nav a:focus-visible::after{transform:scaleX(1)}
@@ -87,8 +87,8 @@ h1 em{font-weight:400}
 .field-rail .rail-track{pointer-events:auto;position:relative;flex:1;width:44px;min-width:44px;cursor:ns-resize;touch-action:none;user-select:none;outline:none;margin:11px 0;border:0;background:none}
 .field-rail .rail-track::before{content:"";position:absolute;right:14px;top:0;bottom:0;width:11px;border-right:1px solid rgba(234,238,226,.36);background:repeating-linear-gradient(to bottom,transparent 0 12px,rgba(236,240,232,.34) 12px 13px) right center / 8px 100% no-repeat;pointer-events:none}
 .field-rail .rail-track:focus-visible::before{border-right-color:#e7a77e}
-.field-rail .rail-thumb{position:absolute;right:10px;top:var(--depth,0%);width:11px;height:11px;background:#07110e;border:1.5px solid #dda183;box-shadow:0 0 0 2px rgba(7,17,14,.42);transform:translateY(-50%) rotate(45deg);pointer-events:none;transition:box-shadow .2s ease,background-color .2s ease}
-.field-rail .rail-track:hover .rail-thumb,.field-rail .rail-track:focus-visible .rail-thumb,.field-rail .rail-track.is-dragging .rail-thumb{background:#c87b56;box-shadow:0 0 0 5px rgba(200,123,86,.18)}
+.field-rail .rail-thumb{position:absolute;right:10px;top:var(--depth,0%);width:11px;height:11px;background:var(--gg-ink,#07110e);border:1.5px solid #dda183;box-shadow:0 0 0 2px rgba(7,17,14,.42);transform:translateY(-50%) rotate(45deg);pointer-events:none;transition:box-shadow .2s ease,background-color .2s ease}
+.field-rail .rail-track:hover .rail-thumb,.field-rail .rail-track:focus-visible .rail-thumb,.field-rail .rail-track.is-dragging .rail-thumb{background:var(--gg-copper,#c87b56);box-shadow:0 0 0 5px rgba(200,123,86,.18)}
 .field-rail .rail-track.is-dragging{cursor:grabbing}
 .readout{position:fixed;z-index:52;bottom:29px;left:var(--pad);max-width:calc(100% - 100px);border:1px solid rgba(242,240,232,.28);background:rgba(7,18,14,.65);backdrop-filter:blur(7px);padding:10px 13px;font:500 10px/1.2 var(--mono);letter-spacing:.07em;color:rgba(234,239,228,.78);white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:1100px){.about-hero{column-gap:34px}.symbol-comparison{gap:8px;transform:translateX(-18px)}.symbol-comparison img{max-width:175px}.about-reading{padding-right:48px}}
@@ -102,7 +102,7 @@ h1 em{font-weight:400}
 .desktop-gate {display:none;}
 @media (max-width:767px) {
  body > :not(.desktop-gate) {display:none!important;}
- .desktop-gate {display:flex;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:#07110e;color:#e8e9e0;z-index:9999;}
+ .desktop-gate {display:flex;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:var(--gg-ink,#07110e);color:#e8e9e0;z-index:9999;}
  .desktop-gate-mark {width:66px;height:auto;}
  .desktop-gate h2 {font:500 30px/1.2 Newsreader,serif;margin:0;}
  .desktop-gate p {font:400 15px/1.5 "Instrument Sans",sans-serif;margin:0;max-width:28em;}
