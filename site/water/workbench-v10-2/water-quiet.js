@@ -89,8 +89,9 @@
       }
     };
 
-    if (tab === 'iop' && sections[1]) {
-      const core = sections[1];
+    if (tab === 'iop' && sections.length) {
+      const core = sections.find(section => section.querySelector('#range-chl'));
+      if (!core) return;
       const params = [...core.children].filter(node => node.matches('.param'));
       if (params.length >= 4) {
         createDisclosure(core, params.slice(2),

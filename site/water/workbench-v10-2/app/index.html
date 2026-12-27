@@ -435,20 +435,20 @@ html[data-geogeek-embedded="true"] .tab{padding-inline:11px}
 <link rel="stylesheet" href="../v102-components.css?v=10.2.0-p3">
 <link rel="stylesheet" href="../v102-rt.css?v=10.2.0-p4">
 <link rel="stylesheet" href="../v102-physics.css?v=10.2.0-p6a">
-<script data-geogeek-sync-dependency="water-v102-physics" src="../v102-physics-views.js?v=10.2.0-p6a"></script>
+<script data-geogeek-sync-dependency="water-v102-physics" src="../v102-physics-views.js?v=study1"></script>
 <link rel="stylesheet" href="../v102-analysis.css?v=10.2.0-p7">
-<script data-geogeek-sync-dependency="water-v102-analysis" src="../v102-analysis-views.js?v=10.2.0-p7"></script>
+<script data-geogeek-sync-dependency="water-v102-analysis" src="../v102-analysis-views.js?v=study1"></script>
 <link rel="stylesheet" href="../v102-atm-sensor.css?v=10.2.0-p6b">
 <script data-geogeek-sync-dependency="water-v102-atm-sensor" src="../v102-atm-sensor-views.js?v=10.2.0-p6b"></script>
 <link rel="stylesheet" href="../v102-uncertainty.css?v=10.2.0-p5">
 <script data-geogeek-sync-dependency="water-v102-uncertainty" src="../v102-uncertainty-views.js?v=10.2.0-p5"></script>
 <link rel="stylesheet" href="../water-quiet.css?v=20261011-quiet2">
-<script src="../water-quiet.js?v=20261011-quiet2" defer></script>
+<script src="../water-quiet.js?v=20261011-quiet2&amp;flow=1" defer></script>
 <!-- Declare the presentation layer before first paint. The host adapter
      recognises these markers and will not inject another copy on load. -->
 <link rel="stylesheet" href="../award-concept.css?v=spectrum1" data-water-award-concept="a3">
 <link rel="stylesheet" href="../water-attention.css?v=a12" data-water-attention-style="a11">
-<link rel="stylesheet" href="../spectrum.css?v=1">
+<link rel="stylesheet" href="../spectrum.css?v=study1">
 <script defer src="../award-optical.js?v=spectrum1" data-water-award-module="optical"></script>
 <script defer src="../award-journey.js?v=a3" data-water-award-module="journey"></script>
 <script defer src="../award-polish.js?v=a5" data-water-award-module="polish"></script>
@@ -461,7 +461,8 @@ html[data-geogeek-embedded="true"] .tab{padding-inline:11px}
   <div class="masthead"><div class="micro">LAB / OBSERVATORY <span>　•　 WATER / LIGHT / SPECTRUM</span></div><h1>Water as Spectrum</h1></div>
   <div class="top-info"><span class="buildtag" title="UI-only preview using unchanged V10.1 science">UI RELEASE · V10.2</span><div class="header-actions" id="globalActions">
  <details class="ui-toolmenu" id="toolsMenu"><summary>Tools <span aria-hidden="true">▾</span></summary><div class="ui-toolmenu-panel" role="group" aria-label="Experiment tools">
- <button type="button" class="ui-toolentry" id="exportBtn">Export chart CSV</button>
+ <button type="button" class="ui-toolentry" id="exportBtn">Export model spectra CSV</button>
+ <button type="button" class="ui-toolentry" id="saveExperiment">Save experiment JSON</button>
  <button type="button" class="ui-toolentry" id="importBtn">Import experiment JSON</button>
  <button type="button" class="ui-toolentry" id="inspectBtn">Model formulation &amp; limits</button>
  </div></details>
@@ -478,11 +479,11 @@ html[data-geogeek-embedded="true"] .tab{padding-inline:11px}
  </section>
  <details id="v10Science" style="margin:4px 20px;padding:7px 10px;border:1px solid #42604f;color:#b9d3c4;font:11px var(--sans);border-radius:5px"><summary>Methods &amp; assumptions · semi-analytical spectrum and fixed WATER RT references</summary><p id="v10ScienceState">V9-compatible baseline; fixed optical slopes.</p><p>Legacy IOP→Rrs remains Gordon/GIOP and Lee approximation. Separate WATER RT uses a finite, self-generated azimuth-averaged numerical scalar DOM reference, with NO air–water interface or external validation. Full directional/azimuth RT, fluorescence, bottom reflectance and operational satellite retrieval are NOT calculated.</p></details><div class="workspace" id="workspace">
   <main class="main-space" aria-label="Primary analysis workspace">
-   <header class="workspace-head"><div class="ui-workspace-identity"><span class="eyebrow" id="spaceEyebrow">WORKSPACE / 02</span><h2 class="space-title" id="spaceTitle">Water Optics · IOP → Rrs</h2><p class="space-subtitle" id="spaceSubtitle">Adjust water constituent parameters and examine their spectral effects.</p></div><div class="head-controls"><button type="button" class="water-jump" id="jumpToSetup" aria-label="Jump to experiment setup" aria-controls="sideRail">Setup ↓</button><div class="ui-action-group" role="group" aria-label="Visualization and parameter controls">
+   <header class="workspace-head"><div class="ui-workspace-identity"><span class="eyebrow" id="spaceEyebrow">WORKSPACE / 02</span><h2 class="space-title" id="spaceTitle" tabindex="-1">Water Optics · IOP → Rrs</h2><p class="space-subtitle" id="spaceSubtitle">Adjust water constituent parameters and examine their spectral effects.</p></div><div class="study-actions"><button type="button" id="studyPeak" data-study="peak" hidden></button><button type="button" id="studyAction"></button></div></header>
+   <div class="chart-area"><div class="chart-top"><div class="plot-switches" role="group" aria-label="Spectral analysis views" id="plotNav"></div><div class="head-controls"><button type="button" class="water-jump" id="jumpToSetup" aria-label="Jump to experiment setup" aria-controls="sideRail">Setup ↓</button><div class="ui-action-group" role="group" aria-label="Visualization and parameter controls">
  <button class="tiny-btn" id="lockAxisBtn" title="Lock or release the current Y-axis limits" type="button" aria-pressed="false">◇ Lock Y-axis</button>
  <button class="tiny-btn ui-primary-action" id="panelBtn" type="button" aria-pressed="true" aria-controls="sideRail" aria-expanded="true">▤ Hide Controls</button>
- </div></div></header>
-   <div class="chart-area"><div class="chart-top"><div class="plot-switches" role="group" aria-label="Spectral analysis views" id="plotNav"></div><div class="plot-flag">400–700 nm · FIRST-ORDER OPTICAL MODEL</div></div>
+ </div></div></div>
     <div class="probe-bar award-spectrum-ruler">
      <label class="award-spectrum-ruler-head" for="probeRange"><span>Wavelength</span><strong id="probeValue" data-award-spectrum-value>443 nm</strong></label>
      <div class="spectral-scale">
@@ -494,7 +495,7 @@ html[data-geogeek-embedded="true"] .tab{padding-inline:11px}
     <div class="chart-main" id="mainContent" aria-live="polite"></div>
    </div>
   </main>
-  <aside class="side-rail" id="sideRail" aria-label="Experiment setup for the active workspace"><div class="side-head"><div><span class="eyebrow">EXPERIMENT SETUP</span><h2 id="sideTitle">Water Optical State</h2><small id="sideSubtitle">Workspace-specific controls</small></div><button type="button" class="water-jump" id="backToResults">↑ Results</button></div><div class="control-scroll" id="controls"></div></aside>
+  <aside class="side-rail" id="sideRail" aria-label="Experiment setup for the active workspace"><div class="side-head"><div><span class="eyebrow">EXPERIMENT SETUP</span><h2 id="sideTitle">Water Optical State</h2><small id="sideSubtitle">Workspace-specific controls</small><button type="button" id="restoreWater" data-study="restore">Restore inputs from A</button></div><button type="button" class="water-jump" id="backToResults">↑ Results</button></div><div class="control-scroll" id="controls"></div></aside>
  </div>
  <footer class="foot"><span>WATER AS SPECTRUM　 /　 V10.2 UI STAGES 1–4</span><span><b>GeoGeek semi-analytical + sampled scalar DOM reference · Not externally cross-validated</b>　｜　GeoGeek integrated workbench · scientific provenance exposed</span></footer>
 </div>
@@ -652,15 +653,15 @@ return {STORAGE_KEY,validateSession,createSessionStore};
 const {WATER_SENSOR_DEFINITIONS} = require("model/upstream/sensor-data.js");
 // Static UI definitions, not measured mission response curves.
 const TABS=[
- {id:'path',no:'01',label:'RADIATIVE PATH',title:'Radiative Transfer Pathway',subtitle:'Inspect the conceptual solar–atmosphere–surface–water–sensor pathway.',side:'Reference Water States',sideSub:'Select a water state and inspect individual process stages.'},
- {id:'iop',no:'02',label:'WATER OPTICS',title:'Inherent and Apparent Optical Properties',subtitle:'Analyze absorption, backscattering, and above-water remote-sensing reflectance.',side:'Water Optical State',sideSub:'Four primary controls; additional parameters appear under Advanced.'},
- {id:'atm',no:'03',label:'ATMOSPHERE',title:'Atmospheric Radiative Contributions',subtitle:'Resolve Rayleigh and aerosol path reflectance from the transmitted water contribution.',side:'Atmospheric State',sideSub:'Aerosol properties, pressure, and illumination/viewing geometry.'},
- {id:'sensor',no:'04',label:'SENSOR',title:'Spectral Response and Band Integration',subtitle:'Compare nominal bandpasses with traceable published measured spectral response functions where available.',side:'Sensor Configuration',sideSub:'Published SRFs for S2A/S2B visible MSI and Landsat 8 OLI; others remain nominal.'},
- {id:'ac',no:'05',label:'ATM. CORRECTION',title:'Atmospheric Correction Sensitivity',subtitle:'Compare simulated reference Rrs with Rrs recovered under assumed aerosol properties.',side:'Correction Assumptions',sideSub:'Matched first-order forward/inverse experiment; not real-data retrieval validation.'},
- {id:'compare',no:'06',label:'A/B COMPARISON',title:'Scenario Comparison',subtitle:'Compare saved and live model scenarios on a common spectral grid.',side:'Scenario Snapshots',sideSub:'Scenario A is saved; scenario B can be live or saved.'},
- {id:'sensitivity',no:'07',label:'SENSITIVITY',title:'Local Spectral Sensitivity',subtitle:'Estimate finite-difference responses of Rrs to individual water-optical parameters.',side:'Sensitivity Setup',sideSub:'One parameter at a time; centered differences where model bounds permit.'},
- {id:'uncertainty',no:'08',label:'UNCERTAINTY',title:'Uncertainty & Identifiability',subtitle:'Multi-parameter Jacobian, assumed band-noise Fisher information and local rank diagnostics.',side:'Noise & Parameter Setup',sideSub:'Hypothetical observation error; results do not estimate empirical retrieval accuracy.'},
- {id:'rt',no:'09',label:'WATER RT',title:'Underwater Radiative Transfer Reference',subtitle:'Discrete-ordinate reference slices: depth, upward zenith radiance and matched semi-analytical discrepancy.',side:'Numerical Reference Grid',sideSub:'Three water cases · three fixed in-water solar angles · five spectral nodes.'}
+ {id:'path',no:'01',label:'Light path',title:'Radiative Transfer Pathway',subtitle:'Inspect the conceptual solar–atmosphere–surface–water–sensor pathway.',side:'Reference Water States',sideSub:'Select a water state and inspect individual process stages.'},
+ {id:'iop',no:'02',label:'Water optics',title:'Water optics',subtitle:'Analyze absorption, backscattering, and above-water remote-sensing reflectance.',side:'Water Optical State',sideSub:'Four primary controls; additional parameters appear under Advanced.'},
+ {id:'atm',no:'03',label:'Atmosphere',title:'Atmospheric Radiative Contributions',subtitle:'Resolve Rayleigh and aerosol path reflectance from the transmitted water contribution.',side:'Atmospheric State',sideSub:'Aerosol properties, pressure, and illumination/viewing geometry.'},
+ {id:'sensor',no:'04',label:'Sensor',title:'Spectral Response and Band Integration',subtitle:'Compare nominal bandpasses with traceable published measured spectral response functions where available.',side:'Sensor Configuration',sideSub:'Published SRFs for S2A/S2B visible MSI and Landsat 8 OLI; others remain nominal.'},
+ {id:'ac',no:'05',label:'Correction',title:'Atmospheric Correction Sensitivity',subtitle:'Compare simulated reference Rrs with Rrs recovered under assumed aerosol properties.',side:'Correction Assumptions',sideSub:'Matched first-order forward/inverse experiment; not real-data retrieval validation.'},
+ {id:'compare',no:'06',label:'A/B comparison',title:'Scenario Comparison',subtitle:'Compare saved and live model scenarios on a common spectral grid.',side:'Scenario Snapshots',sideSub:'Scenario A is saved; scenario B can be live or saved.'},
+ {id:'sensitivity',no:'07',label:'Sensitivity',title:'Local Spectral Sensitivity',subtitle:'Estimate finite-difference responses of Rrs to individual water-optical parameters.',side:'Sensitivity Setup',sideSub:'One parameter at a time; centered differences where model bounds permit.'},
+ {id:'uncertainty',no:'08',label:'Uncertainty',title:'Uncertainty & Identifiability',subtitle:'Multi-parameter Jacobian, assumed band-noise Fisher information and local rank diagnostics.',side:'Noise & Parameter Setup',sideSub:'Hypothetical observation error; results do not estimate empirical retrieval accuracy.'},
+ {id:'rt',no:'09',label:'Water RT',title:'Underwater Radiative Transfer Reference',subtitle:'Discrete-ordinate reference slices: depth, upward zenith radiance and matched semi-analytical discrepancy.',side:'Numerical Reference Grid',sideSub:'Three water cases · three fixed in-water solar angles · five spectral nodes.'}
 ];
 const PSETS={
  clear:{label:'CLEAR OCEAN',chl:.1,ag:.02,anap:.005,bbp:.0007,eta:1},
@@ -696,7 +697,7 @@ const stageData={
  water:{title:'Water-Column Optics',formula:'a(λ), b_b(λ) → u(λ) → R_rs(λ)',text:'Water constituents change absorption and backscattering, which control modeled above-water remote-sensing reflectance.'},
  sat:{title:'Sensor Band Integration',formula:'ρ_TOA* → spectral band integration',text:'The sensor integrates a simulated TOA spectrum with selected nominal or available published measured spectral response weights.'}
 };
-const plots={path:[['path','PATHWAY']],iop:[['rrs','Rrs'],['a','ABSORPTION'],['bb','BACKSCATTERING'],['all','THREE-PANEL VIEW']],atm:[['toa','TOA BUDGET'],['ray','RAYLEIGH'],['aeros','AEROSOL'],['water','WATER']],sensor:[['sensor','TOA BANDS'],['rrsBands','Rrs BANDS'],['srfProfile','MEASURED SRF PROFILE']],ac:[['correction','RECOVERED / REFERENCE'],['error','Rrs RESIDUAL']],compare:[['overlay','SPECTRAL OVERLAY'],['delta','B − A RESIDUAL']],sensitivity:[['derivative','LOCAL DERIVATIVE'],['delta','POSITIVE STEP ΔRrs'],['overlay','BASELINE / PERTURBED'],['bands','SENSOR BAND RESPONSE']],uncertainty:[['summary','INFORMATION'],['jacobian','JACOBIAN'],['correlation','CORRELATIONS']],rt:[['depth','DEPTH / Ed · Eu · Kd'],['angular','UPWARD ZENITH FIELD'],['compare','MATCHED rrs / RT']]}
+const plots={path:[['path','PATHWAY']],iop:[['rrs','Rrs'],['a','Absorption'],['bb','Backscatter'],['all','All three']],atm:[['toa','TOA BUDGET'],['ray','RAYLEIGH'],['aeros','AEROSOL'],['water','WATER']],sensor:[['sensor','TOA BANDS'],['rrsBands','Rrs BANDS'],['srfProfile','MEASURED SRF PROFILE']],ac:[['correction','RECOVERED / REFERENCE'],['error','Rrs RESIDUAL']],compare:[['overlay','Rrs overlay'],['delta','Difference (B − A)']],sensitivity:[['derivative','LOCAL DERIVATIVE'],['delta','POSITIVE STEP ΔRrs'],['overlay','BASELINE / PERTURBED'],['bands','SENSOR BAND RESPONSE']],uncertainty:[['summary','INFORMATION'],['jacobian','JACOBIAN'],['correlation','CORRELATIONS']],rt:[['depth','DEPTH / Ed · Eu · Kd'],['angular','UPWARD ZENITH FIELD'],['compare','MATCHED rrs / RT']]}
 
 return {TABS,PSETS,initialParams,DATA,CFG,stageData,plots};
 },
@@ -1062,8 +1063,6 @@ function createWorkbench({store,models,charts,controls}){
  function header(){
   const w=active();
   $('spaceEyebrow').textContent=`WORKSPACE / ${w.no}`;
-  $('spaceTitle').textContent=w.title;
-  $('spaceSubtitle').textContent=w.subtitle;
   $('sideTitle').textContent=w.side;
   $('sideSubtitle').textContent=w.sideSub;
   const key=state.tab+':'+state.plot;state.axisLocked=Boolean(state.axisRanges[key]);
@@ -1071,7 +1070,6 @@ function createWorkbench({store,models,charts,controls}){
   $('workspace').classList.toggle('u9-active',state.tab==='uncertainty');
   $('workspace').classList.toggle('rt-active',state.tab==='rt');
   const scienceNode=document.getElementById('v10ScienceState');if(scienceNode)scienceNode.textContent='Model '+globalThis.GeoGeekV10Contract.model.version+' · '+globalThis.GeoGeekV10Contract.modelVariant(state.params)+' · Sg='+state.params.sg.toFixed(4)+' nm⁻¹; SNAP='+state.params.snap.toFixed(4)+' nm⁻¹';
-   const plotFlag=document.querySelector('.plot-flag');if(plotFlag)plotFlag.textContent=state.tab==='rt'?'DOM REFERENCE · 5 SAMPLED WAVELENGTHS · NOT CROSS-VALIDATED':state.tab==='uncertainty'?'LOCAL FISHER DIAGNOSTICS · ASSUMED NOISE':'400–700 nm · FIRST-ORDER OPTICAL MODEL';
   $('lockAxisBtn').setAttribute('aria-pressed',String(state.axisLocked));
   $('lockAxisBtn').classList.toggle('is-on',state.axisLocked);
   $('lockAxisBtn').textContent=state.axisLocked?'Unlock Y':'Lock Y-axis';
@@ -1091,11 +1089,13 @@ function createWorkbench({store,models,charts,controls}){
   const data=models.run(state.params);
   $('mainContent').classList.toggle('path-workbench',state.tab==='path');
   $('mainContent').classList.toggle('band-workbench',state.tab==='sensitivity'&&state.plot==='bands');
-  $('mainContent').innerHTML=active().renderChart({state,data,models,charts});
+  const pair=['iop','compare'].includes(state.tab) ? globalThis.GeoGeekV102AnalysisViews.study.pair(state,models,data) : null;
+  $('mainContent').innerHTML=active().renderChart({state,data,models,charts,pair});
   $('probeValue').textContent=state.probe+' nm';
   const rrs=data.rrs[state.probe-400];
   const value=Number.isFinite(rrs)&&rrs!==0&&Math.abs(rrs)<1e-4?rrs.toExponential(3):f(rrs,6);
   $('probeReadout').innerHTML=`Rrs <b>${value}</b> sr⁻¹`;
+  globalThis.GeoGeekV102AnalysisViews.study.render(state,data,pair);
   $('probeRange').value=String(state.probe);
   $('probeRange').setAttribute('aria-valuetext',state.probe+' nanometers');
   $('probeRange').style.setProperty('--fill',((state.probe-400)/300*100)+'%');
@@ -1433,15 +1433,15 @@ const {f} = require("core/numbers.js");
 const iopWorkspace={
  ...TABS[1],
  plots: plots.iop,
- renderChart({state,data,charts}){
+ renderChart({state,data,charts,pair}){
   const views=globalThis.GeoGeekV102PhysicsViews;
   if(!views?.optics)throw new Error('V10.2 water optics presentation failed to load');
-  return views.optics(state,data,charts);
+  return views.optics(state,data,charts,pair);
  },
  renderControls({state,controls}){
   const {param,csection,adv,presets}=controls;
   let html='';
-  html=csection('REFERENCE STATES','pedagogical',presets())+csection('WATER / CORE PARAMETERS','4 variables',param('chl')+param('ag')+param('anap')+param('bbp'))+adv(param('eta')+param('sg')+param('snap')+'<button type="button" class="ghost-btn" data-reset-slopes="1">Restore literature-mean slopes</button><p class="aside-note">Default slopes retain V9 results. Custom slopes create a V10 EXPLORATORY MODEL VARIANT, not a validated natural-water relationship.</p>')
+  html=csection('Water constituents','Scenario B',param('chl')+param('ag')+param('anap')+param('bbp'))+csection('Example waters','Apply to B',presets())+adv(param('eta')+param('sg')+param('snap')+'<button type="button" class="ghost-btn" data-reset-slopes="1">Restore literature-mean slopes</button><p class="aside-note">Default slopes retain V9 results. Custom slopes create a V10 EXPLORATORY MODEL VARIANT, not a validated natural-water relationship.</p>')
   return html;
  }
 };
@@ -1637,24 +1637,24 @@ function acControl({param,csection}){return csection('ASSUMED ATMOSPHERE','user 
 return {acWorkspace};
 },
 "workspaces/compare.js": function(require){
-const {TABS, plots, initialParams} = require("core/config.js");
+const {TABS, plots} = require("core/config.js");
 const {f} = require("core/numbers.js");
-function renderCompareLegacy({state,data,models,charts}){
+function renderCompareLegacy({state,charts,pair}){
  const {chartSvg,chartFrame,fmtShort}=charts;
 let content='';
-const p=state.params,idx=state.probe-400;
-
- const A=models.run(state.baseline?.params||initialParams);const B=state.compareBSource==='saved'&&state.snapshotB?models.run(state.snapshotB.params):data;const bp=state.compareBSource==='saved'&&state.snapshotB?state.snapshotB.params:p;const delta=B.rrs.map((v,i)=>v-A.rrs[i]);const rms=Math.sqrt(delta.reduce((s,x)=>s+x*x,0)/delta.length);if(state.plot==='delta'){content=chartFrame('Δ Rrs(λ)','SELECTED B − REFERENCE A',[{label:'Δ B − A',values:delta}],'delta',[{label:'RMSE (A vs B)',value:f(rms,5),unit:'sr⁻¹'},{label:'Chl · A',value:f(state.baseline?.params?.chl??1,2),unit:'mg/m³'},{label:'Chl · B',value:f(bp.chl,2),unit:'mg/m³'},{label:'λ',value:state.probe+' nm'}],{unit:'sr⁻¹'})}else{content=chartFrame('Rrs A/B overlay','IDENTICAL WAVELENGTH GRID · ONE Y AXIS',[{label:'A · BASELINE',values:A.rrs},{label:'B · SELECTED',values:B.rrs}],'overlay',[{label:'A · Rrs PROBE',value:f(A.rrs[idx],5),unit:'sr⁻¹'},{label:'B · Rrs PROBE',value:f(B.rrs[idx],5),unit:'sr⁻¹'},{label:'Δ Rrs PROBE',value:f(B.rrs[idx]-A.rrs[idx],5),unit:'sr⁻¹',accent:true},{label:'RMSE (A vs B)',value:f(rms,5),unit:'sr⁻¹'}],{unit:'sr⁻¹'})}
+const idx=state.probe-400;
+ const {A,B,b:bp,residual:delta,rmse:rms}=pair;
+ if(state.plot==='delta'){content=chartFrame('Δ Rrs(λ)','SELECTED B − REFERENCE A',[{label:'Δ B − A',values:delta}],'delta',[{label:'RMSE (A vs B)',value:f(rms,5),unit:'sr⁻¹'},{label:'Chl · A',value:f(state.baseline?.params?.chl??1,2),unit:'mg/m³'},{label:'Chl · B',value:f(bp.chl,2),unit:'mg/m³'},{label:'λ',value:state.probe+' nm'}],{unit:'sr⁻¹'})}else{content=chartFrame('Rrs A/B overlay','IDENTICAL WAVELENGTH GRID · ONE Y AXIS',[{label:'A · Reference',values:A.rrs},{label:pair.usingSaved?'B · Saved':'B · Live',values:B.rrs}],'overlay',[{label:'A · Rrs PROBE',value:f(A.rrs[idx],6),unit:'sr⁻¹'},{label:'B · Rrs PROBE',value:f(B.rrs[idx],6),unit:'sr⁻¹'},{label:'Δ Rrs PROBE',value:f(delta[idx],6),unit:'sr⁻¹',accent:true},{label:'RMSE (A vs B)',value:f(rms,5),unit:'sr⁻¹'}],{unit:'sr⁻¹'})}
  return content;
 }
 
 const compareWorkspace={
  ...TABS[5],
  plots: plots.compare,
- renderChart({state,data,models,charts}){
+ renderChart({state,models,charts,pair}){
   const views=globalThis.GeoGeekV102AnalysisViews;
   if(!views?.compare)throw new Error('V10.2 stage-7 analysis views unavailable');
-  return views.compare(state,models,renderCompareLegacy({state,data,models,charts}));
+  return views.compare(state,models,renderCompareLegacy({state,charts,pair}),pair);
  },
  renderControls({state,controls}){
   const {param,csection,adv,presets}=controls;
@@ -1664,7 +1664,7 @@ const compareWorkspace={
  }
 };
 
-function compareControls(state,{param,csection,adv}){const a=state.baseline,b=state.snapshotB;return csection('SCENARIO SNAPSHOTS','A / B',`<div class="stack"><div class="snapshot"><span class="label">A</span><span class="desc">${a?.name||'Not set'}</span><span class="saved">${a?'LOCKED':'EMPTY'}</span></div><div class="snapshot"><span class="label">B</span><span class="desc">${b?.name||'Current state (live)'}</span><span class="saved">${b?'SAVED':'LIVE'}</span></div></div><div class="snapshot-actions"><button type="button" data-save="a">Save current as A</button><button type="button" data-save="b">Save current as B</button></div><div class="switch-row" style="margin-top:9px"><button type="button" class="switch ${state.compareBSource==='live'?'active':''}" data-compare-source="live" aria-pressed="${state.compareBSource==='live'}">B · Live state</button><button type="button" class="switch ${state.compareBSource==='saved'?'active':''}" data-compare-source="saved" ${b?'':'disabled'} aria-pressed="${state.compareBSource==='saved'}">B · Saved snapshot</button></div><p class="comparison-note">Plots compare saved scenario A against the selected source for B. Choose Live state to see changes as parameters update.</p>`) + csection('CURRENT WORKING B','editable',param('chl')+param('ag')+param('bbp'))+adv('<p class="aside-note">The JSON export includes modeled spectra, model assumptions, and both scenario snapshots.</p><button type="button" class="ghost-btn" data-export="json">↓ Export Experiment JSON</button>')}
+function compareControls(state,{param,csection,adv}){const a=state.baseline,b=state.snapshotB;return csection('Reference and test','A / B',`<div class="stack"><div class="snapshot"><span class="label">A</span><span class="desc">${a?.name||'Not set'}</span><span class="saved">${a?'LOCKED':'EMPTY'}</span></div><div class="snapshot"><span class="label">B</span><span class="desc">${state.compareBSource==='saved'?b.name:'Current water inputs'}</span><span class="saved">${state.compareBSource==='saved'?'SAVED':'LIVE'}</span></div></div><div class="snapshot-actions"><button type="button" data-save="a">Save current as A</button><button type="button" data-save="b">Save current as B</button></div><div class="switch-row" style="margin-top:9px"><button type="button" class="switch ${state.compareBSource==='live'?'active':''}" data-compare-source="live" aria-pressed="${state.compareBSource==='live'}">B · Live state</button><button type="button" class="switch ${state.compareBSource==='saved'?'active':''}" data-compare-source="saved" ${b?'':'disabled'} aria-pressed="${state.compareBSource==='saved'}">B · Saved snapshot</button></div>`) + csection('Live water inputs',state.compareBSource==='saved'?'off plot':'editing B',param('chl')+param('ag')+param('bbp'))+adv(param('anap')+param('eta')+param('sg')+param('snap'))}
 
 return {compareWorkspace};
 },
@@ -1824,9 +1824,9 @@ const {run:runUncertainty}=require("workspaces/uncertainty.js");
 function createExports({store,models,notify}){
  const {state}=store;
  const asSeries=d=>({wavelength_nm:d.w,absorption_m1:d.a,backscatter_m1:d.bb,Rrs_sr1:d.rrs,subsurface_rrs_sr1:d.subsurfaceRrs,toa_approx:d.toa,rayleigh_path:d.ray,aerosol_path:d.aeros,water_transmitted:d.water,corrected_Rrs_sr1:d.corrected});
- function compare(){
+ function compare(useLive=false){
   const A=models.run(state.baseline.params);
-  const snapshot=state.compareBSource==='saved'&&state.snapshotB?state.snapshotB:null;
+  const snapshot=!useLive&&state.compareBSource==='saved'&&state.snapshotB?state.snapshotB:null;
   const B=models.run(snapshot?snapshot.params:state.params);
   const delta=B.rrs.map((v,i)=>v-A.rrs[i]);
   return {scenarioA:state.baseline,scenarioB:snapshot||{name:'Live working scenario',sensor:state.sensor,params:state.params},bSource:snapshot?'saved':'live',
@@ -1889,7 +1889,7 @@ function createExports({store,models,notify}){
    waterRT:globalThis.GeoGeekRT101?.snapshot(state)||{status:'missing',datasetSchema:'water-rt-reference-v1',caseId:state.rtCase,szaInWaterDeg:state.rtSun,wavelengthNm:state.rtWl,depthM:state.rtDepth},
    scenarioA:state.baseline,scenarioB:state.snapshotB,compareBSource:state.compareBSource,
    diagnostics:d.correction.diagnostics,oc4:{trueRrs:d.correction.truthOc4,correctedRrs:d.correction.estimatedOc4,relativeBias:d.correction.oc4RelativeBias,bandIntegratedReference:globalThis.GeoGeekV10Contract.olciBandOC4(rrsBands),method:'Legacy wavelength-value OC4 vs sensor-band integration'},
-   spectra:asSeries(d),comparison:compare(),
+   spectra:asSeries(d),comparison:compare(state.tab==='iop'),
    sensor:{toa:toaBands,rrs:rrsBands,bandValidity:rrsBands.bands.map(globalThis.GeoGeekV10Contract.classifyBand),provenance:rrsBands.provenance,responseMode:rrsBands.actualResponseMode},
    sensitivity:state.tab==='sensitivity'?calculateSensitivity({models,params:state.params,parameter:state.sensitivityParameter,stepPercent:state.sensitivityStep}):null,
    sensorBandSensitivity:state.tab==='sensitivity'?calculateBandSensitivity({models,params:state.params,parameter:state.sensitivityParameter,stepPercent:state.sensitivityStep,sensor:state.sensor,responseMode:state.responseMode,srfPlatform:state.srfPlatform}):null,
@@ -1899,13 +1899,14 @@ function createExports({store,models,notify}){
   notify('Exported V10.1 schema 8 with RT slice provenance; not externally RT-validated');
  }
  function exportCSV(){
-  const d=models.run(state.params);
-  const c=state.tab==='compare'?compare():null;
+  const c=['compare','iop'].includes(state.tab)?compare(state.tab==='iop'):null;
+  const params=c?.scenarioB.params||state.params;
+  const d=models.run(params);
   const se=state.tab==='sensitivity'?calculateSensitivity({models,params:state.params,parameter:state.sensitivityParameter,stepPercent:state.sensitivityStep}):null;
   const meta=[`# GeoGeek first-order teaching model ${models.meta.modelVersion} / model-derived simulation / NOT VALIDATED FOR RETRIEVAL`,
-   `# parameters=${JSON.stringify(state.params)}`,
+   `# parameters=${JSON.stringify(params)}`,
    `# sensor=${state.sensor};responseMode=${state.responseMode};satellite=${state.srfPlatform};measuredPublisher=jbferet/prosail (see measured-response-data.js)`];
-  if(c){meta.push('# scenarioA='+JSON.stringify(c.scenarioA.params));meta.push('# scenarioB='+JSON.stringify(c.scenarioB.params));meta.push('# comparisonSource='+c.bSource);}
+  if(c){meta.push('# Main spectral columns describe selected B. Delta = B - A.');meta.push('# scenarioA='+JSON.stringify(c.scenarioA.params));meta.push('# scenarioB='+JSON.stringify(c.scenarioB.params));meta.push('# comparisonSource='+c.bSource);}
   if(se){meta.push('# sensitivity_parameter='+se.parameter);meta.push('# sensitivity_step_percent='+se.stepPercent);meta.push('# sensitivity_scheme='+se.derivativeScheme);meta.push('# sensitivity_lower='+se.lowerParameter);meta.push('# sensitivity_upper='+se.upperParameter);meta.push('# sensitivity_disclaimer='+se.disclaimer);}
   const headers=['wavelength_nm','absorption_m1','backscatter_m1','subsurface_rrs_sr1','Rrs_sr1','toa_approx','rayleigh_path','aerosol_path','water_transmitted','corrected_Rrs_sr1'];
   if(c)headers.push('scenarioA_Rrs_sr1','scenarioB_Rrs_sr1','deltaBminusA_Rrs_sr1');
@@ -1918,7 +1919,7 @@ function createExports({store,models,notify}){
    rows.push(values.join(','));
   }
   download('water_as_spectrum_v10_geogeek_spectra.csv',rows.join('\n'),'text/csv;charset=utf-8');
-  notify('Exported GeoGeek V9 simulated spectra (CSV)');
+  notify(c?'Exported A, selected B and B − A (CSV)':'Exported simulated spectra (CSV)');
  }
  function exportBandCSV(){
   const r=calculateBandSensitivity({models,params:state.params,parameter:state.sensitivityParameter,stepPercent:state.sensitivityStep,sensor:state.sensor,responseMode:state.responseMode,srfPlatform:state.srfPlatform});
@@ -1978,6 +1979,24 @@ function bindWorkbenchEvents({store,workbench,exports}){
  }
  function click(event){
   const t=event.target.closest?.('button,[data-stage]');if(!t)return;
+  if(t.dataset.study){
+   const action=t.dataset.study;
+   if(action==='csv')return exports.exportCSV();
+   if(action==='u9jacobian')return exports.exportJacobianCSV();
+   if(action==='peak'){
+    const nm=Number(t.dataset.nm);
+    update(s=>{s.probe=nm;if(s.tab==='iop')s.plot='rrs';});
+    $('probeRange').focus({preventScroll:true});
+    return;
+   }
+   if(plots[action])changeWorkspace(action);
+   else {
+    update(s=>globalThis.GeoGeekV102AnalysisViews.study.apply(action,s));
+    if(action==='review'||action==='edit')window.scrollTo(0,0);
+   }
+   $('spaceTitle').focus({preventScroll:true});
+   return;
+  }
   if(t.dataset.retryRender){workbench.render();return;}
   const rt=globalThis.GeoGeekRT101;
   if(t.dataset.rtRetry){rt?.load(true);workbench.chart();return;}
@@ -2108,6 +2127,7 @@ function bindWorkbenchEvents({store,workbench,exports}){
   notify(locked?'Y-axis autoscaling restored':'Current Y-axis limits locked for this plot');
  });
  $('exportBtn').addEventListener('click',exports.exportCSV);
+ $('saveExperiment').addEventListener('click',exports.exportJSON);
  $('importBtn').addEventListener('click',()=>$('importFile').click());
  $('importFile').addEventListener('change',async event=>{
   const file=event.target.files?.[0];event.target.value='';if(!file)return;
@@ -2133,6 +2153,7 @@ function bindWorkbenchEvents({store,workbench,exports}){
  $('inspectBtn').addEventListener('click',()=>{closeTools();$('inspectorDialog').showModal();});
  $('statusScopeBtn').addEventListener('click',()=>$('inspectorDialog').showModal());
  $('exportBtn').addEventListener('click',closeTools);
+ $('saveExperiment').addEventListener('click',closeTools);
  $('importBtn').addEventListener('click',closeTools);
  document.addEventListener('click',event=>{if(!event.target.closest?.('#toolsMenu'))closeTools();});
  document.addEventListener('keydown',event=>{

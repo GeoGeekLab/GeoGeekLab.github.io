@@ -254,3 +254,108 @@ html #mainContent .p6-optics-intro:has(.p6-variant) {order:-21!important}
   #shell .water-scope-label {display:none!important}
   #shell .ui-workspace-identity {flex-basis:100%}
 }
+
+/* Analysis comes first. Keep display tools in the toolbar beside plot modes. */
+#shell #mainNav .tab .no,#shell .water-scope-label,#shell .water-attention-label,
+#shell .side-head .eyebrow,#shell .plot-flag,#shell .study-actions [hidden],
+#workspace:not([data-analysis=iop]) #restoreWater {display:none!important}
+#shell #mainNav .tab {text-transform:none!important;letter-spacing:0!important}
+#shell #mainNav .ui-nav-group+.ui-nav-group {border-left:1px solid var(--border)!important}
+#shell .workspace-head {padding-block:17px!important;gap:10px 18px!important}
+#shell #workspace #spaceSubtitle {
+  display:block!important;color:#46566c!important;font:450 14px/1.45 var(--sans)!important;
+  max-width:80ch;margin:6px 0 0!important;white-space:normal;overflow:visible;
+}
+#shell #spaceTitle {line-height:1.2!important;white-space:normal;overflow-wrap:anywhere}
+#shell #spaceTitle:focus {outline:0!important}
+#shell .study-actions {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#shell .study-actions button,#restoreWater {
+  appearance:none;cursor:pointer;border-radius:5px;padding:10px 15px;background:#fff;
+  color:#0649c3;border:1px solid #b8cdf9;font:600 13px/1.3 var(--sans);
+  letter-spacing:0;text-transform:none;white-space:normal;
+}
+#shell #studyAction {color:white;background:#0b55da;border-color:#0b55da}
+#shell #studyAction:hover {background:#003fb1}
+#shell #studyPeak:hover,#restoreWater:hover {background:#ecf4ff}
+#restoreWater {padding:6px 0;color:#164dad;border:none;background:none;margin-top:5px}
+#restoreWater:disabled {display:none}
+#shell .chart-top {justify-content:space-between;flex-wrap:wrap;overflow:visible!important;border-color:var(--border)!important}
+#shell .plot-switches {flex:1 1 auto;min-width:0}
+#shell .head-controls {margin-left:auto}
+#shell .head-controls :is(button,summary) {padding-inline:9px!important;white-space:nowrap}
+#shell .ui-toolmenu-panel {z-index:55}
+#shell .water-scope-strip {padding-block:3px!important;min-height:40px!important}
+#shell .water-scope-boundary {font-size:12px!important}
+#shell .water-attention-switch {margin-left:auto}
+#shell .water-scope-strip {padding-block:5px!important}
+#shell #sideRail .side-head {padding:17px 18px!important}
+#shell #sideRail #sideTitle {font-size:18px!important;margin:0 0 5px!important}
+#shell #sideRail #controls {display:flex;flex-direction:column;gap:10px!important;padding:0 18px 22px!important}
+#shell #sideRail .water-detail-group--context {order:2}
+#shell #sideRail .ui-control-section {padding-block:16px!important}
+#shell #sideRail .ui-setup-fields {gap:8px!important}
+#shell #sideRail #controls .section-title h3 {letter-spacing:0!important;text-transform:none!important}
+#shell #sideRail #controls .ui-field {margin-block:12px!important}
+#shell #sideRail #controls .ui-field:last-child {margin-bottom:0!important}
+#shell #sideRail .section-title>span {font:500 12px var(--sans)!important}
+#workspace[data-analysis=compare] .p7-plot .graph-line.compare,
+#workspace[data-analysis=iop][data-observable=rrs] .graph-line.compare {stroke-width:2.8px!important}
+#workspace:is([data-analysis=compare],[data-analysis=iop][data-observable=rrs]) .hero-plot:has(.graph-line.compare) .graph-line:not(.compare) {stroke-dasharray:6 4}
+#workspace:is([data-analysis=compare],[data-analysis=iop][data-observable=rrs]) .swatch.alt {background:#e67c51!important}
+#shell #mainContent .chart-footer {padding-inline:0!important}
+#shell #mainContent .chart-footer .multi-values {display:flex;flex-wrap:wrap;gap:6px 13px}
+#shell #mainContent .water-chart-method summary {font:550 13px/1.5 var(--sans)!important;color:#c0d5ec!important}
+html[data-water-attention=focus] #shell #mainContent .p6-optics-intro>.p6-baseline {display:none!important}
+html[data-water-attention=focus] #shell #mainContent .p7-compare .p7-plot {order:-25!important}
+@media(max-width:1100px) {
+  #shell .study-actions button {padding:9px 10px;font-size:12px}
+  #shell .workspace-head {padding-block:12px!important}
+  #shell #workspace #spaceSubtitle {font-size:13px!important}
+}
+@media(max-width:735px) {
+  #shell .water-attention-switch {margin-left:0}
+  #shell .workspace-head {gap:8px!important}
+  #shell #spaceTitle {font-size:20px!important}
+  #shell .chart-top {display:flex!important;gap:6px!important}
+  #shell .chart-top .head-controls {justify-content:space-between!important}
+  #shell .chart-top .head-controls :is(button,summary) {padding-inline:6px!important;min-height:33px!important}
+  #shell .plot-switches:has(.plot-tab:nth-child(4)) {display:flex!important}
+  #shell .plot-switches .plot-tab {min-height:32px!important;padding:5px!important;font-size:11px!important;flex:1 1 0!important}
+  #shell .plot-switches .plot-tab:first-child {flex-grow:.6!important}
+  #shell .plot-switches .plot-tab:nth-child(3) {flex-grow:1.35!important}
+  #shell #mainContent .chart-label-row {flex-wrap:wrap!important}
+  #shell #mainContent .chart-footer>span:last-child {display:none}
+}
+#workspace .award-water-field {display:none!important}
+#shell #mainContent .study-relative {margin-top:5px;font:500 12px/1.45 var(--mono);color:#afcdf2}
+#shell #mainContent .p6-reading-grid {margin-block:8px!important}
+#shell #mainContent .p6-reading {padding:13px 15px!important}
+#shell #mainContent .p6-reading>span {font:550 12px/1.2 var(--sans)!important;text-transform:none!important;letter-spacing:0!important;color:#c5d5ee!important}
+#shell #mainContent .p6-reading h4 {display:inline;font:500 12px/1.35 var(--mono)!important;margin:0 0 0 5px!important;color:#b7c9e3!important}
+#shell #mainContent .p6-reading strong {font-size:17px!important}
+#shell #mainContent .p6-reading .study-relative {color:#c2d9f3!important}
+#shell #mainContent .study-explanation {font:500 14px/1.48 var(--sans);color:#dbeaff;padding:9px 0 0;order:0;margin:0}
+html[data-water-attention=focus] #shell #mainContent .p6-optics-intro:not(:has(.p6-variant)) {order:2!important}
+html[data-water-attention=focus] #shell #mainContent .p6-reading-grid {order:1!important}
+html[data-water-attention=focus] #shell #mainContent .p6-reading p {display:none}
+#workspace:is([data-analysis=compare],[data-analysis=iop][data-observable=rrs]) .hero-plot .graph-line.compare {stroke-dasharray:none!important}
+#workspace .hero-plot svg.graph [data-probe-dot="0"] {fill:#8dbbb1!important}
+#workspace .hero-plot svg.graph [data-probe-dot="1"] {fill:#e67c51!important}
+#workspace .hero-plot svg.graph [data-probe-dot="2"] {fill:#cdb47a!important}
+#workspace .hero-plot svg.graph [data-probe-dot="3"] {fill:#a1a3ed!important}
+#workspace .hero-plot svg.graph [data-probe-dot="4"] {fill:#dd93ac!important}
+@media(min-width:1100px) {
+  #shell #mainNav.nav-scroll {height:58px!important}
+  #shell #mainNav .ui-nav-group {display:flex!important;flex-direction:column!important;align-items:stretch!important}
+  #shell #mainNav .ui-nav-group .ui-nav-heading {
+    display:block!important;padding:5px 0 1px!important;text-align:center!important;margin:0!important;height:auto!important;
+    font:600 10px/1.25 var(--mono)!important;text-transform:uppercase;letter-spacing:.09em;color:#53627a!important;opacity:1!important;
+  }
+  #shell #mainNav .ui-nav-links .tab {min-height:38px!important;height:38px!important;padding-block:3px!important;font-size:clamp(12px,.97vw,15px)!important}
+}
+@media(min-width:1100px) and (max-height:800px) {
+  #shell .workspace-head {padding-block:11px!important}
+  #shell #mainContent .hero-plot svg.graph {height:clamp(212px,32vh,265px)!important}
+  #shell #workspace .probe-bar {min-height:54px!important;padding-block:6px!important}
+  #shell #mainContent .chart-label-row {padding-block:8px!important}
+}

@@ -49,21 +49,20 @@ function ac(state,data,existingChart){
  table({id:'p7-ac-values',title:'Read reference, corrected Rrs and signed residual as numbers',note:'400–700 nm · same-model simulation · all quantities in sr⁻¹; full data in existing CSV export.',headers:['λ (nm)','Reference Rrs (sr⁻¹)','Recovered Rrs (sr⁻¹)','Recovered − reference (sr⁻¹)'],rows})+
  '</div>';
 }
-const fields=[['chl','Chl-a','mg m⁻³'],['ag','CDOM a_g(440)','m⁻¹'],['anap','NAP a_NAP(443)','m⁻¹'],['bbp','Particle b_bp(443)','m⁻¹']];
+const fields=[['chl','Chl-a','mg m⁻³'],['ag','CDOM a_g(440)','m⁻¹'],['anap','NAP a_NAP(443)','m⁻¹'],['bbp','Particle b_bp(443)','m⁻¹'],['eta','Backscatter exponent','1'],['sg','CDOM slope','nm⁻¹'],['snap','NAP slope','nm⁻¹']];
 function snapshotLabel(snapshot,fallback){
  return esc(snapshot?.name||fallback)+(snapshot?.savedAt?' · saved '+esc(snapshot.savedAt):'');
 }
-function compareSummary(state,models){
+function compareSummary(state,models,live){
  const a=state.baseline?.params,bStored=state.snapshotB;
  const usingSaved=state.compareBSource==='saved'&&Boolean(bStored);
  const b=usingSaved?bStored.params:state.params;
- const A=models.run(a),B=models.run(b);
+ const A=models.run(a),B=usingSaved||!live?models.run(b):live;
  const residual=B.rrs.map((x,i)=>x-A.rrs[i]);
  const rmse=Math.sqrt(residual.reduce((sum,v)=>sum+v*v,0)/residual.length);
  return {usingSaved,A,B,residual,rmse};
 }
-function compare(state,models,existingChart){
- const stat=compareSummary(state,models);
+function compare(state,models,existingChart,stat=compareSummary(state,models)){
  const a=state.baseline,selected=stat.usingSaved?state.snapshotB:null;
  const bName=stat.usingSaved?snapshotLabel(selected,'Saved B'):'Live working state · not a saved snapshot';
  const compared=fields.map(([key,label,unit])=>'<tr><th scope="row">'+esc(label)+'</th><td>'+fmt(a.params[key],5)+'</td><td>'+fmt((selected?.params||state.params)[key],5)+'</td><td>'+esc(unit)+'</td></tr>').join('');
@@ -116,5 +115,138 @@ function sensitivity(state,result,existingChart){
  table({id:'p7-sens-spectrum',title:'Read physical derivatives, positive-step differences, and elasticity',note:'Numerical finite differences of the existing semi-analytical model · not inverse accuracy or observation noise.',headers:['λ (nm)','∂Rrs/∂'+param+' ('+r.derivativeUnit+')','ΔRrs positive step (sr⁻¹)','Elasticity (unitless)'],rows})+
  '</div>';
 }
-root.GeoGeekV102AnalysisViews=Object.freeze({ac,acSummary,compare,compareSummary,sensitivity,table,wavelengths});
+// A question, a controlled change and an inspectable result. All spectra come
+// from the existing model gateway. No independent cache of the session.
+const study = (() => {
+  const $ = id => document.getElementById(id);
+  const optics = {
+    chl: ['Chlorophyll-a', 'mg m⁻³'], ag: ['CDOM absorption', 'm⁻¹'],
+    anap: ['NAP absorption', 'm⁻¹'], bbp: ['Particle backscattering', 'm⁻¹'],
+    eta: ['Backscatter exponent', ''], sg: ['CDOM slope', 'nm⁻¹'], snap: ['NAP slope', 'nm⁻¹']
+  };
+  const questions = {
+    path: ['Where does the signal come from?', 'Select a stage to trace light from the Sun to the sensor.', 'Model the water', 'iop'],
+    atm: ['How much signal comes from the water?', 'Vary aerosol optical depth and compare the transmitted water term with path reflectance.', 'Sample sensor bands', 'sensor'],
+    sensor: ['Which features survive band averaging?', 'Choose a sensor and inspect its band samples against the continuous spectrum.', 'Test correction', 'ac'],
+    ac: ['How does an aerosol error affect Rrs?', 'Perturb one assumed aerosol property. Inspect the residual against the matched model.', 'Export spectra', 'csv'],
+    sensitivity: ['Which wavelengths respond to one input?', 'Choose a parameter and step size. Check the local derivative and its units before comparing bands.', 'Check uncertainty', 'uncertainty'],
+    uncertainty: ['Can these inputs be distinguished?', 'Select inputs and a noise level. Check rank and conditioning before interpreting local uncertainty.', 'Export Jacobian', 'u9jacobian'],
+    rt: ['How does light change with depth?', 'Choose a reference case, wavelength and depth. These samples are independent of the live spectrum.', 'Water optics', 'iop']
+  };
+  const signed = n => Number.isFinite(n) ? (n > 0 ? '+' : '') + Number(n.toPrecision(4)) : '—';
+  const format = n => Number(n.toPrecision(6)).toString();
+  function pair(state, models, data) {
+    const source = state.tab === 'iop' ? {...state, compareBSource:'live'} : state;
+    const result = compareSummary(source, models, data);
+    const a = state.baseline.params;
+    const b = result.usingSaved ? state.snapshotB.params : state.params;
+    const changes = Object.keys(optics).filter(k => a[k] !== b[k]);
+    const peak = result.residual.reduce((best, v, i, arr) => Math.abs(v) > Math.abs(arr[best]) ? i : best, 0);
+    return {...result, a, b, changes, peak};
+  }
+
+  function describe(state, result) {
+    const {a, b, changes, usingSaved, peak, residual} = result;
+    const review = state.tab === 'compare';
+    const source = usingSaved ? 'saved' : 'live';
+    const diff = residual[peak];
+    if (!changes.length) {
+      if (review) return ['A and B have the same water inputs',
+        'The two Rrs curves coincide. Edit live water inputs to create a contrast.', 'Edit water inputs', 'edit'];
+      if (state.plot !== 'rrs') return ['What shapes the spectrum?', 'Inspect the optical components or change one water input to compare its effect.', 'View Rrs', 'rrs'];
+      const double = a.chl <= 12.5;
+      return ['How does chlorophyll-a change Rrs?',
+        'Keep A at ' + format(a.chl) + ' mg m⁻³. Set B to ' + format(a.chl * (double ? 2 : .5)) + ' mg m⁻³ and find the largest change in reflectance.',
+        double ? 'Double chlorophyll-a' : 'Halve chlorophyll-a', 'trial'];
+    }
+    const key = changes[0], [name, unit] = optics[key];
+    const summary = changes.length === 1 ?
+      name + ' ' + format(a[key]) + ' → ' + format(b[key]) + ' ' + unit :
+      changes.length + ' water inputs changed together';
+    const statement = diff === 0 ? 'No change in modeled Rrs.' :
+      'Largest |ΔRrs| at ' + (400+peak) + ' nm. B − A = ' + signed(diff) + ' sr⁻¹.';
+    return [
+      review ? 'A vs ' + source + ' B · ' + summary : summary,
+      statement + (changes.length > 1 ? ' Effects are combined.' : ''),
+      review ? 'Export A/B CSV' : 'Compare A & B →', review ? 'csv' : 'review'
+    ];
+  }
+
+  function render(state, data, result) {
+    const {tab, plot, probe} = state;
+    const i = probe - 400;
+    const error = Number.isFinite(data.corrected[i]) ? data.corrected[i] - data.rrs[i] : NaN;
+    const correction = Math.abs(error) < 1e-14 ? '≈0' : signed(error);
+    let [title, detail, label, action] = result ? describe(state, result) : questions[tab];
+    if (tab === 'rt' && plot !== 'depth') title = plot === 'angular' ?
+      'How does radiance vary with angle?' : 'How closely do the two water models agree?';
+    if (tab === 'atm') {
+      const fraction = data.toa[i] > 0 ? 100 * data.water[i] / data.toa[i] : null;
+      if (Number.isFinite(fraction)) detail = 'At ' + probe + ' nm, transmitted water contributes ' +
+        fraction.toFixed(1) + '% of modeled TOA reflectance. Vary aerosol optical depth to test the fraction.';
+    }
+    if (tab === 'ac') {
+      detail = 'At ' + probe + ' nm, recovered − reference Rrs = ' + correction +
+        ' sr⁻¹. Change the assumed aerosol properties to test the residual.';
+    }
+    const workspace = $('workspace');
+    workspace.dataset.analysis = tab;
+    workspace.dataset.observable = plot;
+    if ($('spaceTitle').textContent !== title) $('spaceTitle').textContent = title;
+    if ($('spaceSubtitle').textContent !== detail) $('spaceSubtitle').textContent = detail;
+    const run = $('studyAction');
+    run.dataset.study = action;
+    if (run.textContent !== label) run.textContent = label;
+    const peak = $('studyPeak');
+    peak.hidden = !result || !result.residual[result.peak] || (result.peak+400 === probe && (tab==='compare'||plot==='rrs'));
+    if (!peak.hidden) {
+      peak.dataset.nm = result.peak+400;
+      peak.textContent = 'Inspect ' + peak.dataset.nm + ' nm';
+    }
+    const readout = $('probeReadout');
+    if (tab === 'atm' || (tab === 'sensor' && plot !== 'rrsBands')) {
+      readout.innerHTML = 'TOA ρ* <b>' + format(data.toa[i]) + '</b>';
+    } else if (tab === 'ac') {
+      readout.innerHTML = 'ΔRrs <b>' + correction + '</b> sr⁻¹';
+    } else if (tab === 'iop' && (plot === 'a' || plot === 'bb')) {
+      readout.innerHTML = plot + ' <b>' + format(data[plot][i]) + '</b> m⁻¹';
+    } else if (result && result.changes.length && plot !== 'all') {
+      readout.innerHTML = 'ΔRrs <b>' + signed(result.residual[i]) + '</b> sr⁻¹';
+    } else if (tab === 'compare') {
+      readout.innerHTML = 'B · Rrs <b>' + format(result.B.rrs[i]) + '</b> sr⁻¹';
+    }
+    if (tab === 'iop') {
+      $('sideTitle').textContent = 'Live water inputs';
+      $('sideSubtitle').textContent = result.changes.length ?
+        'Changed from A · ' + result.changes.map(k => optics[k][0]).join(', ') :
+        'B matches reference A. Edit any value to compare.';
+      $('restoreWater').disabled = !result.changes.length;
+    } else if (tab === 'compare') {
+      $('sideSubtitle').textContent = result.usingSaved ?
+        'B is frozen. Edits affect only the live inputs. Select Live state to plot them.' :
+        'B follows your edits. Save B to freeze the spectrum.';
+    }
+  }
+
+  function apply(action, state) {
+    if (action === 'trial') {
+      state.params.chl *= state.params.chl <= 12.5 ? 2 : .5;
+      state.preset = '';
+    } else if (action === 'restore') {
+      for (const key of Object.keys(optics)) state.params[key] = state.baseline.params[key];
+      state.preset = '';
+    } else if (action === 'review') {
+      state.compareBSource = 'live';
+      state.tab = 'compare';
+      state.plot = 'overlay';
+    } else if (action === 'edit' || action === 'rrs') {
+      state.tab = 'iop';
+      state.plot = 'rrs';
+      if (action === 'edit') state.showPanel = true;
+    }
+  }
+  return Object.freeze({pair, render, apply});
+})();
+
+root.GeoGeekV102AnalysisViews=Object.freeze({study,ac,acSummary,compare,compareSummary,sensitivity,table,wavelengths});
 })(globalThis);

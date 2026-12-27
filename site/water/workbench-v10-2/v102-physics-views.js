@@ -60,15 +60,15 @@ function closure(data){
  return {maximumA,maximumBb};
 }
 const MODELS=Object.freeze({
- rrs:{title:'AOP · Rrs(λ)',description:'Above-water remote-sensing reflectance',unit:'sr⁻¹'},
- a:{title:'IOP · a(λ)',description:'Total spectral absorption',unit:'m⁻¹'},
- bb:{title:'IOP · bb(λ)',description:'Total spectral backscattering',unit:'m⁻¹'}
+ rrs:{title:'Rrs(λ)',description:'Above-water remote-sensing reflectance',unit:'sr⁻¹'},
+ a:{title:'a(λ)',description:'Total spectral absorption',unit:'m⁻¹'},
+ bb:{title:'bb(λ)',description:'Total spectral backscattering',unit:'m⁻¹'}
 });
 function spectralTable(data,probe){
  const grid=[400,425,450,475,500,525,550,575,600,625,650,675,700];
  if(Number.isInteger(probe)&&probe>=400&&probe<=700&&!grid.includes(probe))grid.push(probe);
  grid.sort((a,b)=>a-b);
- return '<details class="p6-data" id="p6-optics-table"><summary>Read source numeric values · 25-nm grid + active wavelength</summary>'+
+ return '<details class="p6-data" id="p6-optics-table"><summary>Live water values · 25 nm grid + selected wavelength</summary>'+
   '<p>The table samples the existing 1-nm simulation. It does not interpolate new observations. Use the Tools CSV export for all 301 modeled wavelengths.</p>'+
   '<div class="p6-table-scroll" role="region" aria-label="Water optics numeric spectral values" tabindex="0">'+
   '<table><caption>Unmodified semi-analytical spectral values. All values are computed, not field measurements.</caption>'+
@@ -77,10 +77,12 @@ function spectralTable(data,probe){
     [data.a[i],data.bb[i],data.subsurfaceRrs[i],data.rrs[i]].map(v=>'<td>'+fmt(v,6)+'</td>').join('')+'</tr>';}).join('')+
   '</tbody></table></div></details>';
 }
-function optics(state,data,charts){
+function optics(state,data,charts,pair){
  const mode=MODELS[state.plot]?state.plot:'all',idx=Math.round(state.probe)-400;
  const series={
-  rrs:[{label:'Rrs above water',values:data.rrs}],
+  rrs:pair?.changes.length ?
+   [{label:'A · Reference',values:pair.A.rrs},{label:'B · Live',values:data.rrs}] :
+   [{label:'A = B · Rrs',values:data.rrs}],
   a:[{label:'TOTAL a',values:data.a},{label:'pure water',values:data.absorption.water},{label:'phytoplankton',values:data.absorption.phytoplankton},{label:'CDOM',values:data.absorption.cdom},{label:'NAP',values:data.absorption.nap}],
   bb:[{label:'TOTAL bb',values:data.bb},{label:'pure water',values:data.backscattering.water},{label:'particles',values:data.backscattering.particles}]
  };
@@ -94,6 +96,22 @@ function optics(state,data,charts){
     charts.chartFrame(m.title,m.description+' · '+m.unit,series[key],key,[],{unit:m.unit}))+
    '</section>';
  }).join('');
+ // Show the optical mechanism at the selected wavelength, separate from
+ // the largest absolute difference over the full 301-point grid.
+ const contrast=pair?.changes.length>0;
+ const direction=key=>data[key][idx]===pair.A[key][idx]?'is unchanged':
+   data[key][idx]>pair.A[key][idx]?'increases':'decreases';
+ const explanation=contrast ? '<p class="study-explanation">At '+state.probe+' nm, absorption '+
+   direction('a')+', backscattering '+direction('bb')+' and modeled Rrs '+direction('rrs')+' relative to A.</p>' : '';
+ const reading=(key,unit)=>{
+   const value=data[key][idx];
+   const current='<strong>'+(contrast?'B ':'')+fmt(value,6)+' '+unit+'</strong>';
+   if(!contrast)return current;
+   const base=pair.A[key][idx];
+   const pct=base===0 ? '' : 100*(value-base)/base;
+   const relative=pct===''?'':pct===0?'unchanged':(pct>0?'+':'')+Number(pct.toPrecision(3))+'%';
+   return current+'<div class="study-relative">A '+fmt(base,6)+' · '+relative+'</div>';
+ };
  const checks=closure(data),ok=checks.maximumA<=1e-10&&checks.maximumBb<=1e-10;
  const slopeVariant=Math.abs(state.params.sg-.0176)>1e-12||Math.abs(state.params.snap-.0123)>1e-12;
  return '<div class="p6-optics"><header class="p6-panel p6-optics-intro"><div class="p6-section-tag">400–700 nm · SEMI-ANALYTICAL · NOT FIELD VALIDATED</div>'+
@@ -102,10 +120,10 @@ function optics(state,data,charts){
   '<p class="p6-limit"><strong>Quantity distinction:</strong> bb is the backscattering coefficient, not total scattering b. The scattering phase function and b are not provided by this semi-analytical workbench; neither is inferred from bb.</p>'+
   (slopeVariant?'<p class="p6-variant" role="status">EXPLORATORY SLOPE VARIANT · Current CDOM/NAP spectral slopes differ from V9-compatible defaults. Restore literature-mean slopes in Advanced parameters.</p>':
    '<p class="p6-baseline">BASELINE SLOPES · V9-compatible CDOM/NAP spectral slopes.</p>')+
-  '</header><div class="p6-reading-grid" aria-label="Side-by-side IOP and AOP numerical readings">'+
-  '<section class="p6-reading" aria-label="Absorption IOP"><span>IOP / ABSORPTION</span><h4>a('+state.probe+' nm)</h4><strong>'+fmt(data.a[idx])+' m⁻¹</strong><p>Pure water + phytoplankton + CDOM + NAP</p></section>'+
-  '<section class="p6-reading" aria-label="Backscatter IOP"><span>IOP / BACKSCATTERING</span><h4>bb('+state.probe+' nm)</h4><strong>'+fmt(data.bb[idx])+' m⁻¹</strong><p>Pure-water + particle backscattering; not total scattering b</p></section>'+
-  '<section class="p6-reading" aria-label="Reflectance AOP"><span>AOP / ABOVE-WATER REFLECTANCE</span><h4>Rrs('+state.probe+' nm)</h4><strong>'+fmt(data.rrs[idx])+' sr⁻¹</strong><p>Subsurface rrs = '+fmt(data.subsurfaceRrs[idx])+' sr⁻¹; distinct reference level</p></section></div>'+
+  '</header>'+explanation+'<div class="p6-reading-grid" aria-label="Side-by-side IOP and AOP numerical readings">'+
+  '<section class="p6-reading" aria-label="Absorption IOP"><span>Absorption</span><h4>a('+state.probe+' nm)</h4>'+reading('a','m⁻¹')+'<p>Pure water + phytoplankton + CDOM + NAP</p></section>'+
+  '<section class="p6-reading" aria-label="Backscatter IOP"><span>Backscattering</span><h4>bb('+state.probe+' nm)</h4>'+reading('bb','m⁻¹')+'<p>Pure-water + particle backscattering; not total scattering b</p></section>'+
+  '<section class="p6-reading" aria-label="Reflectance AOP"><span>Reflectance</span><h4>Rrs('+state.probe+' nm)</h4>'+reading('rrs','sr⁻¹')+'<p>Subsurface rrs = '+fmt(data.subsurfaceRrs[idx])+' sr⁻¹; distinct reference level</p></section></div>'+
   '<div class="p6-optics-plots'+(mode==='all'?' p6-three-panel':'')+'">'+plotCards+'</div>'+
   '<section class="p6-panel p6-closure" aria-label="Spectral component closure check"><h4>Numeric component closure · current 301-wavelength model</h4>'+
   '<p>a = a_water + a_phyto + a_CDOM + a_NAP; bb = bb_water + bb_particles. These are algebraic checks, not energy conservation or external model validation.</p>'+
