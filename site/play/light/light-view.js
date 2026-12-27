@@ -44,26 +44,35 @@
       <div class="light-stage">
         <section class="light-world" aria-label="Conceptual light-path scene" aria-describedby="lightSceneSummary">
           <div class="light-sky" aria-hidden="true">
+            <canvas class="light-cirrus"></canvas>
             <span class="light-sun"></span>
             <span class="light-sky-note">ATMOSPHERE</span>
           </div>
           <div class="light-horizon" aria-hidden="true"></div>
           <div class="light-ocean" aria-hidden="true">
-            <div class="light-water-signal"></div>
-            <div class="light-surface-reflection"></div>
+            <canvas class="light-water-signal"></canvas>
+            <canvas class="light-surface-reflection"></canvas>
             <span class="light-water-note">WATER</span>
           </div>
           <svg class="light-paths" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
             <defs>
-              <marker id="lightArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                <path d="M0,0 L0,6 L7,3 z"></path>
+              <marker id="lightArrow" markerWidth="11" markerHeight="9" refX="10" refY="4.5" markerUnits="userSpaceOnUse" orient="auto">
+                <path d="M0 0 L10 4.5 L0 9 L2.8 4.5 Z"></path>
               </marker>
+              <g id="lightEvent">
+                <circle r="6" fill="none" stroke="currentColor" stroke-opacity=".65"></circle>
+                <circle r="2.4" fill="currentColor"></circle>
+              </g>
             </defs>
-            <path class="light-ray light-ray-direct" d="M770 70 C690 150 610 220 540 282"></path>
-            <path class="light-ray light-ray-atmosphere" d="M610 150 C520 120 420 145 340 218"></path>
-            <path class="light-ray light-ray-surface" d="M540 282 C645 220 735 205 835 176"></path>
-            <path class="light-ray light-ray-water" d="M540 286 C520 362 500 410 465 455 C535 423 620 370 704 306"></path>
-            <path class="light-ray light-ray-depth" d="M540 285 C546 354 563 406 581 499"></path>
+            <path class="light-ray light-ray-direct"></path>
+            <path class="light-ray light-ray-atmosphere"></path>
+            <path class="light-ray light-ray-surface"></path>
+            <path class="light-ray light-ray-water"></path>
+            <path class="light-ray light-ray-depth"></path>
+            <path class="light-trace" pathLength="100"></path>
+            <use href="#lightEvent" class="light-scatter-point"></use>
+            <use href="#lightEvent" class="light-surface-point"></use>
+            <use href="#lightEvent" class="light-water-point"></use>
             <g class="light-incidence-guide">
               <path class="light-angle-normal" d="M540 184 L540 375"></path>
               <path class="light-angle-arc"></path>
@@ -87,9 +96,10 @@
 
         <section class="light-spectrum-card" aria-label="Spectral consequence">
           <header><span class="light-spectrum-title">SPECTRUM</span><strong class="light-spectrum-mode">—</strong></header>
-          <svg class="light-spectrum" viewBox="0 0 520 138" preserveAspectRatio="none" role="img" aria-label="Before and after spectrum">
+          <svg class="light-spectrum" viewBox="0 -10 520 152" preserveAspectRatio="none" role="img" aria-label="Before and after spectrum">
+            <path class="light-spectrum-grid" d="M12 40.5H508 M12 69H508 M12 97.5H508 M260 12V126"></path>
             <line x1="12" y1="126" x2="508" y2="126" class="light-axis"></line>
-            <text x="508" y="13" text-anchor="end" class="light-spectrum-y-max">MAX —</text>
+            <text x="508" y="3" text-anchor="end" class="light-spectrum-y-max">MAX —</text>
             <text x="12" y="116" class="light-spectrum-zero">0</text>
             <path class="light-spectrum-before"></path>
             <path class="light-spectrum-after"></path>
@@ -236,8 +246,7 @@
 
     const sky=root.querySelector('.light-sky');
     const ocean=root.querySelector('.light-ocean');
-    const reflection=root.querySelector('.light-surface-reflection');
-    const waterSignal=root.querySelector('.light-water-signal');
+    const illustration=window.GeoPlayLightScene.mount(root);
     const beforePath=root.querySelector('.light-spectrum-before');
     const afterPath=root.querySelector('.light-spectrum-after');
     const spectrumMode=root.querySelector('.light-spectrum-mode');
@@ -246,6 +255,12 @@
     const changeValue=root.querySelector('.light-change-value');
     const probeLabel=root.querySelector('.light-spectrum-probe');
     const spectrumSvg=root.querySelector('.light-spectrum');
+    // Keep labels at their natural aspect ratio while the graph fills the rail.
+    const chartObserver=new ResizeObserver(([{contentRect:{width,height}}])=>{
+      const box=spectrumSvg.viewBox.baseVal;
+      if(width&&height)spectrumSvg.style.setProperty('--label-aspect',String(box.width*height/(box.height*width)));
+    });
+    chartObserver.observe(spectrumSvg);
     const maxLabel=root.querySelector('.light-spectrum-y-max');
     const chartTitle=root.querySelector('.light-spectrum-title');
     const chartCard=root.querySelector('.light-spectrum-card');
@@ -265,11 +280,6 @@
     const progressState=root.querySelector('.light-journey-state');
     const progressTrack=root.querySelector('.light-journey-track');
     const mechanismReadout=root.querySelector('.light-mechanism-readout strong');
-    const directPath=root.querySelector('.light-ray-direct');
-    const depthPath=root.querySelector('.light-ray-depth');
-    const angleArc=root.querySelector('.light-angle-arc');
-    const angleLabel=root.querySelector('.light-angle-label');
-    const depthLabel=root.querySelector('.light-depth-label');
     const pathForMechanism=Object.freeze({
       atmosphericScattering:'atmosphere',
       surfaceReflection:'surface',
@@ -522,59 +532,22 @@
 
       sky.classList.toggle('is-off',!scene.mechanisms.atmosphericScattering);
       ocean.style.setProperty('--light-water-color',scene.waterColor.css);
-      waterSignal.style.opacity=scene.mechanisms.waterBackscatter?'1':'0.05';
       const surfaceContribution=scene.mechanisms.surfaceReflection && scene.mechanisms.atmosphericScattering;
-      reflection.style.opacity=surfaceContribution?String(Math.min(.8,.18+scene.surfaceReflectance*2.3)):'0';
-      // Geometry is schematic, but every movement follows the selected
-      // intervention value. Air mass uses the plane-parallel m≈sec(theta)
-      // approximation only to position the conceptual Sun.
-      const airMass=mode==='sunset'?(snapshot.interventionId==='sunset'?Number(scene.visualValue):1.2):null;
-      const angleDeg=mode==='grazing'
-        ?(snapshot.interventionId==='grazing'?Number(scene.visualValue):40)
-        :airMass?Math.acos(Math.min(1,1/airMass))*180/Math.PI:null;
-      if (angleDeg!==null) {
-        const rad=angleDeg*Math.PI/180;
-        const originX=540+250*Math.sin(rad);
-        const originY=282-250*Math.cos(rad);
-        directPath.setAttribute('d',`M${originX.toFixed(1)} ${originY.toFixed(1)} L540 282`);
-        // The Sun is a child of .light-sky (53% of the world height).
-        // CSS percentages therefore use the sky's 297-unit height, not 560.
-        root.style.setProperty('--light-sun-top',`${Math.max(4,Math.min(95,originY/(560*.53)*100)).toFixed(2)}%`);
-        root.style.setProperty('--light-sun-right',`${((1000-originX)/10).toFixed(2)}%`);
-        if (mode==='grazing') {
-          const endpointX=540-250*Math.sin(rad);
-          const endpointY=282-250*Math.cos(rad);
-          root.querySelector('.light-ray-surface').setAttribute('d',
-            `M540 282 L${endpointX.toFixed(1)} ${endpointY.toFixed(1)}`);
-          // The incidence arc measures θ from the surface normal.
-          const arcRadius=55;
-          const arcEndX=540+arcRadius*Math.sin(rad);
-          const arcEndY=282-arcRadius*Math.cos(rad);
-          angleArc.setAttribute('d',`M540 ${282-arcRadius} A${arcRadius} ${arcRadius} 0 0 1 ${arcEndX.toFixed(1)} ${arcEndY.toFixed(1)}`);
-          angleLabel.setAttribute('x',(540+78*Math.sin(rad/2)).toFixed(1));
-          angleLabel.setAttribute('y',(282-78*Math.cos(rad/2)).toFixed(1));
-          angleLabel.textContent=`θ ${angleDeg.toFixed(0)}°`;
-        }
-      } else {
-        directPath.setAttribute('d','M770 70 C690 150 610 220 540 282');
-      }
-      if (mode!=='grazing') root.querySelector('.light-ray-surface').setAttribute('d','M540 282 C645 220 735 205 835 176');
-      const sunsetStrength=mode==='sunset'?Math.max(0,Math.min(1,(airMass-1.2)/6.8)):0;
-      root.style.setProperty('--light-sunset-strength',String(sunsetStrength));
-      const depthLength=mode==='depth' && snapshot.interventionId==='depth'?Number(scene.visualValue):0;
-      depthPath.setAttribute('d',`M540 285 L${(540+depthLength*5).toFixed(1)} ${(285+depthLength*25).toFixed(1)}`);
-      depthLabel.setAttribute('x',(555+depthLength*5).toFixed(1));
-      depthLabel.setAttribute('y',(285+depthLength*25).toFixed(1));
-      depthLabel.textContent=`${depthLength.toFixed(2)} m`;
-      depthPath.classList.toggle('is-off',mode!=='depth');
-      depthPath.style.opacity=mode==='depth'&&depthLength>0?String(Math.max(.28,1-depthLength/12)):'0';
-      root.style.setProperty('--light-depth-strength',String(Math.min(.85,depthLength/9)));
-
+      // m ≈ sec(θ) positions the illustrative Sun, not the spectrum.
+      const mass=mode==='sunset'?variableValue:1.2;
+      const angle=mode==='grazing'?variableValue:
+        mode==='sunset'?Math.acos(1/mass)*180/Math.PI:null;
+      const depth=mode==='depth'?variableValue:0;
+      root.querySelector('.light-ray-depth').classList.toggle('is-off',mode!=='depth');
       root.querySelector('.light-ray-atmosphere').classList.toggle('is-off',!scene.mechanisms.atmosphericScattering);
       root.querySelector('.light-ray-surface').classList.toggle('is-off',!surfaceContribution);
       root.querySelector('.light-ray-water').classList.toggle('is-off',!scene.mechanisms.waterBackscatter);
       [['atmosphere','.light-ray-atmosphere'],['surface','.light-ray-surface'],['water','.light-ray-water'],['direct','.light-ray-direct'],['depth','.light-ray-depth']]
         .forEach(([id,selector])=>root.querySelector(selector).classList.toggle('is-focus',focusedPath===id));
+      illustration.render({
+        mode,angle,depth,reflection:scene.surfaceReflectance,
+        sunset:Math.max(0,Math.min(1,(mass-1.2)/6.8))
+      });
       [
         ['atmosphere','SCATTERED SKY',scene.mechanisms.atmosphericScattering],
         ['surface','SURFACE REFLECTION',surfaceContribution],
@@ -603,6 +576,8 @@
     return Object.freeze({
       render,
       dispose() {
+        illustration.dispose();
+        chartObserver.disconnect();
         closeExplanation({restoreFocus:false});
         unsupportedDevice.removeEventListener('change',onUnsupportedDeviceChange);
         explanation.removeEventListener('keydown',onExplanationKeydown);

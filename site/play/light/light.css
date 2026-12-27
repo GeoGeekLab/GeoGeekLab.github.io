@@ -1,24 +1,127 @@
 .play-v2-shell[data-play-kind="light"]{--light-sky:#5687a8;--light-water-color:rgb(18 78 112);background:#050807}
 .light-stage{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) 182px;gap:0}
-.light-world{position:relative;min-height:0;overflow:hidden;background:#050807}
-.light-sky{position:absolute;inset:0 0 47% 0;background:linear-gradient(180deg,#356985 0%,#6f9db5 58%,#b1c5c6 100%);transition:background .65s ease,filter .65s ease}
-.light-sky::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 76% 19%,rgba(255,246,205,.24),transparent 22%);pointer-events:none}
-.light-sky.is-off{background:#020304;filter:saturate(.1)}
-.light-sun{position:absolute;right:20%;top:15%;width:42px;height:42px;border-radius:50%;background:#fff8d7;box-shadow:0 0 18px rgba(255,247,203,.7),0 0 56px rgba(255,239,170,.3)}
-.light-sky-note,.light-water-note{position:absolute;left:24px;color:rgba(242,240,232,.42);font:700 8px/1 var(--mono,monospace);letter-spacing:.16em}
-.light-sky-note{bottom:18px}.light-water-note{top:22px}
-.light-horizon{position:absolute;left:0;right:0;top:53%;height:1px;background:rgba(242,240,232,.34);z-index:4}
-.light-ocean{position:absolute;inset:53% 0 0;background:var(--light-water-color);transition:background .7s ease}
-.light-water-signal{position:absolute;inset:0;background:linear-gradient(180deg,rgba(102,168,184,.24),rgba(2,12,18,.58));transition:opacity .65s ease}
-.light-surface-reflection{position:absolute;inset:0;background:linear-gradient(164deg,rgba(225,238,236,.18) 0 17%,transparent 18% 38%,rgba(174,206,216,.18) 39% 46%,transparent 47% 100%);mix-blend-mode:screen;transition:opacity .65s ease}
-.light-paths{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
-.light-ray{fill:none;stroke:rgba(242,240,232,.58);stroke-width:2;vector-effect:non-scaling-stroke;marker-end:url(#lightArrow);transition:opacity .55s ease,stroke .55s ease}
-.light-ray-direct{stroke:rgba(255,243,196,.75)}
-.light-ray-atmosphere{stroke:rgba(151,204,235,.82)}
-.light-ray-surface{stroke:rgba(218,232,229,.68)}
-.light-ray-water{stroke:rgba(99,192,213,.82)}
-.light-ray.is-off{opacity:.06;stroke-dasharray:4 10}
-#lightArrow path{fill:rgba(242,240,232,.62)}
+/* A cutaway, with one shared 53% interface for the sunlight, air and water. */
+.light-world {
+  --source-x:77.7%;--source-y:31.32%;--disc-size:30px;
+  --sunset:0;--absorption:0;--reflection:.5;--beam-tilt:-22deg;
+  position:relative;isolation:isolate;min-height:0;overflow:hidden;background:#000;
+}
+.light-world canvas {display:block;position:absolute;pointer-events:none}
+.light-sky {
+  position:absolute;inset:0 0 47%;overflow:hidden;
+  background:
+    radial-gradient(ellipse 75% 115% at 22% 98%,#37aeeb52,transparent 79%),
+    linear-gradient(#010813,#092042 25%,#11558c 61%,#4c9dc9 88%,#b5dcdf 98%,#f0f5ec);
+}
+.light-sky::before,.light-sky::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+}
+.light-sky::before {
+  background:linear-gradient(#01030c 3%,#201d40 37%,#71334a 67%,#de4c27 84%,#ffb14f 96%,#ffdf95);
+  opacity:clamp(0,calc(var(--sunset)*1.32),1);
+}
+.light-sky::after {
+  background:radial-gradient(circle at var(--source-x) var(--source-y),
+    #fffdf8 0%,#fff5d4ee 2%,#ffe9bb80 6%,#ffefd933 15%,#fff2d20a 35%,transparent 50%);
+  mix-blend-mode:screen;
+}
+.light-cirrus {
+  inset:0;width:100%;height:100%;opacity:.84;mix-blend-mode:screen;
+  filter:sepia(var(--sunset)) saturate(calc(1 + var(--sunset)*2));
+}
+.light-sun {
+  position:absolute;z-index:2;left:var(--source-x);top:var(--source-y);
+  transform:translate(-50%,-50%);width:var(--disc-size);height:var(--disc-size);border-radius:50%;
+  background:#fffdf5;box-shadow:0 0 6px 2px #fff9dacf,0 0 24px 8px #ffefae80,0 0 86px 21px #ffe5a955;
+}
+.light-sun::before,.light-sun::after {
+  content:"";position:absolute;inset:calc(-2 * var(--disc-size));border-radius:50%;
+  background:repeating-conic-gradient(from 2deg,#fffcef55 0deg,transparent 1.6deg,transparent 30deg);
+  mask-image:radial-gradient(#000,transparent 68%);pointer-events:none;
+}
+.light-sun::after {inset:49% -340%;border-radius:0;background:linear-gradient(90deg,transparent,#fffbe49e,transparent);mask:none}
+.light-sky.is-off {background:#000}
+.light-sky.is-off .light-cirrus,.light-sky.is-off::after,.light-sky.is-off::before {visibility:hidden}
+.light-sky.is-off .light-sun {box-shadow:0 0 4px 1px #fff5c666}
+.light-sky.is-off .light-sun::before,.light-sky.is-off .light-sun::after {display:none}
+.light-sky-note,.light-water-note {
+  position:absolute;z-index:4;left:24px;font:650 10px/1 var(--mono,monospace);
+  text-shadow:0 1px 5px #000,0 0 12px #010b1b;letter-spacing:.16em;
+}
+.light-sky-note{bottom:13%}.light-water-note{top:21%}
+.light-horizon {
+  position:absolute;left:0;right:0;top:53%;height:1px;z-index:4;
+  background:linear-gradient(90deg,#e1fbff77,#fff,#e1fbff55);
+}
+.light-ocean {
+  position:absolute;inset:53% 0 0;isolation:isolate;overflow:hidden;
+  background:
+    linear-gradient(180deg,#020d1d00 5%,#0108147d 41%,#00030acc 75%,#01040a 100%),
+    radial-gradient(ellipse 69% 98% at 61% 1%,#179aabe0,#02487091 49%,#010c21d6 90%),
+    var(--light-water-color);
+}
+.light-water-signal {
+  width:132%;height:100%;left:-8%;top:0;transform-origin:50% 0;
+  transform:skewX(var(--beam-tilt));mix-blend-mode:screen;opacity:.95;
+}
+.light-surface-reflection {
+  inset:0 0 auto;width:100%;height:22.34%;opacity:var(--reflection);
+  mask-image:linear-gradient(#000 0%,#000b 52%,transparent 100%);
+}
+.light-ocean::before,.light-ocean::after {content:"";position:absolute;inset:0;pointer-events:none}
+.light-ocean::before {background:linear-gradient(#02091870,#00030be0);opacity:var(--absorption);z-index:1}
+.light-ocean::after {
+  background:radial-gradient(ellipse 15% 14% at var(--source-x) 0%,#fff5bc99,transparent),
+    linear-gradient(180deg,#b8fcff26,transparent 36%);
+  mix-blend-mode:screen;opacity:var(--reflection);
+}
+[data-water-backscatter="off"] .light-ocean {background:#02060b}
+[data-water-backscatter="off"] .light-water-signal {opacity:0}
+:is([data-atmospheric-scattering="off"],[data-surface-reflection="off"]) .light-ocean {--reflection:0}
+[data-light-phenomenon="grazing"] .light-surface-reflection {display:none}
+[data-light-phenomenon="grazing"] .light-ocean::after {background:linear-gradient(#d9f3ff,transparent 29%)}
+[data-light-phenomenon="grazing"] .light-water-signal {opacity:calc(1 - var(--reflection)*.8)}
+[data-light-phenomenon="grazing"] .light-ray-surface.is-focus {stroke-width:calc(1.2px + var(--reflection)*2.5px)}
+[data-light-phenomenon="grazing"] .light-horizon {box-shadow:0 0 calc(18px * var(--reflection)) #fffbd5}
+[data-light-phenomenon="sunset"] .light-sun {background:color-mix(in srgb,#fffdf5,#ffcf72 calc(var(--sunset)*100%))}
+[data-light-phenomenon="sunset"] .light-ocean::after {
+  background:radial-gradient(ellipse 13% 19% at var(--source-x) 0%,#ffbc72,transparent);
+}
+[data-light-phenomenon="sunset"] .light-ocean::before {
+  background:linear-gradient(#52213e77,#070722b8 21%,#04040f88);
+  opacity:var(--sunset);z-index:0;
+}
+[data-light-phenomenon="sunset"] .light-water-signal {opacity:calc(.95 - var(--sunset)*.68)}
+[data-light-phenomenon="sunset"] .light-surface-reflection {z-index:1}
+[data-light-phenomenon="sunset"] .light-ocean::after {z-index:2}
+[data-light-phenomenon="sunset"] .light-sky::after {opacity:calc(1 - var(--sunset)*.42)}
+[data-light-phenomenon="sunset"] .light-surface-reflection {filter:sepia(var(--sunset)) saturate(calc(1 + var(--sunset)*3))}
+.light-paths {position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
+.light-ray,.light-trace {
+  fill:none;stroke-width:1.35;vector-effect:non-scaling-stroke;stroke-linejoin:round;
+  stroke-linecap:round;marker-end:url(#lightArrow);
+}
+.light-ray {transition:opacity .4s ease,stroke .4s ease}
+.light-ray-direct {stroke:#ffdda0;opacity:.88;marker-end:none}
+.light-ray-atmosphere {stroke:#abddff}
+.light-ray-surface {stroke:#e6f1ff}
+.light-ray-water {stroke:#72f7e8}
+.light-ray.is-off {opacity:.14;stroke-dasharray:4 9}
+#lightArrow path {fill:context-stroke}
+.light-scatter-point,.light-water-point,.light-surface-point {color:white;opacity:.82}
+.light-water-point {color:#99fffa}
+[data-atmospheric-scattering="off"] .light-scatter-point,[data-water-backscatter="off"] .light-water-point {opacity:0}
+.light-trace {stroke:#fff;stroke-width:3;marker-end:none;stroke-dasharray:2 105;display:none}
+@media(prefers-reduced-motion:no-preference) {
+  .light-trace:not([d=""]) {display:block;animation:light-transit 3.8s linear infinite}
+  .light-water-signal,.light-surface-reflection,.light-ocean::after {transition:opacity .4s ease}
+}
+@keyframes light-transit {
+  0% {stroke-dashoffset:2;opacity:0}
+  8% {opacity:.85}
+  50% {opacity:.85}
+  59%,100% {stroke-dashoffset:-100;opacity:0}
+}
 .light-path-legend{position:absolute;right:22px;top:72px;z-index:12;display:grid;gap:7px;text-align:right}
 .light-path-legend span{color:rgba(242,240,232,.56);font:700 8px/1 var(--mono,monospace);letter-spacing:.11em;transition:opacity .45s ease}
 .light-path-legend span.is-off{opacity:.2;text-decoration:line-through}
@@ -73,7 +176,6 @@
   .light-choices{grid-template-columns:1fr}
   .light-path-legend{right:14px;top:60px}
   .light-sky-note,.light-water-note{left:14px}
-  .light-sun{right:16%;width:34px;height:34px}
 }
 @media(prefers-reduced-motion:reduce){
   .light-sky,.light-ocean,.light-water-signal,.light-surface-reflection,.light-ray,.light-spectrum-after{transition:none!important}
