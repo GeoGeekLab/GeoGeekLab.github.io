@@ -1,8 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#f4f2ea"/>
-  <path d="M8 20H56M8 44H56M20 8V56M44 8V56" fill="none" stroke="#152019" stroke-width="1.5" opacity=".34"/>
-  <circle cx="32" cy="32" r="18.5" fill="none" stroke="#152019" stroke-width="2"/>
-  <path d="M32 8V18M32 46V56M8 32H18M46 32H56" fill="none" stroke="#152019" stroke-width="2.25"/>
-  <circle cx="32" cy="32" r="5.5" fill="#a64624"/>
-  <circle cx="32" cy="32" r="1.75" fill="#f4f2ea"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#161616" stroke-width="2.4" stroke-linecap="round">
+  <style>@media(prefers-color-scheme:dark){svg{stroke:#fff}}</style>
+  <path d="M9 28a23.35 23.35 0 0 1 46 0M15 28a17.5 17.5 0 0 1 14.5-13.3M34.5 14.7A17.5 17.5 0 0 1 49 28M21 28a11.7 11.7 0 0 1 22 0"/>
+  <path d="M9 36a23.35 23.35 0 0 0 20.5 19.2M34.5 55.2A23.35 23.35 0 0 0 55 36M15 36a17.5 17.5 0 0 0 34 0M21 36a11.7 11.7 0 0 0 8.5 7.4M34.5 43.4A11.7 11.7 0 0 0 43 36"/>
 </svg>

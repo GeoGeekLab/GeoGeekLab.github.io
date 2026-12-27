@@ -141,6 +141,10 @@ writeRelationArtifact();
 // Production artifact.
 fs.rmSync(dist, { recursive: true, force: true });
 copyDir(sourceDir, dist, { publicOnly: true });
+// Reuse the landing page artwork before the final homepage overlay.
+for (const name of ['favicon-dark.png', 'favicon-light.png']) {
+  fs.copyFileSync(path.join(root, 'next/assets', name), path.join(dist, 'assets/brand', name));
+}
 for (const relative of legacyWaterRoutes) {
   const output = path.join(dist, relative);
   fs.mkdirSync(path.dirname(output), { recursive: true });

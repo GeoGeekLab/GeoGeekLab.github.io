@@ -85,6 +85,7 @@
 
     const enhance = root => {
       const nodes = root?.matches?.('.atlas-node') ? [root] : $$('.atlas-node', root || stage);
+      if (!nodes.length) return;
       nodes.forEach(node => {
         if ($(':scope > .round3-node-glyph', node)) return;
         const glyph = document.createElement('span');
@@ -103,7 +104,7 @@
       });
       if (nodes.length < 2) return;
 
-      const box = stage.getBoundingClientRect();
+      const box = { width:stage.clientWidth, height:stage.clientHeight };
       if (!box.width || !box.height) return;
 
       // Base coordinates come from the graph's existing percentage positioning.
@@ -160,6 +161,8 @@
         point.node.style.setProperty('--round3-hit-x', `${point.dx.toFixed(2)}px`);
         point.node.style.setProperty('--round3-hit-y', `${point.dy.toFixed(2)}px`);
       }
+      // The links, hulls and callouts must follow the final on-screen centres.
+      stage.dispatchEvent(new Event('atlas:targets'));
     }
 
     enhance(stage);
@@ -172,7 +175,8 @@
     document.addEventListener('click', event => {
       if (event.target.closest('[data-atlas-mode], .atlas-modes button, .atlas-view-controls button, .projections [data-projection]')) scheduleSeparation();
     });
-    addEventListener('resize', scheduleSeparation, { passive: true });
+    if (typeof ResizeObserver === 'function') new ResizeObserver(scheduleSeparation).observe(stage);
+    else addEventListener('resize', scheduleSeparation, { passive: true });
     addEventListener('load', scheduleSeparation, { once: true });
 
     const body = document.body;

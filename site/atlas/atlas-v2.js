@@ -509,14 +509,16 @@
     const node = document.createElement('button');
     node.className = 'atlas-node';
     node.dataset.type = item.type;
+    // A book is an Elsewhere entry, not a Field Note. Keep its original format.
+    if (item.sourceKind === 'elsewhere') node.dataset.section = 'elsewhere';
     node.dataset.recordRef = item.ref;
     node.dataset.detailHref = model.detailForRecord(item.ref) || '';
     node.setAttribute('aria-label', `${item.title} · Inspect relation`);
-    node.innerHTML = '<i aria-hidden="true"></i>';
+    node.innerHTML = '<span class="round3-node-glyph" aria-hidden="true"></span>';
     stage.appendChild(node);
 
     const preview = () => {
-      if (pinnedRef && pinnedRef !== item.ref) return;
+      if (pinnedRef) return;
       focusRef = item.ref;
       syncFocus(item.ref);
       setInspector(item, { pinned: false });
@@ -526,21 +528,14 @@
     };
 
     const release = () => {
-      if (pinnedRef) {
-        const pinned = items[refIndex.get(pinnedRef)];
-        focusRef = '';
-        syncFocus(pinnedRef);
-        if (pinned) {
-          setInspector(pinned, { pinned: true });
-          renderSelectionLabels(pinnedRef);
-        }
-      } else {
-        focusRef = '';
-        syncFocus('');
-        setInspector(null);
-        labelsLayer.innerHTML = '';
-        window.GeoScale?.restore?.();
-      }
+      // Preserve the pinned inspector DOM when focus moves to its controls.
+      // Replacing it on blur discards the click between pointerdown and pointerup.
+      if (pinnedRef) return;
+      focusRef = '';
+      syncFocus('');
+      setInspector(null);
+      labelsLayer.innerHTML = '';
+      window.GeoScale?.restore?.();
     };
 
     node.addEventListener('mouseenter', preview);
@@ -574,9 +569,12 @@
     const guide = document.createElement('span');
     guide.className = `atlas-guide ${className}`.trim();
     guide.textContent = text;
+    guide.dataset.x = x;
+    guide.dataset.y = y;
     guide.style.left = `${x * 100}%`;
     guide.style.top = `${y * 100}%`;
     guides.appendChild(guide);
+    return guide;
   }
 
   function convexHull(points) {
@@ -597,50 +595,103 @@
     return lower.concat(upper);
   }
 
-  function expandedHull(points, padding = 18) {
-    const hull = convexHull(points);
-    if (hull.length < 3) return hull;
-    const cx = hull.reduce((sum, point) => sum + point[0], 0) / hull.length;
-    const cy = hull.reduce((sum, point) => sum + point[1], 0) / hull.length;
-    return hull.map(([x, y]) => {
-      const dx = x - cx; const dy = y - cy;
-      const length = Math.max(1, Math.hypot(dx, dy));
-      return [x + dx / length * padding, y + dy / length * padding];
-    });
-  }
-
-  function renderClusterHulls(mode, positions, rect) {
+  // Stroke the centre polygon with round joins to pad each group equally.
+  function renderClusterHulls(mode, positions) {
     if (!['field', 'topic'].includes(mode)) return;
     const key = mode === 'field' ? 'spatialField' : 'topic';
-    const groups = [...new Set(items.map(item => item[key]).filter(Boolean))];
-    groups.forEach((group, groupIndex) => {
-      const points = items
-        .map((item, index) => item[key] === group ? [positions[index][0] * rect.width, positions[index][1] * rect.height] : null)
-        .filter(Boolean);
-      if (points.length < 2) return;
-
-      if (points.length === 2) {
-        const [a, b] = points;
-        const cx = (a[0] + b[0]) / 2;
-        const cy = (a[1] + b[1]) / 2;
-        const rx = Math.abs(a[0] - b[0]) / 2 + 28;
-        const ry = Math.abs(a[1] - b[1]) / 2 + 24;
-        const ellipse = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
-        ellipse.setAttribute('cx', cx); ellipse.setAttribute('cy', cy);
-        ellipse.setAttribute('rx', rx); ellipse.setAttribute('ry', ry);
-        ellipse.classList.add('atlas-cluster-hull');
-        ellipse.dataset.cluster = String(groupIndex);
-        links.appendChild(ellipse);
-        return;
-      }
-
-      const hull = expandedHull(points, 22);
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('d', `M ${hull.map(point => `${point[0]} ${point[1]}`).join(' L ')} Z`);
-      path.classList.add('atlas-cluster-hull');
-      path.dataset.cluster = String(groupIndex);
-      links.appendChild(path);
+    const groups = new Map();
+    items.forEach((item, i) => {
+      if (!item[key]) return;
+      if (!groups.has(item[key])) groups.set(item[key], []);
+      groups.get(item[key]).push(i);
     });
+    for (const [name, indexes] of groups) {
+      if (indexes.length < 2) continue;
+      const hull = convexHull(indexes.map(i => positions[i]));
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', `M ${hull.map(point => point.join(' ')).join(' L ')} Z`);
+      path.classList.add('atlas-cluster-hull');
+      path.dataset.cluster = name;
+      const type = items[indexes[0]].type;
+      if (indexes.every(i => items[i].type === type)) path.dataset.type = type;
+      links.appendChild(path);
+    }
+  }
+
+  // Work in the inner SVG coordinate system, including the hit-target offsets.
+  function displayPoints() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    return nodeElements.map(({style}) => [
+      parseFloat(style.left) * w / 100 + (parseFloat(style.getPropertyValue('--round3-hit-x')) || 0),
+      parseFloat(style.top) * h / 100 + (parseFloat(style.getPropertyValue('--round3-hit-y')) || 0)
+    ]);
+  }
+
+  function intersects(a, b) {
+    return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  }
+
+  function nodeBox([x,y]) {
+    return {left:x-10, right:x+10, top:y-10, bottom:y+10};
+  }
+
+  // Place longer labels first. On tight screens leave out a caption rather than
+  // covering a record or clipping a word at the edge of the plot.
+  function fitGuides(mode, points) {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    const boxes = points.map(nodeBox);
+    // Reserve the interior of each multi-record field for the network itself.
+    // This keeps captions for a nearby field out of another group's envelope.
+    if (mode === 'field' && w > 600) {
+      for (const name of new Set(items.map(item => item.spatialField))) {
+        const group = points.filter((_, i) => items[i].spatialField === name);
+        if (group.length < 2) continue;
+        const xs = group.map(p => p[0]), ys = group.map(p => p[1]);
+        boxes.push({left:Math.min(...xs)-9, right:Math.max(...xs)+9,
+                    top:Math.min(...ys)-9, bottom:Math.max(...ys)+9});
+      }
+    }
+    const labels = $$('.atlas-guide', guides).map(el =>
+      ({el, width:el.offsetWidth, height:el.offsetHeight}));
+    labels.sort((a,b) => b.width - a.width);
+    for (const {el,width,height} of labels) {
+      if (el.classList.contains('atlas-stage-note')) continue;
+      let x = +el.dataset.x * w, y = +el.dataset.y * h;
+      let offsets = [[0,0],[0,-14],[0,14]];
+      if (el.matches('.trace-note,.geo-band,.column-label,.lane-label')) {
+        offsets.push([-48,0],[48,0],[0,-32],[0,32],[-48,-18],[48,-18],[-84,0],[84,0]);
+      }
+      if (el.classList.contains('cluster-label')) {
+        const key = mode === 'field' ? 'spatialField' : 'topic';
+        const group = points.filter((_,i) => items[i][key] === el.dataset.group);
+        if (group.length) {
+          x = group.reduce((sum,p) => sum + p[0], 0) / group.length;
+          y = Math.min(...group.map(p => p[1])) - 14 - height/2;
+          const below = Math.max(...group.map(p => p[1])) + 14 + height/2 - y;
+          offsets = [[0,0],[0,below],[-16,0],[16,0],[0,-14],[0,below+14],[-28,below],[28,below]];
+          const side = width/2 + 16;
+          for (const direction of [-1,1]) {
+            const edge = direction < 0 ? Math.min(...group.map(p => p[0])) : Math.max(...group.map(p => p[0]));
+            const dx = edge + direction * side - x;
+            offsets.push([dx,below/2],[dx,below/2-15],[dx,below/2+15]);
+          }
+        }
+      }
+      let found = false;
+      const alignLeft = el.matches('.trace-note,.lane-label');
+      for (const [dx,dy] of offsets) {
+        const left = Math.max(5, Math.min(w-width-5, x+dx-(alignLeft ? 0 : width/2)));
+        const top = Math.max(4, Math.min(h-height-4, y+dy-height/2));
+        const box = {left:left-2,top:top-2,right:left+width+2,bottom:top+height+2};
+        if (boxes.some(other => intersects(other,box))) continue;
+        el.style.left = (left + (alignLeft ? 0 : width/2)) + 'px';
+        el.style.top = (top + height/2) + 'px';
+        boxes.push(box);
+        found = true;
+        break;
+      }
+      el.style.visibility = found ? '' : 'hidden';
+    }
   }
 
   function renderGeographicFrame() {
@@ -675,13 +726,9 @@
     guides.innerHTML = '';
 
     if (mode === 'field') {
-      const positions = items.map((item, index) => position(item, mode, index));
-      [...new Set(items.map(item => item.spatialField).filter(Boolean))].forEach(fieldName => {
-        const group = items.map((item, index) => item.spatialField === fieldName ? positions[index] : null).filter(Boolean);
-        const x = group.reduce((sum, point) => sum + point[0], 0) / group.length;
-        const y = Math.max(.055, group.reduce((sum, point) => sum + point[1], 0) / group.length - .12);
-        addGuide(fieldName.toUpperCase(), x, y, 'cluster-label');
-      });
+      for (const name of new Set(items.map(item => item.spatialField).filter(Boolean))) {
+        addGuide(name.replace(/\b[a-z]/g, c => c.toUpperCase()), .5, .5, 'cluster-label').dataset.group = name;
+      }
       addGuide('SEMANTIC FIELD / WEIGHTED LINKS', .055, .945, 'atlas-stage-note');
     } else if (mode === 'time') {
       const ticks = [...new Map(items.map(item => {
@@ -696,7 +743,7 @@
       const types = [...new Set(items.map(item => item.type))];
       types.forEach((type, index) => addGuide(typeLabel[type] || type.toUpperCase(), .10 + (index + .5) / types.length * .80, .08, 'column-label'));
     } else if (mode === 'topic') {
-      Object.entries(topicCenters).forEach(([topic, [x, y]]) => addGuide(topic.toUpperCase(), x, Math.max(.06, y - .11), 'cluster-label'));
+      Object.entries(topicCenters).forEach(([topic, [x, y]]) => addGuide(topic, x, Math.max(.06, y - .11), 'cluster-label').dataset.group = topic);
     } else if (mode === 'trace') {
       addGuide('DERIVATION', .06, .08, 'trace-note');
       addGuide('UNLINKED RECORDS', .06, .74, 'trace-note');
@@ -735,21 +782,22 @@
 
   function drawLinks(mode) {
     links.innerHTML = '';
-    const rect = stage.getBoundingClientRect();
+    const rect = {width:stage.clientWidth, height:stage.clientHeight};
     if (!rect.width || !rect.height) return;
     links.setAttribute('viewBox', `0 0 ${rect.width} ${rect.height}`);
     links.setAttribute('preserveAspectRatio', 'none');
 
-    const positions = items.map((item, index) => position(item, mode, index));
-    renderClusterHulls(mode, positions, rect);
+    const positions = displayPoints();
+    fitGuides(mode, positions);
+    renderClusterHulls(mode, positions);
 
     const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-    defs.innerHTML = '<marker id="atlasArrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 Z"></path></marker>';
+    defs.innerHTML = '<marker id="atlasArrow" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" refX="18" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 Z"></path></marker>';
     links.appendChild(defs);
 
     relationEdgesForMode(mode).forEach((edge, edgeIndex) => {
-      const start = [positions[edge.a][0] * rect.width, positions[edge.a][1] * rect.height];
-      const end = [positions[edge.b][0] * rect.width, positions[edge.b][1] * rect.height];
+      const start = positions[edge.a];
+      const end = positions[edge.b];
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('d', curvePath(start, end, edgeIndex));
       path.dataset.a = items[edge.a].ref;
@@ -770,23 +818,29 @@
     if (!Number.isInteger(selectedIndex)) return;
     const neighbors = neighborsFor(ref).slice(0, 4);
     const indexes = [selectedIndex, ...neighbors.map(({ item }) => refIndex.get(item.ref)).filter(Number.isInteger)];
-    const rect = stage.getBoundingClientRect();
+    const rect = {width:stage.clientWidth, height:stage.clientHeight};
+    const points = displayPoints();
     const placed = [];
     const offsets = [[14,-20],[14,14],[-14,-20],[-14,14],[18,-2],[-18,-2]];
 
     indexes.forEach((index, orderIndex) => {
       const item = items[index];
-      const [px, py] = position(item, layout.mode || 'field', index);
-      const w = Math.min(210, Math.max(86, item.title.length * 6.8 + 22));
+      const [px, py] = points[index];
+      const w = Math.min(210, rect.width - 26, Math.max(86, item.title.length * 6.8 + 22));
       const h = 28;
       let chosen = null;
-      for (const [dx, dy] of offsets) {
-        const left = px * rect.width + dx + (dx < 0 ? -w : 0);
-        const top = py * rect.height + dy + (dy < 0 ? -h : 0);
+      const candidates = [...offsets,[0,-16],[0,16],[0,-45],[0,45]];
+      let best = Infinity;
+      for (const [dx, dy] of candidates) {
+        const left = Math.max(9, Math.min(rect.width-w-9, px + dx + (dx < 0 ? -w : dx === 0 ? -w/2 : 0)));
+        const top = py + dy + (dy < 0 ? -h : 0);
         const box = { left, top, right: left + w, bottom: top + h };
         const inBounds = box.left > 8 && box.top > 8 && box.right < rect.width - 8 && box.bottom < rect.height - 8;
         const collides = placed.some(other => !(box.right < other.left || box.left > other.right || box.bottom < other.top || box.top > other.bottom));
-        if (inBounds && !collides) { chosen = box; break; }
+        if (!inBounds || collides || intersects(box,nodeBox(points[index]))) continue;
+        const count = points.filter(point => intersects(box, nodeBox(point))).length;
+        if (!count) { chosen = box; break; }
+        if (!orderIndex && count < best) { best = count; chosen = box; }
       }
       if (!chosen) return;
       placed.push(chosen);
@@ -843,23 +897,28 @@
     const pinned = items[refIndex.get(pinnedRef)];
     if (pinned) {
       setInspector(pinned, { pinned: true });
-      renderSelectionLabels(pinnedRef);
     } else {
       setInspector(null);
       labelsLayer.innerHTML = '';
     }
 
+    stage.classList.toggle('is-switching', !reduced && !!links.childElementCount);
     clearTimeout(layout.timer);
-    layout.timer = setTimeout(() => drawLinks(mode), reduced ? 0 : 380);
+    layout.timer = setTimeout(() => {
+      drawLinks(mode);
+      if (pinnedRef || focusRef) renderSelectionLabels(pinnedRef || focusRef);
+      stage.classList.remove('is-switching');
+    }, reduced || !links.childElementCount ? 0 : 320);
     try { sessionStorage.setItem('geogeek-atlas-projection', mode); } catch {}
   }
 
   controls.forEach(button => button.addEventListener('click', () => layout(button.dataset.projection)));
-  addEventListener('resize', () => {
-    if (!layout.mode) return;
+  stage.addEventListener('atlas:targets', () => {
+    if (!layout.mode || stage.classList.contains('is-switching')) return;
     drawLinks(layout.mode);
-    if (pinnedRef) renderSelectionLabels(pinnedRef);
-  }, { passive: true });
+    if (pinnedRef || focusRef) renderSelectionLabels(pinnedRef || focusRef);
+  });
 
   layout(savedProjection);
+  document.fonts.ready.then(() => fitGuides(layout.mode, displayPoints()));
 })();

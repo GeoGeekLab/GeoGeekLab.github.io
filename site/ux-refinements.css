@@ -599,8 +599,7 @@ body.ux-data-saver canvas{ image-rendering: auto; }
   body.ux-mobile-v5 .atlas-stage{
     min-height: 60svh !important;
     height: 60svh !important;
-    border-radius: 20px;
-    box-shadow: 0 16px 46px rgba(6,10,8,.20);
+    border-radius: 5px;
   }
   body.ux-mobile-v5 .atlas-foot{
     margin-top: 14px;
@@ -1034,10 +1033,6 @@ body.ux-data-saver canvas{ image-rendering: auto; }
   body.ux-mobile-v5.ux-page-atlas .atlas-node-label.is-selected{
     opacity: 1 !important;
     visibility: visible !important;
-    max-width: min(180px, 56vw) !important;
-    color: #eef1ee !important;
-    background: rgba(11,17,14,.94) !important;
-    box-shadow: 0 7px 24px rgba(0,0,0,.22);
   }
   body.ux-mobile-v5.ux-page-atlas .projections{
     scroll-snap-type: x proximity;
@@ -1191,18 +1186,6 @@ body.ux-data-saver canvas{ image-rendering: auto; }
 
 /* v5.2 final visual pass */
 @media (max-width: 860px){
-  /* Atlas field guide labels are context, not primary content on phones. */
-  body.ux-mobile-v5.ux-page-atlas .atlas-stage[data-mode="field"] .atlas-guide{
-    max-width: 84px;
-    color: rgba(190,201,193,.58) !important;
-    font-size: 9px !important;
-    line-height: 1.2 !important;
-    letter-spacing: .04em !important;
-    text-align: center;
-    white-space: normal;
-    transform: translate(-50%,-50%) scale(.92) !important;
-  }
-
   /* Keep the archive channel as a secondary destination after the actual notes on mobile. */
   body.ux-mobile-v5.ux-page-field-notes .wechat-archive-portal.archive-channel{
     margin-top: 28px !important;
