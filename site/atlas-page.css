@@ -253,7 +253,7 @@
   padding: 9px 0;
   border-top: 1px solid var(--line-soft);
   border-bottom: 1px solid var(--line-soft);
-  color: #707b73;
+  color: var(--gg-muted);
   font: 650 8.5px/1.25 var(--mono);
   letter-spacing: .06em;
 }
@@ -264,7 +264,7 @@
 }
 .atlas-key-title {
   margin-right: auto;
-  color: #465148;
+  color: var(--gg-soft);
 }
 .atlas-key-node {
   position: relative;
@@ -307,13 +307,13 @@
 .atlas-page .atlas-philosophy {
   max-width: 760px;
   margin: 0;
-  color: #2e3b33;
+  color: var(--gg-body);
   font: 400 clamp(20px,2vw,28px)/1.12 var(--serif);
   letter-spacing: -.025em;
 }
 .atlas-page .atlas-explain {
   margin: 0;
-  color: #68736b;
+  color: var(--gg-muted);
   font: 400 12px/1.55 var(--sans);
   text-transform: none;
 }
@@ -443,7 +443,7 @@
     border-bottom: 1px solid var(--line-soft);
     background: transparent;
     box-shadow: none;
-    color: #707b73;
+    color: var(--gg-muted);
   }
 
   .atlas-page .atlas-sidebar .atlas-key-title {
@@ -451,7 +451,7 @@
     margin: 0;
     padding: 0 0 8px;
     border: 0;
-    color: #465148;
+    color: var(--gg-soft);
     letter-spacing: .09em;
   }
 
@@ -463,7 +463,7 @@
   }
 
   .atlas-page .atlas-sidebar .atlas-key > span:nth-last-child(-n + 2) {
-    color: #818a84;
+    color: var(--gg-muted);
     font-size: 8px;
   }
 }
@@ -926,12 +926,12 @@
   padding: 11px 0;
   border-top: 1px solid var(--line-soft);
   border-bottom: 1px solid var(--line-soft);
-  color: #707b73;
+  color: var(--gg-muted);
   font: 650 8px/1.25 var(--mono);
   letter-spacing: .06em;
 }
 .atlas-key > span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
-.atlas-key-title { width: 100%; color: #465148; letter-spacing: .09em; }
+.atlas-key-title { width: 100%; color: var(--gg-soft); letter-spacing: .09em; }
 .atlas-key-node {
   position: relative;
   width: 8px;
@@ -966,13 +966,13 @@
 .atlas-page .atlas-philosophy {
   max-width: 760px;
   margin: 0;
-  color: #2e3b33;
+  color: var(--gg-body);
   font: 400 clamp(20px,2vw,28px)/1.12 var(--serif);
   letter-spacing: -.025em;
 }
 .atlas-page .atlas-explain {
   margin: 0;
-  color: #68736b;
+  color: var(--gg-muted);
   font: 400 12px/1.55 var(--sans);
   text-transform: none;
 }
