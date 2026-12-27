@@ -435,9 +435,9 @@ html[data-geogeek-embedded="true"] .tab{padding-inline:11px}
 <link rel="stylesheet" href="../v102-components.css?v=10.2.0-p3">
 <link rel="stylesheet" href="../v102-rt.css?v=10.2.0-p4">
 <link rel="stylesheet" href="../v102-physics.css?v=10.2.0-p6a">
-<script data-geogeek-sync-dependency="water-v102-physics" src="../v102-physics-views.js?v=study1"></script>
+<script data-geogeek-sync-dependency="water-v102-physics" src="../v102-physics-views.js?v=10.2.0-p6a-study1"></script>
 <link rel="stylesheet" href="../v102-analysis.css?v=10.2.0-p7">
-<script data-geogeek-sync-dependency="water-v102-analysis" src="../v102-analysis-views.js?v=study1"></script>
+<script data-geogeek-sync-dependency="water-v102-analysis" src="../v102-analysis-views.js?v=10.2.0-p7-study1"></script>
 <link rel="stylesheet" href="../v102-atm-sensor.css?v=10.2.0-p6b">
 <script data-geogeek-sync-dependency="water-v102-atm-sensor" src="../v102-atm-sensor-views.js?v=10.2.0-p6b"></script>
 <link rel="stylesheet" href="../v102-uncertainty.css?v=10.2.0-p5">
@@ -697,7 +697,7 @@ const stageData={
  water:{title:'Water-Column Optics',formula:'a(λ), b_b(λ) → u(λ) → R_rs(λ)',text:'Water constituents change absorption and backscattering, which control modeled above-water remote-sensing reflectance.'},
  sat:{title:'Sensor Band Integration',formula:'ρ_TOA* → spectral band integration',text:'The sensor integrates a simulated TOA spectrum with selected nominal or available published measured spectral response weights.'}
 };
-const plots={path:[['path','PATHWAY']],iop:[['rrs','Rrs'],['a','Absorption'],['bb','Backscatter'],['all','All three']],atm:[['toa','TOA BUDGET'],['ray','RAYLEIGH'],['aeros','AEROSOL'],['water','WATER']],sensor:[['sensor','TOA BANDS'],['rrsBands','Rrs BANDS'],['srfProfile','MEASURED SRF PROFILE']],ac:[['correction','RECOVERED / REFERENCE'],['error','Rrs RESIDUAL']],compare:[['overlay','Rrs overlay'],['delta','Difference (B − A)']],sensitivity:[['derivative','LOCAL DERIVATIVE'],['delta','POSITIVE STEP ΔRrs'],['overlay','BASELINE / PERTURBED'],['bands','SENSOR BAND RESPONSE']],uncertainty:[['summary','INFORMATION'],['jacobian','JACOBIAN'],['correlation','CORRELATIONS']],rt:[['depth','DEPTH / Ed · Eu · Kd'],['angular','UPWARD ZENITH FIELD'],['compare','MATCHED rrs / RT']]}
+const plots={path:[['path','PATHWAY']],iop:[['rrs','Rrs'],['a','ABSORPTION'],['bb','BACKSCATTERING'],['all','THREE-PANEL VIEW']],atm:[['toa','TOA BUDGET'],['ray','RAYLEIGH'],['aeros','AEROSOL'],['water','WATER']],sensor:[['sensor','TOA BANDS'],['rrsBands','Rrs BANDS'],['srfProfile','MEASURED SRF PROFILE']],ac:[['correction','RECOVERED / REFERENCE'],['error','Rrs RESIDUAL']],compare:[['overlay','SPECTRAL OVERLAY'],['delta','B − A RESIDUAL']],sensitivity:[['derivative','LOCAL DERIVATIVE'],['delta','POSITIVE STEP ΔRrs'],['overlay','BASELINE / PERTURBED'],['bands','SENSOR BAND RESPONSE']],uncertainty:[['summary','INFORMATION'],['jacobian','JACOBIAN'],['correlation','CORRELATIONS']],rt:[['depth','DEPTH / Ed · Eu · Kd'],['angular','UPWARD ZENITH FIELD'],['compare','MATCHED rrs / RT']]}
 
 return {TABS,PSETS,initialParams,DATA,CFG,stageData,plots};
 },
@@ -1079,9 +1079,15 @@ function createWorkbench({store,models,charts,controls}){
   $('workspace').classList.toggle('no-rail',!state.showPanel);
   status();
  }
+ // The stable plot registry is shared with V10.1. Keep short toolbar
+ // labels in the presentation layer so exports and restore IDs stay stable.
+ const toolbarLabels={
+  iop:{a:'Absorption',bb:'Backscatter',all:'All three'},
+  compare:{overlay:'Rrs overlay',delta:'Difference (B − A)'}
+ };
  function plotNav(){
   const nav=$('plotNav'),current=[...nav.querySelectorAll('[data-plot]')].map(el=>el.dataset.plot).join('|'),needed=active().plots.map(([id])=>id).join('|');
-  if(current!==needed)nav.innerHTML=active().plots.map(([key,label])=>`<button type="button" class="plot-tab" aria-pressed="${state.plot===key}" data-plot="${key}">${label}</button>`).join('');
+  if(current!==needed)nav.innerHTML=active().plots.map(([key,label])=>`<button type="button" class="plot-tab" aria-pressed="${state.plot===key}" data-plot="${key}">${toolbarLabels[state.tab]?.[key]||label}</button>`).join('');
   else nav.querySelectorAll('[data-plot]').forEach(el=>el.setAttribute('aria-pressed',String(state.plot===el.dataset.plot)));
  }
  function chart(){
@@ -1651,9 +1657,10 @@ const idx=state.probe-400;
 const compareWorkspace={
  ...TABS[5],
  plots: plots.compare,
- renderChart({state,models,charts,pair}){
+ renderChart({state,data,models,charts,pair}){
   const views=globalThis.GeoGeekV102AnalysisViews;
   if(!views?.compare)throw new Error('V10.2 stage-7 analysis views unavailable');
+  pair=pair||views.study.pair(state,models,data);
   return views.compare(state,models,renderCompareLegacy({state,charts,pair}),pair);
  },
  renderControls({state,controls}){

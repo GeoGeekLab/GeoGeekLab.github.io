@@ -121,9 +121,9 @@ function optics(state,data,charts,pair){
   (slopeVariant?'<p class="p6-variant" role="status">EXPLORATORY SLOPE VARIANT · Current CDOM/NAP spectral slopes differ from V9-compatible defaults. Restore literature-mean slopes in Advanced parameters.</p>':
    '<p class="p6-baseline">BASELINE SLOPES · V9-compatible CDOM/NAP spectral slopes.</p>')+
   '</header>'+explanation+'<div class="p6-reading-grid" aria-label="Side-by-side IOP and AOP numerical readings">'+
-  '<section class="p6-reading" aria-label="Absorption IOP"><span>Absorption</span><h4>a('+state.probe+' nm)</h4>'+reading('a','m⁻¹')+'<p>Pure water + phytoplankton + CDOM + NAP</p></section>'+
-  '<section class="p6-reading" aria-label="Backscatter IOP"><span>Backscattering</span><h4>bb('+state.probe+' nm)</h4>'+reading('bb','m⁻¹')+'<p>Pure-water + particle backscattering; not total scattering b</p></section>'+
-  '<section class="p6-reading" aria-label="Reflectance AOP"><span>Reflectance</span><h4>Rrs('+state.probe+' nm)</h4>'+reading('rrs','sr⁻¹')+'<p>Subsurface rrs = '+fmt(data.subsurfaceRrs[idx])+' sr⁻¹; distinct reference level</p></section></div>'+
+  '<section class="p6-reading" aria-label="Absorption IOP"><span>IOP / ABSORPTION</span><h4>a('+state.probe+' nm)</h4>'+reading('a','m⁻¹')+'<p>Pure water + phytoplankton + CDOM + NAP</p></section>'+
+  '<section class="p6-reading" aria-label="Backscatter IOP"><span>IOP / BACKSCATTERING</span><h4>bb('+state.probe+' nm)</h4>'+reading('bb','m⁻¹')+'<p>Pure-water + particle backscattering; not total scattering b</p></section>'+
+  '<section class="p6-reading" aria-label="Reflectance AOP"><span>AOP / ABOVE-WATER REFLECTANCE</span><h4>Rrs('+state.probe+' nm)</h4>'+reading('rrs','sr⁻¹')+'<p>Subsurface rrs = '+fmt(data.subsurfaceRrs[idx])+' sr⁻¹; distinct reference level</p></section></div>'+
   '<div class="p6-optics-plots'+(mode==='all'?' p6-three-panel':'')+'">'+plotCards+'</div>'+
   '<section class="p6-panel p6-closure" aria-label="Spectral component closure check"><h4>Numeric component closure · current 301-wavelength model</h4>'+
   '<p>a = a_water + a_phyto + a_CDOM + a_NAP; bb = bb_water + bb_particles. These are algebraic checks, not energy conservation or external model validation.</p>'+

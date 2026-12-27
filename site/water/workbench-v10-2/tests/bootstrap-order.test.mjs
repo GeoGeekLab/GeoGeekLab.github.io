@@ -8,7 +8,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../../.
 const app=fs.readFileSync(path.join(root,'site/water/workbench-v10-2/app/index.html'),'utf8');
 
 test('P0 #148: V10.2 physics dependency runs before inline app boot, including after production build',()=>{
- const tag='<script data-geogeek-sync-dependency="water-v102-physics" src="../v102-physics-views.js?v=10.2.0-p6a"></script>';
+ const tag='<script data-geogeek-sync-dependency="water-v102-physics" src="../v102-physics-views.js?v=10.2.0-p6a-study1"></script>';
  assert.ok(app.includes(tag),'the boot-critical dependency is declared explicitly');
  const scriptPos=app.indexOf(tag);
  const inlinePos=app.indexOf('const __factories=');

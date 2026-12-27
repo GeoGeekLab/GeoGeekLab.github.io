@@ -12,9 +12,9 @@ const src=app.slice(app.indexOf('const __factories='),app.indexOf('</script>',ap
 const req=new Function(src.replace("__require('main.js');","return __require;"))();
 const critical=[
  ['water-v102-uncertainty','v102-uncertainty-views.js?v=10.2.0-p5'],
- ['water-v102-physics','v102-physics-views.js?v=10.2.0-p6a'],
+ ['water-v102-physics','v102-physics-views.js?v=10.2.0-p6a-study1'],
  ['water-v102-atm-sensor','v102-atm-sensor-views.js?v=10.2.0-p6b'],
- ['water-v102-analysis','v102-analysis-views.js?v=10.2.0-p7']
+ ['water-v102-analysis','v102-analysis-views.js?v=10.2.0-p7-study1']
 ];
 
 test('Stage 5–7 integration retains all nine stable tab/plot contracts and schema version 8',()=>{
