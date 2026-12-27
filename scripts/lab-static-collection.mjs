@@ -18,13 +18,13 @@ const GROUPS = [
 const esc = value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
   .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-async function labModel(dist) {
+export async function readSiteModel(dist, enhancements = []) {
   const context = {
     window: {},
     document: { getElementById: () => null, addEventListener: () => {} }
   };
   vm.createContext(context);
-  for (const file of ['content.js', 'lab-copy-preinit.js']) {
+  for (const file of ['content.js', ...enhancements]) {
     vm.runInContext(await fs.readFile(path.join(dist, file), 'utf8'), context, {
       filename: file, timeout: 1500
     });
@@ -33,6 +33,11 @@ async function labModel(dist) {
   if (!Array.isArray(model?.lab) || !model?.ui?.lab) {
     throw new Error('Lab first-paint: authored content or Lab preinit is missing.');
   }
+  return model;
+}
+
+async function labModel(dist) {
+  const model = await readSiteModel(dist, ['lab-copy-preinit.js']);
   // lab-page.js applies these existing Flow-specific copy refinements in the
   // browser. Reflect them here to avoid swapping visible first-paint text.
   const flow = model.lab.find(item => item.id === 'l06');
@@ -40,7 +45,7 @@ async function labModel(dist) {
     status: 'Instrument',
     title: 'Geographic Flow Laboratory',
     tags: ['Movement', 'Flow', 'Trajectory'],
-    description: 'One workbench compares continuous vector fields, aggregate origin–destination networks, timestamped trajectories, and Lagrangian releases without pretending they are the same geometry.',
+    description: 'Compare field, OD network, timestamped trajectory, and particle release as distinct geographic movement grammars.',
     coord: 'field / OD / x(t)'
   });
   if (model.ui.lab.conditions) {

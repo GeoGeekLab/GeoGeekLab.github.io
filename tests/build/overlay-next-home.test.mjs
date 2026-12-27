@@ -12,7 +12,7 @@ async function fixture(t) {
   for(const dir of ['scripts','dist/assets','next/assets']) await fs.mkdir(path.join(root,dir),{recursive:true});
   const script=path.join(root,'scripts/overlay-next-home.mjs');
   await fs.copyFile(fileURLToPath(new URL('../../scripts/overlay-next-home.mjs',import.meta.url)),script);
-  const old='<html><head></head><body><a href="index.html">Home</a><footer></footer></body></html>';
+  const old='<html><head></head><body><a class="brand" href="/">Home</a><footer></footer></body></html>';
   for(const name of ['index.html','lab.html','field-notes.html','atlas.html','elsewhere.html']) await fs.writeFile(path.join(root,'dist',name),old);
   const next='<html><head></head><body><div class="desktop-gate"><a href="/legacy/">Legacy</a></div><img src="assets/logo.png"></body></html>';
   for(const name of ['index.html','about-logo.html']) await fs.writeFile(path.join(root,'next',name),next);
@@ -28,7 +28,9 @@ test('fresh overlay creates the namespace and preserves legacy home',async t=>{
   assert.match(await read('index.html'),/data-geogeek-edition="next-v1"/);
   assert.match(await read('index.html'),/\/assets\/geogeek-v1\/logo.png/);
   assert.match(await read('legacy/index.html'),/<base href="\/">/);
-  assert.match(await read('lab.html'),/href="\/legacy\/"/);
+  for (const name of ['lab.html','atlas.html','elsewhere.html','field-notes.html','legacy/index.html']) {
+    assert.match(await read(name), /class="brand" href="\/"/, name);
+  }
   assert.equal(await read('assets/geogeek-v1/logo.png'),'fixture');
   assert.equal(await read('assets/geogeek-v1/THIRD-PARTY-NOTICES.md'),'license');
   assert.notEqual(run().status,0,'repeat assembly must fail');

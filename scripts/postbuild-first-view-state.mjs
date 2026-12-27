@@ -25,10 +25,11 @@ function primeBody(html, pageKind, { inner = true } = {}) {
 for (const page of [
   { file: 'index.html', kind: 'home', inner: false },
   { file: 'lab.html', kind: 'lab', inner: true },
+  { file: 'elsewhere.html', kind: 'elsewhere' },
 ]) {
   const file = path.join(dist, page.file);
   const html = await fs.readFile(file, 'utf8');
   await fs.writeFile(file, primeBody(html, page.kind, { inner: page.inner }));
 }
 
-console.log('Primed first-response mobile layout state for Home and Lab.');
+console.log('Primed first-response layout state for Home, Lab and Elsewhere.');

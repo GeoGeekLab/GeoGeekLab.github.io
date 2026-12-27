@@ -96,4 +96,4 @@ if (failures) {
   console.error(`\nPerformance QA failed: ${failures} invariant(s).`);
   process.exit(1);
 }
-console.log(`\nPerformance QA passed: ${htmlFiles.length} HTML files checked · ${responsiveVariants.length} responsive variants · ux-preinit is the sole intentional sync bootstrap.`);
+console.log(`\nPerformance QA passed: ${htmlFiles.length} HTML files checked · ${responsiveVariants.length} responsive variants · initial layout is available before deferred enhancements.`);

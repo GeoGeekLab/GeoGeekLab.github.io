@@ -79,8 +79,8 @@
   ];
 
   const pageNodes = [
-    { key: 'home', code: '00', href: 'index.html', type: 'origin', x: 10, y: 50, label: labels.spatial.origin },
-    { key: 'position', code: '01', href: 'index.html#now', type: 'position', x: 29, y: 50, label: labels.spatial.coordinates },
+    { key: 'home', code: '00', href: '/', type: 'origin', x: 10, y: 50, label: labels.spatial.origin },
+    { key: 'position', code: '01', href: '/#frame-02', type: 'position', x: 29, y: 50, label: labels.spatial.coordinates },
     { key: 'notes', code: '02', href: 'field-notes.html', type: 'note', x: 53, y: 20, label: labels.spatial.notes },
     { key: 'lab', code: '03', href: 'lab.html', type: 'lab', x: 56, y: 49, label: labels.spatial.lab },
     { key: 'atlas', code: '04', href: 'atlas.html', type: 'atlas', x: 78, y: 34, label: labels.spatial.atlas },
@@ -147,7 +147,7 @@
     if (document.body?.dataset?.recordRef === ref) return '#detail';
     return `${hrefForRecord(ref)}#detail`;
   };
-  const hrefForCollection = key => collectionDefs.find(item => item.key === key)?.href || 'index.html';
+  const hrefForCollection = key => collectionDefs.find(item => item.key === key)?.href || '/';
 
   function currentContext() {
     const pageFile = location.pathname.split('/').pop() || 'index.html';

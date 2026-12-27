@@ -31,21 +31,21 @@ function injectAssets(html) {
   return html;
 }
 
-function patchElsewhere(html) {
-  const fallback = `<div class="runtime-fallback elsewhere-static-fallback" role="note">
-    <strong>Elsewhere index fallback</strong>
-    <p>This collection is normally assembled from the site data model. If JavaScript is unavailable, return to the homepage or browse Field Notes.</p>
-    <a href="field-notes.html">Browse Field Notes ↗</a>
-  </div>`;
-  return html.replace('<section class="elsewhere-grid" id="elsewhereGrid"></section>', `<section class="elsewhere-grid" id="elsewhereGrid">${fallback}</section>`);
-}
-
 function patchAtlas(html) {
   const fallback = `<section class="runtime-fallback atlas-static-fallback" aria-label="Atlas fallback">
     <strong>Atlas fallback</strong>
     <p>The relational projection requires JavaScript. The underlying collections remain available directly.</p>
     <a href="field-notes.html">Field Notes ↗</a> · <a href="lab.html">Lab ↗</a> · <a href="elsewhere.html">Elsewhere ↗</a>
-  </section>`;
+  </section>
+  <script>
+    // A normal load must never paint the no-script message. Deferred Atlas
+    // scripts finish before DOMContentLoaded, including when a request fails.
+    document.addEventListener('DOMContentLoaded', () => {
+      const fallback = document.querySelector('.atlas-static-fallback');
+      if (document.querySelector('#atlasStage .atlas-node')) fallback.remove();
+      else fallback.setAttribute('data-unavailable', '');
+    }, { once: true });
+  </script>`;
   if (!/atlas-static-fallback/i.test(html)) html = html.replace('<div class="atlas-controls">', `${fallback}\n<div class="atlas-controls">`);
   return html;
 }
@@ -54,7 +54,6 @@ for (const file of await htmlFiles(dist)) {
   let html = await fs.readFile(file, 'utf8');
   const base = path.basename(file).toLowerCase();
   const rel = path.relative(dist, file).replace(/\\/g, '/');
-  if (base === 'elsewhere.html' || rel === 'elsewhere.html') html = patchElsewhere(html);
   if (base === 'atlas.html' || rel === 'atlas.html') html = patchAtlas(html);
   html = injectAssets(html);
   await fs.writeFile(file, html);

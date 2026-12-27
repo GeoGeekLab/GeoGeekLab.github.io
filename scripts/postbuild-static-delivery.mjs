@@ -3,6 +3,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { readSiteModel } from './lab-static-collection.mjs';
 import { normalizePublicationDate, recordSeries, recordTags, hasNoindex, fillMissingSeo, rewriteSharedStylesheet, deferArticleRuntime } from './content-contract.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -450,6 +451,30 @@ async function staticizeHome(records) {
   await write(file, html);
 }
 
+// Standalone records use the unmodified site model, not the Lab card copy.
+// Keep the element IDs so app.js can still enhance the record and its actions.
+async function renderRecordHeadings() {
+  const model = await readSiteModel(dist);
+  const directory = path.join(dist, 'records');
+  for (const name of await fs.readdir(directory)) {
+    const match = name.match(/^(lab|elsewhere)-([le]\d+)\.html$/);
+    if (!match) continue;
+    const [, kind, id] = match;
+    const file = path.join(directory, name);
+    let html = await read(file);
+    const item = model[kind].find(entry => entry.id === id);
+    if (!item || !html.includes(`data-record-ref="${kind}:${id}"`)) throw new Error('Unmatched record: ' + name);
+    const lab = kind === 'lab';
+    const ui = model.ui;
+    html = setElementInner(html, 'recordTitle', escapeHtml(item.title.trim()));
+    html = setElementInner(html, 'recordExcerpt', escapeHtml(lab ? item.description : item.subtitle));
+    html = setElementInner(html, 'recordKicker', escapeHtml(`${lab ? item.status : item.kind} / ${ui.scale.levels.RECORD}`));
+    html = setElementInner(html, 'recordBack', escapeHtml(`${ui.record.back} · ${ui.nav[kind]}`));
+    html = html.replace(/<a\b[^>]*id="recordBack"[^>]*>/, tag => tag.replace(/href="[^"]*"/, `href="${kind}.html"`));
+    await write(file, html);
+  }
+}
+
 async function stripArchiveBodies() {
   const candidates = [path.join(dist,'archive-content.js'), path.join(dist,'content','archive-content.js')];
   for (const p of candidates) {
@@ -686,6 +711,7 @@ async function main() {
   await stripArchiveBodies();
   await writeIndexes(records);
   for (const item of records) await renderArticle(item,records);
+  await renderRecordHeadings();
   await staticizeCollection(records);
   await staticizeHome(records);
   await writeFeeds(records);

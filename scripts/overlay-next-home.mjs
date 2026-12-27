@@ -7,11 +7,11 @@ const dist = path.join(root, 'dist');
 const next = path.join(root, 'next');
 const namespace = '/assets/geogeek-v1/';
 const required = ['index.html','about-logo.html'];
-const oldPages = ['lab.html','field-notes.html','atlas.html','elsewhere.html'];
+const collectionPages = ['lab.html','field-notes.html','atlas.html','elsewhere.html'];
 const read = file => fs.readFile(file, 'utf8');
 const oldHome = await read(path.join(dist, 'index.html'));
 if (oldHome.includes('data-geogeek-edition="next-v1"')) throw new Error('Run against a fresh legacy build.');
-for (const page of oldPages) await fs.access(path.join(dist, page));
+for (const page of collectionPages) await fs.access(path.join(dist, page));
 const newPages = new Map();
 const homeStyle = path.join(next, 'assets/site.css');
 let embeddedStyle = false;
@@ -46,8 +46,8 @@ for (const page of required) {
 }
 const target = path.join(dist, 'assets', 'geogeek-v1');
 const legacy = path.join(dist, 'legacy');
-const oldHomeHref = html => html.replace(/(<a\b[^>]*?\bhref=)(["'])(?:\/)?index\.html(?=\2|#)/gi, '$1$2/legacy/');
-let archive = oldHomeHref(oldHome);
+// The archive is opt-in. Shared navigation always targets the public root.
+let archive = oldHome.replace('https://geogeeklab.github.io/index.html', 'https://geogeeklab.github.io/legacy/');
 if (/<base\b/i.test(archive)) throw new Error('Legacy homepage already has a base URL; inspect before migrating.');
 archive = archive.replace(/<head\b[^>]*>/i, '$&\n<base href="/">');
 archive = archive.replace(/(<a\b[^>]*?\bhref=)(["'])#/gi, '$1$2/legacy/#');
@@ -77,12 +77,5 @@ if (newPages.get('index.html').includes('commons-map.svg')) {
 await fs.copyFile(path.join(next,'THIRD-PARTY-NOTICES.md'),path.join(target,'THIRD-PARTY-NOTICES.md'));
 await fs.mkdir(legacy, { recursive: false });
 await fs.writeFile(path.join(legacy,'index.html'),archive);
-// Keep old content and science routes at their original URLs. Only change home links in four legacy landing pages.
-for (const page of oldPages) {
-  const file = path.join(dist,page);
-  const html = await read(file);
-  const updated = oldHomeHref(html);
-  if (updated !== html) await fs.writeFile(file,updated);
-}
 for (const [page,html] of newPages) await fs.writeFile(path.join(dist,page),html);
 console.log('GeoGeek next homepage overlay complete; old homepage at /legacy/, original science/content URLs retained.');

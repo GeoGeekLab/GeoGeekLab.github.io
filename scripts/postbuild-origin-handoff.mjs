@@ -26,7 +26,7 @@ body.origin-exit-active{--ending-fade:1!important;--grain-opacity:.027!important
 body.origin-exit-active .brand,body.origin-exit-active .origin-nav,body.origin-exit-active .count,body.origin-exit-active .rail,body.origin-exit-active .dots,body.origin-exit-active .sound{opacity:1!important}
 body.origin-exit-active .rail i{transform:scaleY(1)!important}
 body.origin-exit-active .hint{opacity:0!important}
-body.origin-home-leaving .origin-exit-copy,body.origin-home-leaving .brand,body.origin-home-leaving .origin-nav,body.origin-home-leaving .count,body.origin-home-leaving .rail,body.origin-home-leaving .dots,body.origin-home-leaving .sound{opacity:0!important;transition:opacity .22s ease!important}
+
 @media(max-width:760px){
   .brand{min-height:32px}
   .origin-exit{min-height:176svh;padding:14vh 22px}
@@ -57,7 +57,7 @@ const copyByLocale = {
 };
 
 function portalMarkup(copy) {
-  return `\n<section class="origin-exit" id="originExit" aria-labelledby="originExitTitle">\n  <div class="origin-exit-copy">\n    <p class="origin-exit-kicker">${copy.kicker}</p>\n    <h2 class="origin-exit-title" id="originExitTitle">${copy.title}</h2>\n    <p class="origin-exit-body">${copy.body}</p>\n    <a class="origin-exit-link" href="/index.html" aria-label="${copy.aria}">${copy.cta}</a>\n  </div>\n</section>\n`;
+  return `\n<section class="origin-exit" id="originExit" aria-labelledby="originExitTitle">\n  <div class="origin-exit-copy">\n    <p class="origin-exit-kicker">${copy.kicker}</p>\n    <h2 class="origin-exit-title" id="originExitTitle">${copy.title}</h2>\n    <p class="origin-exit-body">${copy.body}</p>\n    <a class="origin-exit-link" href="/" aria-label="${copy.aria}">${copy.cta}</a>\n  </div>\n</section>\n`;
 }
 
 function replaceOnce(html, needle, replacement, label) {
@@ -98,7 +98,7 @@ function injectOriginHandoff(html, locale) {
   );
 
   const nearestNeedle = '  function nearestSceneByScroll(y=scrollY){';
-  const exitHelpers = `  let homeCommitted=false,exitTouchY=null;\n  function exitScrollY(){\n    if(!originExit) return maxScroll();\n    return clamp(originExit.offsetTop+originExit.offsetHeight*.5-H*.5,0,maxScroll());\n  }\n  function inExitZone(y=scrollY){\n    return !!originExit && y>sceneScrollY(sections.length-1)+H*.35;\n  }\n  function syncExitChrome(){\n    document.body.classList.toggle('origin-exit-active',inExitZone());\n  }\n  function enterHome(){\n    if(homeCommitted) return;\n    homeCommitted=true;\n    document.body.classList.add('origin-home-leaving');\n    setTimeout(()=>location.assign('/index.html'),reduced?0:220);\n  }\n  function glideToExit(){\n    if(!originExit) return;\n    const dest=exitScrollY();\n    if(reduced){scrollTo(0,dest);syncScroller();updateScrollState(true);syncExitChrome();return}\n    const diff=Math.abs(dest-scrollY);\n    scroller.startY=scrollY;scroller.y=scrollY;scroller.target=dest;scroller.startT=performance.now();\n    scroller.duration=clamp(360+diff*.045,420,720);\n    scroller.active=true;scroller.driving=true;scroller.exit=true;scroller.targetScene=sections.length-1;\n  }\n  addEventListener('scroll',syncExitChrome,{passive:true});\n  addEventListener('resize',syncExitChrome,{passive:true});\n  addEventListener('touchstart',e=>{if(e.touches.length===1)exitTouchY=e.touches[0].clientY},{passive:true});\n  addEventListener('touchend',e=>{\n    if(exitTouchY===null) return;\n    const endY=e.changedTouches&&e.changedTouches[0]?e.changedTouches[0].clientY:exitTouchY;\n    const dy=endY-exitTouchY;exitTouchY=null;\n    if(inExitZone()&&scrollY>=maxScroll()-Math.max(8,H*.02)&&dy<-48) enterHome();\n  },{passive:true});\n  requestAnimationFrame(syncExitChrome);\n`;
+  const exitHelpers = `  let homeCommitted=false,exitTouchY=null;\n  function exitScrollY(){\n    if(!originExit) return maxScroll();\n    return clamp(originExit.offsetTop+originExit.offsetHeight*.5-H*.5,0,maxScroll());\n  }\n  function inExitZone(y=scrollY){\n    return !!originExit && y>sceneScrollY(sections.length-1)+H*.35;\n  }\n  function syncExitChrome(){\n    document.body.classList.toggle('origin-exit-active',inExitZone());\n  }\n  function enterHome(){\n    if(homeCommitted) return;\n    homeCommitted=true;\n    location.assign('/');\n  }\n  addEventListener('pageshow',()=>{homeCommitted=false});\n  function glideToExit(){\n    if(!originExit) return;\n    const dest=exitScrollY();\n    if(reduced){scrollTo(0,dest);syncScroller();updateScrollState(true);syncExitChrome();return}\n    const diff=Math.abs(dest-scrollY);\n    scroller.startY=scrollY;scroller.y=scrollY;scroller.target=dest;scroller.startT=performance.now();\n    scroller.duration=clamp(360+diff*.045,420,720);\n    scroller.active=true;scroller.driving=true;scroller.exit=true;scroller.targetScene=sections.length-1;\n  }\n  addEventListener('scroll',syncExitChrome,{passive:true});\n  addEventListener('resize',syncExitChrome,{passive:true});\n  addEventListener('touchstart',e=>{if(e.touches.length===1)exitTouchY=e.touches[0].clientY},{passive:true});\n  addEventListener('touchend',e=>{\n    if(exitTouchY===null) return;\n    const endY=e.changedTouches&&e.changedTouches[0]?e.changedTouches[0].clientY:exitTouchY;\n    const dy=endY-exitTouchY;exitTouchY=null;\n    if(inExitZone()&&scrollY>=maxScroll()-Math.max(8,H*.02)&&dy<-48) enterHome();\n  },{passive:true});\n  requestAnimationFrame(syncExitChrome);\n`;
   html = replaceOnce(html, nearestNeedle, `${exitHelpers}${nearestNeedle}`, 'nearest-scene function');
 
   const glideStateNeedle = '    scroller.active=true;scroller.driving=true;scroller.targetScene=index;';
@@ -139,11 +139,8 @@ function injectOriginHandoff(html, locale) {
 async function canonicalizeHome() {
   const file = path.join(dist, 'index.html');
   let html = await fs.readFile(file, 'utf8');
-  if (html.includes('data-geogeek-home-canonical')) return;
-  const marker = `<link rel="canonical" href="https://geogeeklab.github.io/index.html"/>\n<script data-geogeek-home-canonical>\n(() => {\n  if (location.pathname === '/') location.replace('/index.html' + location.search + location.hash);\n})();\n</script>`;
+  const marker = '<link rel="canonical" href="https://geogeeklab.github.io/index.html"/>';
   html = replaceOnce(html, '<head>', `<head>\n${marker}`, 'home head');
-  html = html.replace('/ux-preinit.js?v=20260930g', '/ux-preinit.js?v=20261001a');
-  html = html.replace('href="index.html"', 'href="/index.html"');
   await fs.writeFile(file, html);
 }
 
@@ -157,4 +154,4 @@ for (const page of [
 }
 
 await canonicalizeHome();
-console.log('Added integrated Origin → GeoGeek handoff and canonicalized / to /index.html.');
+console.log('Added integrated Origin → GeoGeek handoff with a direct home link.');

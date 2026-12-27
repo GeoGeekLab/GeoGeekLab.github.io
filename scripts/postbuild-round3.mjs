@@ -125,7 +125,7 @@ async function patchLab(html) {
       script.dataset.round3Postload = marker;
       document.head.appendChild(script);
     };
-    inject('/geo-interactions.js?v=20260930g', 'geo-interactions');
+    inject('/geo-interactions.js?v=entry20261227', 'geo-interactions');
     inject('/lab-real-previews.js?v=${previewVersion}', 'lab-previews');
   };
   const idle = () => 'requestIdleCallback' in window

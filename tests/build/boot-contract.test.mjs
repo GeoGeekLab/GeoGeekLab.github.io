@@ -10,15 +10,16 @@ function boot() {
   vm.runInNewContext(bootPreinit('paper'), context);
   return {root,context,tick:()=>watchdog(),error:()=>onError({target:{tagName:'SCRIPT',src:'https://geogeeklab.github.io/visual-readiness.js?v=3'}})};
 }
-test('static content recovers when the external runtime never executes', () => {
+test('readiness still resolves when the external runtime never executes', () => {
   const state=boot(); assert.equal(state.root.dataset.geogeekBoot,'loading');
   state.tick(); assert.equal(state.root.dataset.geogeekBoot,'ready');
   assert.equal(state.context.window.__GEOGEEK_VISUAL_READY__,true);
 });
-test('failed readiness request reveals content immediately', () => {
+test('failed readiness request signals completion immediately', () => {
   const state=boot(); state.error(); assert.equal(state.root.dataset.geogeekBoot,'ready');
 });
-test('watchdog preserves a deliberate outgoing navigation', () => {
-  const state=boot(); state.root.dataset.geogeekBoot='leaving'; state.tick();
-  assert.equal(state.root.dataset.geogeekBoot,'leaving');
+test('watchdog ignores a completed page', () => {
+  const state=boot(); state.root.dataset.geogeekBoot='ready'; state.tick();
+  assert.equal(state.root.dataset.geogeekBoot,'ready');
+  assert.equal(state.context.window.__GEOGEEK_VISUAL_READY_AT__,undefined);
 });

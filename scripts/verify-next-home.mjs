@@ -85,6 +85,19 @@ try {
   const html=await response.text();
   assert(html.includes('<base href="/">'));
   assert(!html.includes('data-geogeek-edition="next-v1"'));
-  for(const route of ['/lab.html','/field-notes.html','/atlas.html','/elsewhere.html','/origin/']) assert((await fetch(base+route)).ok,route);
+  // Exercise the actual published links after the overlay has rewritten the archive.
+  const nav = await browser.newPage({viewport:{width:1440,height:900}});
+  await nav.route('**/*', route => route.request().url().startsWith(base + '/') ? route.continue() : route.abort());
+  for (const route of ['/lab.html','/field-notes.html','/atlas.html','/elsewhere.html',
+    '/records/lab-l13.html','/about-logo.html','/legacy/','/origin/']) {
+    assert((await nav.goto(base+route, {waitUntil:'domcontentloaded'})).ok(),route);
+    const link = nav.locator('a.brand');
+    assert.equal(await link.getAttribute('href'), '/', route);
+    assert.equal(await nav.locator('#geogeek-boot-cover').count(), 0, route);
+    await link.click({timeout:5000});
+    assert.equal(nav.url(), base+'/', route);
+    assert.equal(await nav.locator('html').getAttribute('data-geogeek-edition'), 'next-v1', route);
+  }
+  await nav.close();
   console.log('New homepage desktop/mobile and legacy route checks passed.');
 } finally { await browser?.close(); server.close(); }

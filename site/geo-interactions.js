@@ -167,6 +167,11 @@
     revealSelectors.forEach(selector => $$(selector).forEach((element, index) => {
       if (element.dataset.geoReveal === '1') return;
       element.dataset.geoReveal = '1';
+      // Enhancements can arrive after paint. Only animate below the fold.
+      if (element.getBoundingClientRect().top < innerHeight) {
+        element.classList.add('geo-reveal', 'is-geo-visible');
+        return;
+      }
       element.classList.add('geo-reveal');
       element.style.transitionDelay = `${Math.min(index, 4) * 36}ms`;
       revealObserver.observe(element);

@@ -85,20 +85,6 @@
   const mutation = new MutationObserver(() => renameIndex());
   mutation.observe(document.body, { childList: true, subtree: true });
 
-  // Give source titles a transition identity for supported cross-document transitions.
-  const titleForLink = link => {
-    const row = link.closest('.preview-row');
-    return row?.querySelector('strong, h2, h3, .atlas-caption') || null;
-  };
-  document.addEventListener('click', event => {
-    const link = event.target.closest('a[href]');
-    if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
-    const href = new URL(link.href, location.href);
-    if (href.origin !== location.origin) return;
-    const title = titleForLink(link);
-    if (title) title.style.viewTransitionName = 'geogeek-page-title';
-  }, { capture: true });
-
   // Data Saver only disables decorative background work; instruments/content remain intact.
   if (navigator.connection?.saveData) document.body.classList.add('ux-data-saver');
   $$('main img').forEach(img => {
@@ -119,6 +105,7 @@
   const coarseMQ = matchMedia('(pointer: coarse)');
 
   const getPageKind = () => {
+    if (document.body.dataset.pageKey === 'record') return 'record';
     const path = location.pathname.split('/').pop() || 'index.html';
     if (/field-notes/i.test(path)) return 'field-notes';
     if (/lab/i.test(path)) return 'lab';
@@ -151,7 +138,7 @@
     dock.className = 'mobile-dock';
     dock.setAttribute('aria-label', 'Primary');
     const items = [
-      ['index.html', 'Home', 'home'],
+      ['/', 'Home', 'home'],
       ['field-notes.html', 'Field Notes', 'notes'],
       ['lab.html', 'Lab', 'lab'],
       ['atlas.html', 'Atlas', 'atlas'],
@@ -162,7 +149,7 @@
     const current = pageKind === 'record' ? recordCollection : pageKind === 'commons' ? 'home' : pageKind === 'field-notes' ? 'notes' : pageKind;
     dock.innerHTML = items.map(([href, label, key]) => {
       const active = current === key || (current === 'home' && key === 'home');
-      const url = new URL(`/${href}`, location.origin);
+      const url = new URL(href, location.origin);
       return `<a href="${url.pathname}${url.search}${url.hash}" data-dock="${key}"${active ? ' class="is-active" aria-current="page"' : ''}><span>${label}</span></a>`;
     }).join('');
     document.body.appendChild(dock);

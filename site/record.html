@@ -34,10 +34,10 @@
 </style>
 <script src="/ux-preinit.js?v=20260930g"></script>
 </head>
-<body class="record-page">
+<body class="record-page" data-page-key="record">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-nav">
-<a aria-label="GeoGeek home" class="brand" href="index.html"><span aria-hidden="true" class="brand-mark"></span><span>GeoGeek</span></a>
+<a aria-label="GeoGeek home" class="brand" href="/"><span aria-hidden="true" class="brand-mark"></span><span>GeoGeek</span></a>
 <nav aria-label="Primary" class="nav-links" id="primaryNav">
 <a href="field-notes.html">Field Notes</a>
 <a href="/lab.html?release=20261013a12">Lab</a>
@@ -61,9 +61,10 @@
 <div aria-hidden="true" class="bg-field"><canvas id="contourCanvas"></canvas></div>
 <main class="page-shell record-shell" id="main">
 <section class="record-heading" data-scale="1 : 2,500" data-scale-level="RECORD" id="recordHeading">
-<a class="record-back" href="field-notes.html" id="recordBack">← COLLECTION</a>
+<a class="record-back" href="/" id="recordBack">← GeoGeek</a>
 <div class="record-kicker" id="recordKicker">RECORD</div>
-<h1 id="recordTitle">Record</h1>
+<h1 id="recordTitle"></h1>
+<noscript>Choose a collection above to browse the published records.</noscript>
 <p class="record-deck" id="recordExcerpt"></p>
 </section>
 <section class="record-conditions" aria-label="Record conditions">

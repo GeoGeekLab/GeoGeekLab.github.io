@@ -6,14 +6,14 @@ const destinations = new Map([
   ['lab.html', 'Lab'], ['atlas.html', 'Atlas'], ['elsewhere.html', 'Elsewhere'],
 ]);
 const themeRelease = SITE_ASSET_RELEASE + '-theme2';
-const atlasAssets = /^\/(?:atlas-page\.css|atlas\/atlas-v2\.js|round3-accessibility\.js|ux-refinements\.css)$/;
+const atlasAssets = /^\/(?:atlas\/atlas-v2\.js|round3-accessibility\.js)$/;
 const brandIcons = [
   '<link rel="icon" type="image/png" sizes="64x64" href="/assets/brand/favicon-dark.png">',
   '<link rel="icon" type="image/png" sizes="64x64" href="/assets/brand/favicon-light.png" media="(prefers-color-scheme: dark)">',
   '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=weiji1">'
 ].join('\n');
-const themeAssets = /^\/(?:design-tokens|styles(?:\.base)?|geo-interactions|coordinates-field|elsewhere-page|atlas-page|ux-refinements|lab-optimization|stories\/geospatial-ai-limits\/style)\.css$/;
-const changedAssets = /^\/(?:app\.js|ux-refinements\.js|core\/modules\.js)$/;
+const themeAssets = /^\/(?:design-tokens|geo-interactions|coordinates-field|elsewhere-page|lab-optimization|stories\/geospatial-ai-limits\/style)\.css$/;
+const entryAssets = /^\/(?:(?:app|ux-refinements|geo-interactions|runtime-stability|core\/site-model)\.js|(?:styles(?:\.base)?|ux-refinements|atlas-page)\.css)$/;
 const attr = (tag, name) => tag.match(new RegExp(`\\s${name}\\s*=\\s*(["'])(.*?)\\1`, 'i'))?.[2];
 const setAttr = (tag, name, value) => tag.replace(new RegExp(`(\\s${name}\\s*=\\s*)(["'])(.*?)\\2`, 'i'), (_match, prefix, quote) => `${prefix}${quote}${value}${quote}`);
 
@@ -27,6 +27,32 @@ export function normalizePageDesign(html, relative = 'index.html') {
       return url.origin === new URL(origin).origin ? url : null;
     } catch { return null; }
   };
+  // Put layout styles in the response exactly once. A deferred enhancement
+  // must not append an older stylesheet after the page has already painted.
+  if (/\b(?:data-idle-)?src=["'][^"']*ux-preinit\.js/i.test(html)) {
+    const sheets = [
+      '/editorial-layout.css?v=20260930a',
+      '/geo-interactions.css',
+      ...(relative === 'index.html' ? ['/home-viewport-fit.css?v=20261003f'] : [])
+    ];
+    const missing = sheets.filter(sheet => !html.includes(sheet.split('?')[0]));
+    html = html.replace(/<script\b[^>]*\s(?:data-idle-)?src=["'][^"']*ux-preinit\.js[^>]*>/i, tag => {
+      const links = missing.map(sheet => `<link rel="stylesheet" href="${sheet}">\n`).join('');
+      return links + (/\s(?:defer|data-idle-src)\b/i.test(tag) ? tag : tag.replace('>', ' defer>'));
+    });
+  }
+  const ref = attr(html.match(/<body\b[^>]*>/i)?.[0] || '', 'data-record-ref');
+  const collection = { notes:'field-notes.html', lab:'lab.html', elsewhere:'elsewhere.html' }[ref?.split(':')[0]];
+  html = html.replace(/<body\b[^>]*>/i, tag => {
+    if (attr(tag, 'data-page-key') !== 'record') return tag;
+    const classes = new Set((attr(tag, 'class') || '').split(/\s+/));
+    for (const key of ['ux-inner-page','ux-mobile-v5','ux-page-record']) classes.add(key);
+    return setAttr(tag, 'class', [...classes].join(' '));
+  });
+  // Start the shared heading face before deferred scripts and previews compete for bandwidth.
+  if (html.includes('class="site-nav"') && !html.includes('instrument-sans-latin-wght-normal.woff2')) {
+    html = html.replace(/<head\b[^>]*>/i, tag => tag + '\n<link rel="preload" as="font" href="/assets/fonts/instrument-sans-latin-wght-normal.woff2" type="font/woff2" crossorigin>');
+  }
   // Retain independent product icons. Remove stale icon candidates
   // before declaring the same light/dark pair used by the new homepage.
   const iconLink = /<link\b[^>]*\brel=["'](?:shortcut )?(?:icon|apple-touch-icon)["'][^>]*>/gi;
@@ -39,6 +65,13 @@ export function normalizePageDesign(html, relative = 'index.html') {
   html = html.replace(/<meta\b[^>]*>/gi, tag =>
     attr(tag, 'name') === 'theme-color' && /^#(?:f4f2ea|f6f4ee)$/i.test(attr(tag, 'content'))
       ? setAttr(tag, 'content', '#ffffff') : tag);
+  // Only the root index belongs to the site. Nested instruments own their index files.
+  html = html.replace(/<a\b[^>]*>/gi, tag => {
+    const href = attr(tag, 'href');
+    const url = href && localUrl(href);
+    if (url?.pathname !== '/index.html' || url.search || url.hash || href.startsWith('#')) return tag;
+    return setAttr(tag, 'href', '/');
+  });
   html = html.replace(/(<nav\b[^>]*>)([\s\S]*?)(<\/nav>)/gi, (nav, open, links, close) => {
     if (attr(open, 'id') !== 'primaryNav' && !(attr(open, 'class') || '').split(/\s+/).includes('nav-links')) return nav;
     const normalized = links.replace(/(<a\b[^>]*>)([\s\S]*?)(<\/a>)/gi, (link, tag, label, end) => {
@@ -46,6 +79,7 @@ export function normalizePageDesign(html, relative = 'index.html') {
       const url = href && localUrl(href);
       const name = url?.pathname.split('/').at(-1);
       if (!destinations.has(name)) return link;
+      if (collection === name && !attr(tag, 'aria-current')) tag = tag.replace('>', ' aria-current="page">');
       const destination = name === 'lab.html' ? `/lab.html?release=${LAB_DOCUMENT_RELEASE}` : name;
       return `${setAttr(tag, 'href', destination)}${destinations.get(name)}${end}`;
     });
@@ -55,9 +89,11 @@ export function normalizePageDesign(html, relative = 'index.html') {
     for (const name of ['src', 'data-idle-src', 'href']) {
       const raw = attr(tag, name);
       const url = raw && localUrl(raw);
-      if (relative === 'atlas.html' && url && atlasAssets.test(url.pathname)) tag = setAttr(tag, name, `${url.pathname}?v=atlas20261227`);
+      if (url && entryAssets.test(url.pathname)) {
+        tag = setAttr(tag, name, `${url.pathname}?v=entry20261227`);
+      } else if (relative === 'atlas.html' && url && atlasAssets.test(url.pathname)) tag = setAttr(tag, name, `${url.pathname}?v=atlas20261227`);
       else if (url && themeAssets.test(url.pathname)) tag = setAttr(tag, name, `${url.pathname}?v=${themeRelease}`);
-      else if (url && changedAssets.test(url.pathname)) tag = setAttr(tag, name, `${url.pathname}?v=${SITE_ASSET_RELEASE}`);
+      else if (url?.pathname === '/core/modules.js') tag = setAttr(tag, name, `${url.pathname}?v=${SITE_ASSET_RELEASE}`);
     }
     return tag;
   });

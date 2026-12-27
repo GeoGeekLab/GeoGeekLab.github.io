@@ -18,3 +18,12 @@ test('versioning respects base and refreshes existing design tokens without acti
   assert.doesNotMatch(result, /<script\s+src=/);
   assert.ok(result.includes(`design-tokens.css?v=${SITE_ASSET_RELEASE}`));
 });
+
+test('home links resolve against the public base without changing product routes or fragments', () => {
+  const record = '<head><base href="../"></head><a class="brand" href="index.html">Home</a>';
+  assert.match(normalizePageDesign(record, 'records/lab-l13.html'), /class="brand" href="\/"/);
+  for (const href of ['index.html','/index.html#home','https://other.example/index.html','/origin/index.html']) {
+    const link = `<a href="${href}">Keep</a>`;
+    assert.ok(normalizePageDesign(link, 'product/index.html').includes(link));
+  }
+});

@@ -6,8 +6,8 @@ import { bootPreinit } from './boot-contract.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
-const runtime = '/visual-readiness.js?v=20261226a';
-const preinitVersion = '20261227a';
+const runtime = '/visual-readiness.js?v=entry20261227';
+const preinitVersion = 'entry20261227';
 
 const exists = file => fs.access(file).then(() => true).catch(() => false);
 
@@ -21,7 +21,7 @@ async function htmlFiles(dir) {
   return out;
 }
 
-function shouldGate(relative) {
+function tracksReadiness(relative) {
   // Standalone instrument runtimes own their own activation screens. The site
   // document system (home, collections, records, Origin and stories) shares
   // this readiness contract.
@@ -43,62 +43,13 @@ function refreshCriticalBootstrap(html) {
   );
 }
 
-function removeDuplicateHomeNavigation(html, relative) {
-  if (relative !== 'index.html') return html;
-  // GitHub Pages serves dist/index.html for both `/` and `/index.html`. The
-  // historical client redirect created an unnecessary second document
-  // navigation and a visible stale-frame opportunity. Keep the canonical link,
-  // remove only the redirect script inserted by the Origin handoff pass.
-  return html.replace(/\s*<script\b[^>]*data-geogeek-home-canonical[^>]*>[\s\S]*?<\/script>\s*/i, '\n');
-}
-
-function bridgeProgrammaticNavigation(html, relative) {
-  if (!/^origin\//i.test(relative)) return html;
-  // Origin can return to Home by wheel, keyboard or touch without clicking an
-  // anchor. Start the same visual handoff before its delayed location.assign so
-  // the outgoing instrument never remains visible during that scripted return.
-  const needle = "    document.body.classList.add('origin-home-leaving');\n    setTimeout(()=>location.assign('/index.html'),reduced?0:220);";
-  if (!html.includes(needle)) return html;
-  return html.replace(
-    needle,
-    "    document.body.classList.add('origin-home-leaving');\n    window.GeoGeekVisualReadiness?.beginLeave?.('Returning to GeoGeek…');\n    setTimeout(()=>location.assign('/index.html'),reduced?0:220);"
-  );
-}
-
 function injectBoot(html, relative) {
   if (/data-geogeek-visual-readiness=(['"])true\1/i.test(html)) return html;
   const surface = darkSurface(relative) ? 'dark' : 'paper';
   const preinit = `<script data-geogeek-boot-preinit>${bootPreinit(surface)}</script>`;
-  const critical = `<style data-geogeek-boot-critical>
-:root{--geogeek-boot-bg:var(--gg-paper,#fff);--geogeek-boot-fg:var(--gg-heading,#161616);--geogeek-boot-soft:var(--gg-soft,#464646);--geogeek-boot-muted:var(--gg-muted,#626262);--geogeek-boot-line:var(--gg-line-soft,#ebebeb);--geogeek-boot-signal:var(--gg-accent,#0f62fe);--geogeek-boot-pad:clamp(22px,4.2vw,68px);--geogeek-boot-sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;--geogeek-boot-mono:ui-monospace,"SFMono-Regular","Roboto Mono","Liberation Mono",Menlo,Consolas,monospace}
-html[data-geogeek-boot-surface="dark"]{--geogeek-boot-bg:#090b0d;--geogeek-boot-fg:#f1efe7;--geogeek-boot-soft:#aeb7af;--geogeek-boot-muted:#aeb7af;--geogeek-boot-line:rgba(242,240,233,.10);--geogeek-boot-signal:#e86a48}
-html[data-geogeek-boot="loading"],html[data-geogeek-boot="leaving"],html[data-geogeek-boot="frozen"],html[data-geogeek-boot="restoring"]{background:var(--geogeek-boot-bg)!important}
-html[data-geogeek-boot="loading"] body,html[data-geogeek-boot="leaving"] body,html[data-geogeek-boot="frozen"] body,html[data-geogeek-boot="restoring"] body{overflow:hidden!important;background:var(--geogeek-boot-bg)!important}
-html[data-geogeek-boot="loading"] body>*:not(#geogeek-boot-cover),html[data-geogeek-boot="leaving"] body>*:not(#geogeek-boot-cover),html[data-geogeek-boot="frozen"] body>*:not(#geogeek-boot-cover),html[data-geogeek-boot="restoring"] body>*:not(#geogeek-boot-cover){visibility:hidden!important}
-#geogeek-boot-cover{position:fixed!important;inset:0!important;z-index:2147483647!important;display:block!important;box-sizing:border-box!important;background:var(--geogeek-boot-bg)!important;color:var(--geogeek-boot-fg)!important;visibility:visible!important;opacity:1;pointer-events:auto;transition:opacity 140ms ease}
-#geogeek-boot-cover::after{content:"";position:absolute;left:0;right:0;top:71px;height:1px;background:var(--geogeek-boot-line)}
-#geogeek-boot-cover .geogeek-boot-brand{position:absolute;left:var(--geogeek-boot-pad);top:0;height:72px;display:flex;align-items:center;gap:10px;font-family:var(--geogeek-boot-sans);font-size:16px;line-height:1;font-weight:680;letter-spacing:-.03em;color:var(--geogeek-boot-fg)}
-#geogeek-boot-cover .geogeek-boot-brand-mark{width:24px;height:22px;background:var(--gg-mark) center/contain no-repeat;filter:brightness(0)}
-html[data-geogeek-boot-surface="dark"] #geogeek-boot-cover .geogeek-boot-brand-mark{filter:none}
-#geogeek-boot-cover .geogeek-boot-scale{position:absolute;right:var(--geogeek-boot-pad);top:96px;min-width:148px;display:grid;gap:6px;text-align:right;font-family:var(--geogeek-boot-mono)}
-#geogeek-boot-cover .geogeek-boot-scale>span{color:var(--geogeek-boot-muted);font-size:11px;line-height:1;font-weight:700;letter-spacing:.085em}
-#geogeek-boot-cover .geogeek-boot-scale>strong{color:var(--geogeek-boot-fg);font-size:13px;line-height:1.25;font-weight:650;letter-spacing:.015em;text-transform:uppercase}
-#geogeek-boot-cover .geogeek-boot-scale>em{color:var(--geogeek-boot-signal);font-size:11px;line-height:1;font-weight:700;letter-spacing:.07em;font-style:normal}
-/* Cold entry paints a neutral, truthful bridge without short-lived text candidates.
-   The accessible status label remains on the cover; intentional navigation
-   handoffs retain their visible text in leaving/frozen/restoring states. */
-html[data-geogeek-boot="loading"] #geogeek-boot-cover .geogeek-boot-brand>span:last-child,html[data-geogeek-boot="loading"] #geogeek-boot-cover .geogeek-boot-scale{visibility:hidden!important}
-html[data-geogeek-boot="loading"] #geogeek-boot-cover,html[data-geogeek-boot="leaving"] #geogeek-boot-cover,html[data-geogeek-boot="frozen"] #geogeek-boot-cover,html[data-geogeek-boot="restoring"] #geogeek-boot-cover{opacity:1!important;pointer-events:auto!important;transition:none!important}
-html[data-geogeek-boot="ready"] #geogeek-boot-cover{opacity:0;pointer-events:none;visibility:hidden!important}
-@media(max-width:640px){:root{--geogeek-boot-pad:18px}#geogeek-boot-cover::after{top:63px}#geogeek-boot-cover .geogeek-boot-brand{height:64px}#geogeek-boot-cover .geogeek-boot-scale{top:86px;right:18px}}
-@media(prefers-reduced-motion:reduce){#geogeek-boot-cover{transition:none}}
-</style>`;
-  const preload = `<link rel="preload" href="${runtime}" as="script" data-geogeek-boot-preload>`;
-  const cover = `<div id="geogeek-boot-cover" role="status" aria-live="polite" aria-label="Loading GeoGeek"><div class="geogeek-boot-brand" aria-hidden="true"><span class="geogeek-boot-brand-mark"></span><span>GeoGeek</span></div><div class="geogeek-boot-scale"><span>INFORMATION SCALE</span><strong id="geogeek-boot-status">CHANGING SCALE…</strong><em>VIEW / READYING</em></div></div>`;
   const script = `<script src="${runtime}" defer data-geogeek-visual-readiness="true"></script>`;
 
-  html = html.replace(/<head([^>]*)>/i, match => `${match}\n${preinit}\n${critical}\n${preload}`);
-  html = html.replace(/<body\b([^>]*)>/i, match => `${match}\n${cover}`);
+  html = html.replace(/<head\b[^>]*>/i, match => `${match}\n${preinit}`);
   html = html.replace(/<\/body>/i, `${script}\n</body>`);
   return html;
 }
@@ -111,14 +62,12 @@ if (!(await exists(path.join(dist, 'visual-readiness.js')))) {
 let count = 0;
 for (const file of await htmlFiles(dist)) {
   const relative = path.relative(dist, file).replaceAll('\\', '/');
-  if (!shouldGate(relative)) continue;
+  if (!tracksReadiness(relative)) continue;
   let html = await fs.readFile(file, 'utf8');
   html = refreshCriticalBootstrap(html);
-  html = removeDuplicateHomeNavigation(html, relative);
-  html = bridgeProgrammaticNavigation(html, relative);
   const patched = injectBoot(html, relative);
   await fs.writeFile(file, patched);
   count += 1;
 }
 
-console.log(`Applied site-wide visual readiness gate to ${count} HTML documents.`);
+console.log(`Applied non-blocking readiness markers to ${count} HTML documents.`);

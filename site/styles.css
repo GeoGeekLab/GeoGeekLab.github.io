@@ -850,16 +850,6 @@ html{ scroll-behavior: auto; }
 }
 
 
-@view-transition { navigation: auto; }
-.brand{ view-transition-name: geogeek-brand; }
-.scale-ui{ view-transition-name: geogeek-scale; }
-::view-transition-old(root), ::view-transition-new(root){ animation: none; }
-::view-transition-old(record-title){ animation: 180ms ease both fade-out; }
-::view-transition-new(record-title){ animation: 420ms var(--ease) both record-arrive; }
-@keyframes fade-out { to { opacity: 0; } }
-@keyframes fade-in { from { opacity: 0; } }
-@keyframes record-arrive { from { opacity: .45; transform: translateY(8px); } }
-
 .record-shell{ max-width: 1500px; margin: 0 auto; }
 .record-heading{ padding: 6vh 0 64px; border-bottom: 1px solid var(--line); }
 .record-back{ display: inline-flex; margin-bottom: clamp(46px,8vh,96px); color: var(--muted); font: 700 11px/1 var(--mono); letter-spacing: .075em; text-transform: uppercase; }
@@ -895,10 +885,6 @@ html{ scroll-behavior: auto; }
   .record-actions{ grid-column: 1; }
   .project-actions{ width: 100%; }
   .project-actions .project-cta{ flex: 1 1 auto; justify-content: center; min-height: 44px; }
-}
-
-@media (prefers-reduced-motion: reduce){
-  ::view-transition-old(root), ::view-transition-new(root), ::view-transition-old(record-title), ::view-transition-new(record-title){ animation: none; }
 }
 
 .brand{ order: 1; }

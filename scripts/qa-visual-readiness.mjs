@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const site = path.join(root, 'site');
-const preinitVersion = '20261227a';
+const preinitVersion = 'entry20261227';
 
 async function htmlFiles(dir) {
   const out = [];
@@ -18,22 +18,18 @@ async function htmlFiles(dir) {
   return out;
 }
 
-const shouldGate = relative => !/^(?:play|earth|orbital)\//i.test(relative);
+const tracksReadiness = relative => !/^(?:play|earth|orbital)\//i.test(relative);
 const fail = message => { throw new Error(`Visual readiness QA: ${message}`); };
 
 const runtimeFile = path.join(dist, 'visual-readiness.js');
 const runtime = await fs.readFile(runtimeFile, 'utf8').catch(() => '');
 if (!runtime) fail('missing dist/visual-readiness.js');
 for (const contract of [
-  'pagehide',
   'pageshow',
   'event.persisted',
-  'beginLeave',
   '__GEOGEEK_VISUAL_READY__',
   'waitForPreinitEnhancements',
-  'document.fonts',
-  'event.preventDefault()',
-  'commitNavigationAfterPaint'
+  'document.fonts'
 ]) {
   if (!runtime.includes(contract)) fail(`runtime missing ${contract} contract`);
 }
@@ -49,39 +45,36 @@ for (const contract of ['__GEOGEEK_PREINIT_READY__', 'geogeek:preinit-ready', 'a
 let checked = 0;
 for (const file of await htmlFiles(dist)) {
   const relative = path.relative(dist, file).replaceAll('\\', '/');
-  if (!shouldGate(relative)) continue;
+  if (!tracksReadiness(relative)) continue;
   const html = await fs.readFile(file, 'utf8');
   const required = [
     'data-geogeek-boot-preinit',
-    'data-geogeek-boot-critical',
-    'id="geogeek-boot-cover"',
-    'data-geogeek-boot-preload',
     'data-geogeek-visual-readiness="true"',
-    'html[data-geogeek-boot="leaving"] #geogeek-boot-cover',
-    'html[data-geogeek-boot="loading"] #geogeek-boot-cover .geogeek-boot-brand>span:last-child,html[data-geogeek-boot="loading"] #geogeek-boot-cover .geogeek-boot-scale{visibility:hidden!important}',
-    'transition:none!important',
-    'html[data-geogeek-boot="ready"] #geogeek-boot-cover{opacity:0;pointer-events:none;visibility:hidden!important}',
-    'class="geogeek-boot-brand"',
-    'class="geogeek-boot-brand-mark"',
-    'class="geogeek-boot-scale"',
-    'background:var(--gg-mark) center/contain no-repeat',
-    '--geogeek-boot-bg:var(--gg-paper,#fff)',
-    '--geogeek-boot-fg:var(--gg-heading,#161616)',
-    '--geogeek-boot-signal:var(--gg-accent,#0f62fe)',
-    '--geogeek-boot-sans:ui-sans-serif',
-    'INFORMATION SCALE',
-    'VIEW / READYING'
+    '/visual-readiness.js?v=entry20261227'
   ];
   for (const marker of required) {
     if (!html.includes(marker)) fail(`${relative} missing ${marker}`);
   }
-  if (html.includes('class="geogeek-boot-inner"')) {
-    fail(`${relative} still contains the obsolete centered readiness card`);
+  if (/geogeek-boot-(cover|critical|brand|scale)|VIEW \/ READYING|CHANGING SCALE…/i.test(html)) {
+    fail(`${relative} still paints a transitional cover`);
   }
-  if (/--geogeek-boot-(?:sans|mono):[^;}]*?(?:Instrument Sans|IBM Plex Mono)/.test(html)) {
-    fail(`${relative} boot cover must not wait for webfont repaint`);
+  for (const tag of html.match(/<a\b[^>]*class="brand"[^>]*>/gi) || []) {
+    if (!tag.includes('href="/"')) fail(`${relative} brand does not return to /`);
+  }
+  if (/<script\b[^>]*\ssrc=["'][^"']*ux-preinit\.js[^>]*>/i.test(html) && !/<script\b[^>]*ux-preinit\.js[^>]*\sdefer\b/i.test(html)) {
+    fail(`${relative} blocks parsing on the enhancement runtime`);
+  }
+  if (/\bux-preinit\.js\?v=/.test(html)) {
+    for (const style of ['geo-interactions.css', 'editorial-layout.css']) {
+      if (html.split('/'+style).length !== 2) fail(`${relative} must declare ${style} exactly once`);
+    }
   }
 
+  if (/^records\/(?:lab-l|elsewhere-e)\d+\.html$/.test(relative)) {
+    if (/id="recordTitle">Record<|id="recordExcerpt"><\/p>/.test(html)) fail(`${relative} still has a placeholder heading`);
+    const collection = relative.startsWith('records/lab-') ? 'lab' : 'elsewhere';
+    if (!html.includes(`href="${collection}.html" id="recordBack"`)) fail(`${relative} has the wrong initial collection link`);
+  }
   const preinitRefs = [...html.matchAll(/src=(['"])([^'"]*\/)?ux-preinit\.js(?:\?v=([^'"]+))?\1/gi)];
   for (const match of preinitRefs) {
     if (match[3] !== preinitVersion) {
@@ -112,8 +105,8 @@ const origin = await fs.readFile(path.join(dist, 'origin', 'index.html'), 'utf8'
 if (!/dataset\.geogeekBootSurface\s*=\s*['"]dark['"]/.test(origin)) {
   fail('Origin does not initialize the dark readiness surface');
 }
-if (!origin.includes("GeoGeekVisualReadiness?.beginLeave?.('Returning to GeoGeek…')")) {
-  fail('Origin scripted return does not begin the shared visual handoff before navigation');
+if (/beginLeave|preventDefault|location\.assign|pagehide/.test(runtime)) {
+  fail('readiness runtime must not intercept native navigation or cover history snapshots');
 }
 
 console.log(`Visual readiness QA passed for ${checked} site documents.`);

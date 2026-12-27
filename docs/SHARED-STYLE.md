@@ -20,12 +20,14 @@ The reading theme follows [Geist's use of neutral surfaces and solid separators]
 
 ## Component states
 
-- Keep each page's existing navigation destinations, document order and current-page semantics. Show a single blue rule under the current destination. Preserve keyboard focus and reduced-motion behavior.
+- The shared brand and mobile Home links go directly to `/`. Only explicit archive links go to `/legacy/`. Preserve document order and current-page semantics. Show a single blue rule under the current destination. Preserve keyboard focus and reduced-motion behavior.
 - The archive header keeps its 72 px desktop and 64 px phone heights. Shorten spacing below 360 px. Keep the existing mobile dock and its shape cues.
 - Use filled graphite for the primary instrument action, quieter text for record links and a filled state for the selected filter. Use a 3 px control radius for document controls. The Atlas segmented control retains its dividers.
-- Use the same mark for the archive, handoff, Origin and stories. Keep Origin's language controls and the homepage's desktop gate.
+- Use the same mark for the archive, Origin and stories. Keep Origin's language controls and the homepage's desktop gate.
 - Scope these styles to the document surface. Workbench plots, status semantics and data scales stay under their existing owners.
 
 ## Checks
+
+Render document navigation and layout in the HTML response. Readiness markers must never hide content, intercept links or paint a second header. Keep the Atlas fallback available if scripting fails.
 
 Run the shared navigation and visual tests before the homepage overlay. Verify the compiled homepage, logo and legacy links after the overlay. Review changes at 320, 390, 768 and 1440 px.

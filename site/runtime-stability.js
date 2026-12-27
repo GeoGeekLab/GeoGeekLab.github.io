@@ -148,27 +148,7 @@
     }
   }
 
-  function manageStaticFallbacks() {
-    const atlasFallback = $('.atlas-static-fallback');
-    if (!atlasFallback) return;
-    const removeWhenReady = () => {
-      if ($('#atlasStage .atlas-node')) {
-        atlasFallback.remove();
-        return true;
-      }
-      return false;
-    };
-    if (removeWhenReady()) return;
-    const stage = $('#atlasStage');
-    if (!stage) return;
-    const observer = new MutationObserver(() => {
-      if (removeWhenReady()) observer.disconnect();
-    });
-    observer.observe(stage, { childList: true, subtree: true });
-  }
-
   installGeoFieldIdleGuard();
   installCommonsGuards();
   tuneDemoAndPreviewCopy();
-  manageStaticFallbacks();
 })();

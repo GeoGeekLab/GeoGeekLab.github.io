@@ -7,10 +7,7 @@
   // navigation and can expose a stale first frame on entry/return.
   document.documentElement.lang = 'en';
 
-  // The site-wide visual-readiness gate waits for this bootstrap to finish its
-  // DOM-critical enhancement scripts before revealing the document. This keeps
-  // Home scale, Geo interactions, and Lab previews from causing a second visible
-  // layout immediately after the boot cover disappears.
+  // Report enhancement readiness independently of page visibility.
   window.__GEOGEEK_PREINIT_READY__ = false;
   const signalPreinitReady = () => {
     if (window.__GEOGEEK_PREINIT_READY__) return;
@@ -34,39 +31,9 @@
     });
   };
 
-  // Some routes already include these in the first response.
-  const ensureStyle = (href, key) => {
-    const existing = document.querySelector('link[rel="stylesheet"][href="' + href + '"]');
-    const style = existing || document.createElement('link');
-    style.dataset[key] = 'style';
-    if (existing) return;
-    style.rel = 'stylesheet';
-    style.href = href;
-    document.head.appendChild(style);
-  };
-  ensureStyle('/editorial-layout.css?v=20260930a', 'editorialLayout');
-  ensureStyle('/geo-interactions.css?v=20260930g', 'geoInteraction');
-
-  // Homepage-only viewport fit. Load this after shared layout/interaction styles
-  // so Coordinates and Commons can consume one desktop viewport without
-  // changing the design system or any inner page.
-  const isHome = location.pathname === '/' || /(?:^|\/)index\.html$/.test(location.pathname);
-  if (isHome) {
-    const homeViewportStyle = document.createElement('link');
-    homeViewportStyle.rel = 'stylesheet';
-    homeViewportStyle.href = '/home-viewport-fit.css?v=20261003f';
-    homeViewportStyle.dataset.homeViewportFit = 'style';
-    document.head.appendChild(homeViewportStyle);
-  }
-
-  const isLab = /(?:^|\/)lab\.html$/.test(location.pathname);
-  if (isLab) {
-    const labPreviewStyle = document.createElement('link');
-    labPreviewStyle.rel = 'stylesheet';
-    labPreviewStyle.href = '/lab-real-previews.css?v=20260930i';
-    labPreviewStyle.dataset.labRealPreviews = 'style';
-    document.head.appendChild(labPreviewStyle);
-  }
+  // Only the archived homepage owns Coordinates and Commons. Many articles
+  // also end in index.html, so the pathname is not a page type.
+  const isHome = document.body?.dataset.pageKind === 'home';
 
   // Coordinates originally used the section-head component while Commons used
   // page-title. Normalize the Coordinates title band before the interaction
@@ -92,7 +59,7 @@
 
     pending.push(appendTrackedScript({
       selector: 'script[data-geo-interaction="script"]',
-      src: '/geo-interactions.js?v=20260930g',
+      src: '/geo-interactions.js?v=entry20261227',
       datasetKey: 'geoInteraction',
     }));
 
@@ -104,14 +71,6 @@
         selector: 'script[data-home-scale="script"]',
         src: '/home-scale.js?v=20261004a',
         datasetKey: 'homeScale',
-      }));
-    }
-
-    if (isLab) {
-      pending.push(appendTrackedScript({
-        selector: 'script[data-lab-real-previews="script"]',
-        src: '/lab-real-previews.js?v=20260930i',
-        datasetKey: 'labRealPreviews',
       }));
     }
 

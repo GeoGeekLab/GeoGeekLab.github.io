@@ -100,21 +100,6 @@ body{ overflow-x: clip; }
   contain-intrinsic-size: 1px 820px;
 }
 
-/* Stable chrome + title continuity on browsers that support cross-document View Transitions. */
-@view-transition { navigation: auto; }
-.site-nav{ view-transition-name: geogeek-site-nav; }
-body.ux-inner-page main h1:first-of-type{ view-transition-name: geogeek-page-title; }
-::view-transition-old(root), ::view-transition-new(root){ animation: none; }
-::view-transition-old(geogeek-site-nav), ::view-transition-new(geogeek-site-nav){ animation-duration: .18s; }
-::view-transition-old(geogeek-page-title){
-  animation: preview-title-out .24s cubic-bezier(.2,.7,.2,1) both;
-}
-::view-transition-new(geogeek-page-title){
-  animation: preview-title-in .34s cubic-bezier(.2,.7,.2,1) both;
-}
-@keyframes preview-title-out { to { opacity: 0; transform: translateY(-8px) scale(.985); } }
-@keyframes preview-title-in { from { opacity: 0; transform: translateY(10px) scale(.985); } }
-
 /* Conserve work when the browser explicitly signals data saving. */
 body.ux-data-saver .bg-field{ display: none !important; }
 body.ux-data-saver canvas{ image-rendering: auto; }
@@ -262,7 +247,6 @@ body.ux-data-saver canvas{ image-rendering: auto; }
 }
 
 @media (prefers-reduced-motion: reduce){
-  @view-transition { navigation: none; }
   .scale-ui{ transition: none; }
 }
 

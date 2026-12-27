@@ -15,10 +15,10 @@ for (const relative of ['origin/index.html', 'origin/cn/index.html']) {
   const html = await fs.readFile(path.join(dist, relative), 'utf8');
   const scenes = html.match(/class="scene(?:\s|\")/g) || [];
   assert(html.includes('id="originExit"'), `${relative}: exit portal is missing`);
-  assert(html.includes('href="/index.html"'), `${relative}: exit portal does not target /index.html`);
+  assert(html.includes('class="origin-exit-link" href="/"'), `${relative}: exit portal does not target /`);
   assert(html.includes('function glideToExit()'), `${relative}: desktop exit glide is missing`);
   assert(html.includes('function enterHome()'), `${relative}: terminal home transition is missing`);
-  assert(html.includes("location.assign('/index.html')"), `${relative}: downward handoff does not enter /index.html`);
+  assert(html.includes("location.assign('/')"), `${relative}: downward handoff does not enter /`);
   assert(html.includes("document.body.classList.toggle('origin-exit-active',inExitZone())"), `${relative}: Origin chrome restoration is missing`);
   assert(html.includes('body.origin-exit-active .brand'), `${relative}: terminal chrome styling is missing`);
   assert(html.includes('.brand{min-height:32px}'), `${relative}: brand/language centerline alignment fix is missing`);

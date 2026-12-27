@@ -32,7 +32,7 @@
     document.body.dataset.locale = 'en';
     const appMeta = $('meta[name="application-name"]');
     if (appMeta) appMeta.content = 'GeoGeek';
-    if (ui.pages?.[pageKey]?.title) document.title = ui.pages[pageKey].title;
+    if (pageKey !== 'record' && ui.pages?.[pageKey]?.title) document.title = ui.pages[pageKey].title;
 
     setText('.skip', ui.skip);
     const brand = $('.brand');
@@ -64,7 +64,7 @@
         if (label && homeLabels[link.dataset.sheetLink]) label.textContent = homeLabels[link.dataset.sheetLink];
       });
       const globalLabels = {
-        'index.html': ui.sheet?.origin,
+        '/': ui.sheet?.origin,
         'commons.html': ui.sheet?.commons,
         '/commons.html': ui.sheet?.commons,
         'field-notes.html': ui.sheet?.fieldNotes,
@@ -146,14 +146,7 @@
       $('.record-conditions')?.setAttribute('aria-label', ui.a11y?.recordConditions || ('Record conditions'));
     }
 
-    if (pageKey === 'atlas') {
-      $$('[data-projection]').forEach(button => {
-        button.textContent = ui.atlas?.projectionNames?.[button.dataset.projection] || button.dataset.projection;
-      });
-      setText('.atlas-philosophy', ui.atlas?.philosophy);
-      const tip = $('#atlasTip');
-      if (tip) tip.innerHTML = `<span>${ui.atlas?.tipKicker || 'ATLAS'}</span><strong>${ui.atlas?.tipDefault || ''}</strong>`;
-    }
+    // The Atlas renderer owns its controls and inspector from first paint.
   }
 
   function findRecord(ref) {
@@ -172,19 +165,17 @@
     if (kind === 'lab') return 'lab.html';
     if (kind === 'elsewhere') return 'elsewhere.html';
     if (kind === 'atlas') return 'atlas.html';
-    return 'index.html';
+    return '/';
   }
 
   function detailUrl(ref) {
     return window.GEOGEEK_MODEL?.detailForRecord?.(ref) || null;
   }
 
-  function initViewTransitions() {
+  function trackRecordOrigin() {
     const prepare = event => {
       const link = event.target.closest?.('a[data-record-ref], a[data-transition-source]');
       if (!link) return;
-      const title = $('h2, h3, strong', link) || link;
-      title.style.viewTransitionName = 'record-title';
       if (link.dataset.recordRef) {
         try { sessionStorage.setItem('geogeek-record-origin', 'collection'); } catch {}
       }
@@ -681,7 +672,7 @@
       excerptNode.textContent = '';
       bodyNode.textContent = '';
       metaNode.innerHTML = '';
-      if (backNode) backNode.href = 'index.html';
+      if (backNode) backNode.href = '/';
       return;
     }
 
@@ -706,7 +697,6 @@
     const body = kind === 'notes' ? (item.body || item.excerpt) : kind === 'lab' ? item.description : item.subtitle;
     setText('#recordKicker', `${kicker || 'RECORD'} / ${ui.scale?.levels?.RECORD || 'RECORD'}`);
     titleNode.textContent = displayRecordTitle(item.title);
-    titleNode.style.viewTransitionName = 'record-title';
     excerptNode.textContent = excerpt || '';
     if (kind === 'notes' && item.bodyHtml) bodyNode.innerHTML = item.bodyHtml;
     else if (kind === 'lab' && item.bodyHtml) bodyNode.innerHTML = item.bodyHtml;
@@ -1129,7 +1119,7 @@
   renderLab();
   renderElsewhere();
   renderRecord();
-  initViewTransitions();
+  trackRecordOrigin();
   initGeoField();
   initCurrentCoordinates();
   initSheetIndex();
