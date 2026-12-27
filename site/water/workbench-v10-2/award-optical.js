@@ -9,10 +9,6 @@
   if(root.dataset.waterAwardOptical==='a3') return;
   root.dataset.waterAwardOptical='a3';
 
-  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)');
-  let pointerFrame=0;
-  let reconcileFrame=0;
-
   function clamp(value,min,max){return Math.max(min,Math.min(max,value));}
 
   function wavelengthToRgb(nm){
@@ -75,66 +71,11 @@
     if(workspace) root.dataset.waterWorkspace=workspace;
   }
 
-  function ensureAmbientField(){
-    const main=document.querySelector('.main-space');
-    if(!main||main.querySelector(':scope > .award-water-field')) return;
-    const field=document.createElement('div');
-    field.className='award-water-field';
-    field.setAttribute('aria-hidden','true');
-    main.prepend(field);
-
-    main.addEventListener('pointermove',event=>{
-      if(reduced?.matches) return;
-      if(pointerFrame) cancelAnimationFrame(pointerFrame);
-      pointerFrame=requestAnimationFrame(()=>{
-        const rect=main.getBoundingClientRect();
-        if(!rect.width||!rect.height) return;
-        const x=clamp((event.clientX-rect.left)/rect.width*100,0,100);
-        const y=clamp((event.clientY-rect.top)/rect.height*100,0,100);
-        root.style.setProperty('--water-pointer-x',x.toFixed(2)+'%');
-        root.style.setProperty('--water-pointer-y',y.toFixed(2)+'%');
-      });
-    },{passive:true});
-
-    main.addEventListener('pointerleave',()=>{
-      root.style.setProperty('--water-pointer-x','50%');
-      root.style.setProperty('--water-pointer-y','36%');
-    },{passive:true});
-  }
-
-  function createSpectrumRuler(){
-    const ruler=document.createElement('section');
-    ruler.className='award-spectrum-ruler';
-    ruler.setAttribute('role','group');
-    ruler.setAttribute('aria-label','Active wavelength position across the modeled 400 to 700 nanometer spectrum');
-    ruler.innerHTML=
-      '<div class="award-spectrum-ruler-head">'+
-        '<span>ACTIVE WAVELENGTH</span><strong data-award-spectrum-value>—</strong>'+
-      '</div>'+
-      '<div class="award-spectrum-track" aria-hidden="true">'+
-        '<i class="award-spectrum-marker"></i>'+
-        '<span style="--x:0%">400</span>'+
-        '<span style="--x:33.333%">500</span>'+
-        '<span style="--x:66.667%">600</span>'+
-        '<span style="--x:100%">700 nm</span>'+
-      '</div>';
-    return ruler;
-  }
-
+  // The native probe is now the persistent ACTIVE WAVELENGTH ruler.
   function ensureOpticsInstrument(){
     const optics=document.querySelector('.p6-optics');
     if(!optics) return;
     optics.classList.add('award-optics-a2');
-
-    let ruler=optics.querySelector(':scope > .award-spectrum-ruler');
-    if(!ruler){
-      ruler=createSpectrumRuler();
-      const intro=optics.querySelector(':scope > .p6-optics-intro');
-      if(intro) intro.after(ruler);
-      else optics.prepend(ruler);
-    }
-    const value=ruler.querySelector('[data-award-spectrum-value]');
-    if(value) value.textContent=Math.round(currentWavelength())+' nm';
 
     const spectra=[...optics.querySelectorAll('.p6-optics-plots > .p6-spectrum')];
     for(const card of spectra){
@@ -192,32 +133,17 @@
   }
 
   function reconcile(){
-    reconcileFrame=0;
-    ensureAmbientField();
     setVisualVariables();
     ensureOpticsInstrument();
     ensureRtGeometry();
   }
 
-  function scheduleReconcile(){
-    if(reconcileFrame) return;
-    reconcileFrame=requestAnimationFrame(reconcile);
-  }
-
-  const observer=new MutationObserver(scheduleReconcile);
-
   function start(){
     reconcile();
-    observer.observe(document.body,{
-      subtree:true,
-      childList:true,
-      attributes:true,
-      attributeFilter:['aria-pressed','aria-selected']
-    });
-    document.addEventListener('input',event=>{
-      if(event.target?.id==='probeRange') scheduleReconcile();
-    },{passive:true});
-    document.addEventListener('change',scheduleReconcile,{passive:true});
+    // The renderer replaces the result root for every scientific change.
+    // Observing descendants would also pick up our own RT labels on every frame.
+    const main=document.getElementById('mainContent');
+    if(main) new MutationObserver(reconcile).observe(main,{childList:true});
   }
 
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start,{once:true});

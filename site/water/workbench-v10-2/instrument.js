@@ -6,7 +6,7 @@
 (() => {
   'use strict';
   const rootUrl = new URL('water/workbench-v10-2/', document.baseURI);
-  const stylesheet = new URL('instrument.css?v=10.2.0-shared1', rootUrl).href;
+  const stylesheet = new URL('instrument.css?v=10.2.0-shared1-spectrum1', rootUrl).href;
   const awardStylesheet = new URL('award-concept.css?v=a5', rootUrl).href;
   const attentionStylesheet = new URL('water-attention.css?v=a12', rootUrl).href;
   const awardScripts = Object.freeze([

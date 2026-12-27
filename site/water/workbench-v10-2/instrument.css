@@ -41,3 +41,60 @@
 }
 
 .water-startup-error button,.water-startup-error a{display:inline-flex;align-items:center;min-height:44px;margin:12px 12px 0 0;padding:10px 14px;border:1px solid currentColor;background:transparent;color:inherit;font:600 13px/1.3 var(--sans);cursor:pointer}
+
+/* The return to Lab stays in the parent. Only Water owns this chrome. */
+#instrumentDialog[data-instrument-kind="water"][data-water-ui-version="v102"] {
+  --water-ink:#16191f;
+  background:white!important;
+  color:var(--water-ink)!important;
+}
+#instrumentDialog[data-instrument-kind="water"] :is(.instrument-shell,.instrument-stage,.instrument-head,.water-v102-frame) {
+  background:#fff!important;
+  border-color:#dce1e9!important;
+}
+#instrumentDialog[data-instrument-kind="water"] .instrument-head {
+  display:flex!important;
+  padding:7px clamp(14px,2vw,28px)!important;
+  min-height:54px!important;
+  border-bottom:1px solid #dce1e9!important;
+}
+#instrumentDialog[data-instrument-kind="water"] .instrument-head>div:first-child {
+  display:flex; align-items:center; gap:18px;
+}
+#instrumentDialog[data-instrument-kind="water"] .instrument-head #instrumentTitle {
+  font:700 clamp(20px,1.7vw,26px)/1.15 var(--font-sans)!important;
+  color:var(--water-ink)!important;letter-spacing:-.045em!important;
+}
+#instrumentDialog[data-instrument-kind="water"] .instrument-head .instrument-breadcrumb {
+  color:#505e73!important;
+  border-right:1px solid #dce1e9;
+  padding-right:18px;
+}
+#instrumentDialog[data-instrument-kind="water"] .instrument-breadcrumb span {color:inherit!important}
+#instrumentDialog[data-instrument-kind="water"] .instrument-award-context {margin-left:auto!important;background:none!important;border-color:#dce1e9!important}
+#instrumentDialog[data-instrument-kind="water"] .instrument-award-context * {color:#445268!important}
+#instrumentDialog[data-instrument-kind="water"] .instrument-award-context-mode {color:#0043ce!important}
+#instrumentDialog[data-instrument-kind="water"] #instrumentClose {
+  margin-left:12px!important; background:white!important;color:var(--water-ink)!important;
+  border:1px solid #cbd3de!important;border-radius:50%!important;
+  min-width:44px!important;width:44px!important;height:44px!important;
+}
+#instrumentDialog[data-instrument-kind="water"] #instrumentClose:is(:hover,:focus-visible) {
+  border-color:#0f62fe!important;color:#0043ce!important;outline-color:#0f62fe!important;
+}
+@media(max-width:620px) {
+  #instrumentDialog[data-instrument-kind="water"] .instrument-head .instrument-breadcrumb {display:none!important}
+}
+#instrumentDialog[data-instrument-kind="water"] #instrumentClose {
+  position:relative!important;inset:auto!important;flex:0 0 44px!important;
+  box-shadow:none!important;font:500 24px/1 var(--font-sans)!important;
+}
+#instrumentDialog[data-instrument-kind="water"] #instrumentClose:focus-visible {outline:2px solid #0f62fe!important;outline-offset:2px}
+#instrumentDialog[data-instrument-kind="water"] .instrument-head {justify-content:space-between!important}
+@media(max-width:700px) {
+  #instrumentDialog[data-instrument-kind="water"] #instrumentClose:is(button) {color:transparent!important;font-size:0!important}
+  #instrumentDialog[data-instrument-kind="water"] #instrumentClose::before {
+    content:"←"!important;color:#19212f!important;position:absolute!important;inset:0!important;display:grid!important;
+    place-items:center;font:600 20px/1 var(--font-sans)!important;transform:none!important;
+  }
+}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="stylesheet" href="/design-tokens.css">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b130f">
+<meta name="theme-color" content="#ffffff">
 <meta name="geogeek-ui-phase" content="v10.2-supported">
 <title>Water as Spectrum — GeoGeek Model Workbench (English)</title>
 <style>
@@ -444,6 +444,16 @@ html[data-geogeek-embedded="true"] .tab{padding-inline:11px}
 <script data-geogeek-sync-dependency="water-v102-uncertainty" src="../v102-uncertainty-views.js?v=10.2.0-p5"></script>
 <link rel="stylesheet" href="../water-quiet.css?v=20261011-quiet2">
 <script src="../water-quiet.js?v=20261011-quiet2" defer></script>
+<!-- Declare the presentation layer before first paint. The host adapter
+     recognises these markers and will not inject another copy on load. -->
+<link rel="stylesheet" href="../award-concept.css?v=spectrum1" data-water-award-concept="a3">
+<link rel="stylesheet" href="../water-attention.css?v=a12" data-water-attention-style="a11">
+<link rel="stylesheet" href="../spectrum.css?v=1">
+<script defer src="../award-optical.js?v=spectrum1" data-water-award-module="optical"></script>
+<script defer src="../award-journey.js?v=a3" data-water-award-module="journey"></script>
+<script defer src="../award-polish.js?v=a5" data-water-award-module="polish"></script>
+<script defer src="../award-concept.js?v=a3" data-water-award-module="marker"></script>
+<script defer src="../water-attention.js?v=a12" data-water-award-module="attention"></script>
 </head>
 <body>
 <div class="shell" id="shell" data-ui-phase="foundation">
@@ -468,14 +478,23 @@ html[data-geogeek-embedded="true"] .tab{padding-inline:11px}
  </section>
  <details id="v10Science" style="margin:4px 20px;padding:7px 10px;border:1px solid #42604f;color:#b9d3c4;font:11px var(--sans);border-radius:5px"><summary>Methods &amp; assumptions · semi-analytical spectrum and fixed WATER RT references</summary><p id="v10ScienceState">V9-compatible baseline; fixed optical slopes.</p><p>Legacy IOP→Rrs remains Gordon/GIOP and Lee approximation. Separate WATER RT uses a finite, self-generated azimuth-averaged numerical scalar DOM reference, with NO air–water interface or external validation. Full directional/azimuth RT, fluorescence, bottom reflectance and operational satellite retrieval are NOT calculated.</p></details><div class="workspace" id="workspace">
   <main class="main-space" aria-label="Primary analysis workspace">
-   <header class="workspace-head"><div class="ui-workspace-identity"><span class="eyebrow" id="spaceEyebrow">WORKSPACE / 02</span><h2 class="space-title" id="spaceTitle">Water Optics · IOP → Rrs</h2><p class="space-subtitle" id="spaceSubtitle">Adjust water constituent parameters and examine their spectral effects.</p></div><div class="head-controls"><div class="ui-action-group" role="group" aria-label="Visualization and parameter controls">
- <button class="tiny-btn" id="lockAxisBtn" type="button" aria-pressed="false">◇ Lock Y-axis</button>
+   <header class="workspace-head"><div class="ui-workspace-identity"><span class="eyebrow" id="spaceEyebrow">WORKSPACE / 02</span><h2 class="space-title" id="spaceTitle">Water Optics · IOP → Rrs</h2><p class="space-subtitle" id="spaceSubtitle">Adjust water constituent parameters and examine their spectral effects.</p></div><div class="head-controls"><button type="button" class="water-jump" id="jumpToSetup" aria-label="Jump to experiment setup" aria-controls="sideRail">Setup ↓</button><div class="ui-action-group" role="group" aria-label="Visualization and parameter controls">
+ <button class="tiny-btn" id="lockAxisBtn" title="Lock or release the current Y-axis limits" type="button" aria-pressed="false">◇ Lock Y-axis</button>
  <button class="tiny-btn ui-primary-action" id="panelBtn" type="button" aria-pressed="true" aria-controls="sideRail" aria-expanded="true">▤ Hide Controls</button>
  </div></div></header>
-   <div class="chart-area"><div class="chart-top"><div class="plot-switches" role="group" aria-label="Spectral analysis views" id="plotNav"></div><div class="plot-flag">400–700 nm · FIRST-ORDER OPTICAL MODEL</div></div><div class="chart-main" id="mainContent" aria-live="polite"></div></div>
-   <div class="probe-bar"><label for="probeRange">PROBE / λ</label><input class="probe-range" type="range" id="probeRange" min="400" max="700" value="443" step="1"><strong id="probeValue">443 nm</strong><span class="probe-readout" id="probeReadout">Rrs <b>—</b> sr⁻¹</span></div>
+   <div class="chart-area"><div class="chart-top"><div class="plot-switches" role="group" aria-label="Spectral analysis views" id="plotNav"></div><div class="plot-flag">400–700 nm · FIRST-ORDER OPTICAL MODEL</div></div>
+    <div class="probe-bar award-spectrum-ruler">
+     <label class="award-spectrum-ruler-head" for="probeRange"><span>Wavelength</span><strong id="probeValue" data-award-spectrum-value>443 nm</strong></label>
+     <div class="spectral-scale">
+      <input class="probe-range" type="range" id="probeRange" min="400" max="700" value="443" step="1" aria-label="Probe wavelength in nanometers">
+      <div aria-hidden="true"><span>400</span><span>500</span><span>600</span><span>700</span></div>
+     </div>
+     <span class="probe-readout" id="probeReadout">Rrs <b>—</b> sr⁻¹</span>
+    </div>
+    <div class="chart-main" id="mainContent" aria-live="polite"></div>
+   </div>
   </main>
-  <aside class="side-rail" id="sideRail" aria-label="Experiment setup for the active workspace"><div class="side-head"><div><span class="eyebrow">EXPERIMENT SETUP</span><h2 id="sideTitle">Water Optical State</h2><small id="sideSubtitle">Workspace-specific controls</small></div><span class="dot" title="Experiment state synchronized with displayed model"></span></div><div class="control-scroll" id="controls"></div></aside>
+  <aside class="side-rail" id="sideRail" aria-label="Experiment setup for the active workspace"><div class="side-head"><div><span class="eyebrow">EXPERIMENT SETUP</span><h2 id="sideTitle">Water Optical State</h2><small id="sideSubtitle">Workspace-specific controls</small></div><button type="button" class="water-jump" id="backToResults">↑ Results</button></div><div class="control-scroll" id="controls"></div></aside>
  </div>
  <footer class="foot"><span>WATER AS SPECTRUM　 /　 V10.2 UI STAGES 1–4</span><span><b>GeoGeek semi-analytical + sampled scalar DOM reference · Not externally cross-validated</b>　｜　GeoGeek integrated workbench · scientific provenance exposed</span></footer>
 </div>
@@ -501,8 +520,19 @@ const charts=createChartComponents({state:store.state,models});
 const controls=createParameterComponents({state:store.state});
 const workbench=createWorkbench({store,models,charts,controls});
 const exports=createExports({store,models,notify:workbench.notify});
+// Persist inputs immediately. Paint at most one intermediate slider frame.
+// Discrete actions (including keyboard probe moves) always render synchronously.
+let pendingPaint=0;
 store.subscribe(scope=>{
- if(scope==='chart'){workbench.chart();workbench.status();}
+ if(scope==='persist')return;
+ if(pendingPaint)cancelAnimationFrame(pendingPaint);
+ pendingPaint=0;
+ if(scope==='drag'){
+  pendingPaint=requestAnimationFrame(()=>{
+   pendingPaint=0;
+   workbench.chart();workbench.status();
+  });
+ }else if(scope==='chart'){workbench.chart();workbench.status();}
  else if(scope==='full')workbench.render();
 });
 bindWorkbenchEvents({store,workbench,exports});
@@ -1044,8 +1074,8 @@ function createWorkbench({store,models,charts,controls}){
    const plotFlag=document.querySelector('.plot-flag');if(plotFlag)plotFlag.textContent=state.tab==='rt'?'DOM REFERENCE · 5 SAMPLED WAVELENGTHS · NOT CROSS-VALIDATED':state.tab==='uncertainty'?'LOCAL FISHER DIAGNOSTICS · ASSUMED NOISE':'400–700 nm · FIRST-ORDER OPTICAL MODEL';
   $('lockAxisBtn').setAttribute('aria-pressed',String(state.axisLocked));
   $('lockAxisBtn').classList.toggle('is-on',state.axisLocked);
-  $('lockAxisBtn').textContent=state.axisLocked?'◆ Y-axis Locked':'◇ Lock Current Y-axis';
-  $('panelBtn').textContent=state.showPanel?'▤ Hide Controls':'▤ Show Controls';
+  $('lockAxisBtn').textContent=state.axisLocked?'Unlock Y':'Lock Y-axis';
+  $('panelBtn').textContent=state.showPanel?'Hide panel':'Show panel';
   $('panelBtn').setAttribute('aria-pressed',String(state.showPanel));
   $('panelBtn').setAttribute('aria-expanded',String(state.showPanel));
   $('workspace').classList.toggle('no-rail',!state.showPanel);
@@ -1063,19 +1093,23 @@ function createWorkbench({store,models,charts,controls}){
   $('mainContent').classList.toggle('band-workbench',state.tab==='sensitivity'&&state.plot==='bands');
   $('mainContent').innerHTML=active().renderChart({state,data,models,charts});
   $('probeValue').textContent=state.probe+' nm';
-  $('probeReadout').innerHTML=`Rrs <b>${f(data.rrs[state.probe-400],5)}</b> sr⁻¹`;
+  const rrs=data.rrs[state.probe-400];
+  const value=Number.isFinite(rrs)&&rrs!==0&&Math.abs(rrs)<1e-4?rrs.toExponential(3):f(rrs,6);
+  $('probeReadout').innerHTML=`Rrs <b>${value}</b> sr⁻¹`;
   $('probeRange').value=String(state.probe);
+  $('probeRange').setAttribute('aria-valuetext',state.probe+' nanometers');
   $('probeRange').style.setProperty('--fill',((state.probe-400)/300*100)+'%');
+  return data;
  }
- function side(){
+ function side(data){
   const node=$('controls');
   const oldScroll=node.scrollTop;
-  node.innerHTML=controls.panel(active(),active().renderControls({state,controls,models,data:models.run(state.params)}));
+  node.innerHTML=controls.panel(active(),active().renderControls({state,controls,models,data}));
   node.scrollTop=lastControlsTab===state.tab?oldScroll:0;
   lastControlsTab=state.tab;
  }
  function render(){
-  try{navigation();header();plotNav();chart();side();}
+  try{navigation();header();plotNav();const data=chart();side(data);}
   catch(error){
    console.error('[Water V9] Workspace render failed:',error);
    const safe=String(error?.message||'Unknown render failure').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])).slice(0,180);
@@ -1927,17 +1961,21 @@ function bindWorkbenchEvents({store,workbench,exports}){
  const {state,update}=store;
  const notify=workbench.notify;
  const snapshot=label=>({name:label,params:clone(state.params),sensor:state.sensor,savedAt:new Date().toISOString()});
- const setProbe=value=>{
+ const setProbe=(value,scope='chart')=>{
   if(!Number.isFinite(value))return;
   const chartHadFocus=document.activeElement?.matches?.('svg[data-chart-click]');
-  update(s=>{s.probe=clamp(Math.round(value),400,700)},'chart');
+  update(s=>{s.probe=clamp(Math.round(value),400,700)},chartHadFocus?'chart':scope);
   if(chartHadFocus)$('mainContent').querySelector('svg[data-chart-click]')?.focus({preventScroll:true});
  };
  const setParam=(key,value,scope='full')=>{
   const c=CFG[key];if(!c||!Number.isFinite(value))return false;
   update(s=>{const wasMatched=Math.abs(s.params.corrAot-s.params.aot)<1e-12&&Math.abs(s.params.corrAlpha-s.params.alpha)<1e-12;s.params[key]=clamp(value,c.min,c.max);if(wasMatched&&(key==='aot'||key==='alpha')){s.params.corrAot=s.params.aot;s.params.corrAlpha=s.params.alpha;}s.preset=''},scope);return true;
  };
- function changeWorkspace(id){if(plots[id])update(s=>{s.tab=id;s.plot=plots[id][0][0];});}
+ function changeWorkspace(id){
+  if(!plots[id])return;
+  update(s=>{s.tab=id;s.plot=plots[id][0][0];});
+  window.scrollTo(0,0);
+ }
  function click(event){
   const t=event.target.closest?.('button,[data-stage]');if(!t)return;
   if(t.dataset.retryRender){workbench.render();return;}
@@ -2024,10 +2062,11 @@ function bindWorkbenchEvents({store,workbench,exports}){
   const t=event.target;if(!(t instanceof HTMLInputElement))return;
   if(t.dataset.range){
    const key=t.dataset.range;
-   if(!setParam(key,valueFromSlider(key,t.value),'chart'))return;
+   if(!setParam(key,valueFromSlider(key,t.value),'drag'))return;
+   $('controls').querySelector('[data-preset][aria-pressed="true"]')?.setAttribute('aria-pressed','false');
    const n=$('num-'+key);if(n)n.value=Number(state.params[key].toFixed(5));
    t.style.setProperty('--fill',(Number(t.value)/10)+'%');
-  }else if(t.id==='probeRange')setProbe(Number(t.value));
+  }else if(t.id==='probeRange')setProbe(Number(t.value),t.matches(':active')?'drag':'chart');
  });
  document.addEventListener('change',event=>{
   const t=event.target;if(!(t instanceof HTMLInputElement)||!t.dataset.num)return;
@@ -2047,6 +2086,15 @@ function bindWorkbenchEvents({store,workbench,exports}){
   if(event.target.matches?.('svg[data-chart-click]')&&(event.key==='ArrowRight'||event.key==='ArrowLeft')){
    event.preventDefault();setProbe(state.probe+(event.key==='ArrowRight'?1:-1)*(event.shiftKey?10:1));
   }
+ });
+ $('jumpToSetup').addEventListener('click',()=>{
+  if(!state.showPanel)update(s=>{s.showPanel=true});
+  $('backToResults').focus({preventScroll:true});
+  $('sideRail').scrollIntoView({block:'start'});
+ });
+ $('backToResults').addEventListener('click',()=>{
+  $('jumpToSetup').focus({preventScroll:true});
+  window.scrollTo(0,0);
  });
  $('panelBtn').addEventListener('click',()=>update(s=>{s.showPanel=!s.showPanel}));
  $('lockAxisBtn').addEventListener('click',()=>{

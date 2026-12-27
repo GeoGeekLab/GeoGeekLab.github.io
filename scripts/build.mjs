@@ -32,6 +32,7 @@ if (process.env.GEOGEEK_LEGACY_BUILD_ONLY === '1') {
   await import('./postbuild-round3.mjs');
   await import('./postbuild-origin-handoff.mjs');
   await import('./postbuild-visual-readiness.mjs');
+  await import('./bundle-water.mjs');
   await import('./materialize-elsewhere-book-records.mjs');
   await import('./postbuild-font-stability.mjs');
 }
