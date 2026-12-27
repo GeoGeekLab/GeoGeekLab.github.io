@@ -41,5 +41,7 @@ test('Water remains visible when its optional local font stylesheet fails', asyn
   await expect(page.locator('[data-geogeek-fonts="optional-workbench"]')).toHaveCount(1);
   await expect(page.locator('html')).toHaveAttribute('data-geogeek-boot','ready');
   await expect(page.locator('#spaceTitle')).toBeVisible();
-  await expect(page.locator('#spaceTitle')).toContainText('Optical Properties');
+  await expect(page.locator('#spaceTitle')).toHaveText('How does chlorophyll-a change Rrs?');
+  await expect(page.locator('#studyAction')).toBeVisible();
+  await expect(page.locator('.p6-optics-plots svg.graph')).toBeVisible();
 });

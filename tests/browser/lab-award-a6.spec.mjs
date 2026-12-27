@@ -43,7 +43,8 @@ test('A6 Water microtype, spectral text and tools remain keyboard-usable',async(
 
   for(const selector of [
     '.ui-nav-heading',
-    '.plot-flag',
+    '.water-scope-boundary',
+    '#spaceSubtitle',
     '.award-spectrum-ruler-head span'
   ]){
     const size=await frame.locator(selector).first().evaluate(node=>parseFloat(getComputedStyle(node).fontSize));
