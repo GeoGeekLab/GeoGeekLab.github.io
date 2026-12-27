@@ -101,6 +101,47 @@
     .catch(() => {});
 })();
 </script>
+<style>
+/* Direct workspace URLs do not pass through the collection view. */
+html[data-lab-entry],html[data-lab-entry] body{background:#0b120e!important}
+html[data-lab-entry] body > :not(#instrumentDialog){visibility:hidden}
+</style>
+<script>
+(() => {
+  const kind = new URLSearchParams(location.search).get('instrument');
+  if (!['orbit','earth','flow','pulse','figure','world','water','locate','zone','path','project','light','swath'].includes(kind)) return;
+  const root = document.documentElement;
+  root.dataset.labEntry = kind;
+  // Discover the same fullscreen styles before the direct-open runtime runs.
+  for (const [key, href] of [
+    ['labFullpage','lab-fullpage.css?v=20261009r3'],
+    ['labCloseControl','lab-close-control.css?v=20261002a'],
+    ['labAwardSystem','core/lab-award-system.css?v=a4'],
+    ['labAwardShell','lab-award-shell.css?v=a4'],
+    ['labAwardPolish','lab-award-polish.css?v=a5'],
+    ...(kind === 'water' ? [['waterV102Style','water/workbench-v10-2/instrument.css?v=10.2.0-shared1']] : [])
+  ]) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.dataset[key] = '1';
+    document.head.appendChild(link);
+  }
+  let observer;
+  const finish = () => {
+    delete root.dataset.labEntry;
+    observer?.disconnect();
+    clearTimeout(timer);
+  };
+  const timer = setTimeout(finish, 3000);
+  document.addEventListener('DOMContentLoaded', () => {
+    const dialog = document.getElementById('instrumentDialog');
+    if (!root.dataset.labEntry || !dialog || dialog.open) return finish();
+    observer = new MutationObserver(finish);
+    observer.observe(dialog, {attributes:true, attributeFilter:['open']});
+  }, {once:true});
+})();
+</script>
 </head>
 <body class="lab-page">
 <a class="skip" href="#main">Skip to content</a>
@@ -219,7 +260,7 @@
 <script src="lab-copy-preinit.js?v=20261008c"></script>
 <script src="core/site-model.js"></script>
 <script src="app.js?v=20261009static1"></script>
-<script src="lab-page.js?v=20261010-step12b"></script>
+<script src="lab-page.js?v=entry20261227"></script>
 <script src="lab-fullpage.js?v=20261114flow1" defer></script>
 <script src="play/play-bootstrap.js?v=20261010-realprev1"></script>
 <script src="play/play-liveness.js?v=20261005a"></script>

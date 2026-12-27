@@ -31,9 +31,33 @@
     if (event.persisted) finishReveal({ restored: true });
   });
 
+  // Lab embeds Water and attaches its compact navigation on iframe load.
+  // Standalone pages do not receive that enhancement. Never wait for it there.
+  const embeddedLayout = () => {
+    if (!window.frameElement?.matches('iframe.water-v102-frame')) return;
+    return new Promise(resolve => {
+      const finish = () => {
+        observer.disconnect();
+        document.removeEventListener('load', check, true);
+        clearTimeout(timer);
+        resolve();
+      };
+      const check = () => {
+        if (document.querySelector('.water-attention-switch') &&
+            document.querySelector('link[data-water-attention-style]')?.sheet &&
+            document.querySelector('link[data-water-award-concept]')?.sheet) finish();
+      };
+      const observer = new MutationObserver(check);
+      const timer = setTimeout(finish, 1200);
+      observer.observe(document.body, { childList:true, subtree:true });
+      document.addEventListener('load', check, true);
+      check();
+    });
+  };
+
   const start = async () => {
     const fonts = document.fonts?.ready || Promise.resolve();
-    await Promise.all([waitForPreinitEnhancements(), withTimeout(fonts, 120)]);
+    await Promise.all([embeddedLayout(), waitForPreinitEnhancements(), withTimeout(fonts, 120)]);
     finishReveal();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });

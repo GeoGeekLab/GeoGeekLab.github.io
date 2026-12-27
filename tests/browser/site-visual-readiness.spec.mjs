@@ -149,3 +149,29 @@ test.describe('site-wide visual readiness', () => {
     await expectReady(page);
   });
 });
+
+test('Water composes its compact shell before showing controls', async ({ page }) => {
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await page.route('**/water-quiet.js*', async route => {
+    await held;
+    await route.continue();
+  });
+  try {
+    await page.goto('/water/workbench-v10-2/app/index.html?embed=1', { waitUntil: 'commit' });
+    await expect(page.locator('#shell')).toBeAttached();
+    await expect(page.locator('#shell')).toBeHidden();
+    await expect(page.locator('#geogeek-boot-cover')).toHaveCount(0);
+  } finally {
+    release();
+  }
+  await expect(page.locator('.water-scope-strip')).toBeVisible();
+  await expect(page.locator('#spaceTitle')).toBeVisible();
+});
+
+test('direct Lab links recover the collection when the workspace loader fails', async ({ page }) => {
+  await page.route('**/core/modules.js*', route => route.abort());
+  await page.goto('/lab.html?instrument=flow', {waitUntil:'domcontentloaded'});
+  await expect(page.locator('#labList')).toBeVisible({timeout:6000});
+  await expect(page.locator('header.site-nav .brand')).toHaveAttribute('href','/');
+});

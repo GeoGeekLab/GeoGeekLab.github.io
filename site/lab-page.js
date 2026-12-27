@@ -247,7 +247,8 @@
 
   function syncInstrumentShell() {
     if (!stage.childElementCount) {
-      setInstrumentIdentity('');
+      // A requested workspace is still full-screen while its module mounts.
+      if (!dialog.open && !document.documentElement.dataset.labEntry) setInstrumentIdentity('');
       return;
     }
     const kind = detectKind();

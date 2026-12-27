@@ -46,7 +46,14 @@ function refreshCriticalBootstrap(html) {
 function injectBoot(html, relative) {
   if (/data-geogeek-visual-readiness=(['"])true\1/i.test(html)) return html;
   const surface = darkSurface(relative) ? 'dark' : 'paper';
-  const preinit = `<script data-geogeek-boot-preinit>${bootPreinit(surface)}</script>`;
+  // Only the Water shell is assembled in two phases. Its inline renderer
+  // creates the plots, then deferred code compacts the controls and moves
+  // the methods panel. Reserve the real layout until both phases settle.
+  // With scripts disabled or a failed runtime the selector never stays active.
+  const workbench = relative === 'water/workbench-v10-2/app/index.html'
+    ? '<style>html[data-geogeek-boot="loading"] #shell{visibility:hidden}</style>'
+    : '';
+  const preinit = `<script data-geogeek-boot-preinit>${bootPreinit(surface)}</script>${workbench}`;
   const script = `<script src="${runtime}" defer data-geogeek-visual-readiness="true"></script>`;
 
   html = html.replace(/<head\b[^>]*>/i, match => `${match}\n${preinit}`);
