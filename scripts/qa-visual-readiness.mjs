@@ -65,8 +65,9 @@ for (const file of await htmlFiles(dist)) {
     'class="geogeek-boot-brand-mark"',
     'class="geogeek-boot-scale"',
     'background:var(--gg-mark) center/contain no-repeat',
-    '--geogeek-boot-fg:#152019',
-    '--geogeek-boot-signal:#a64624',
+    '--geogeek-boot-bg:var(--gg-paper,#fff)',
+    '--geogeek-boot-fg:var(--gg-heading,#161616)',
+    '--geogeek-boot-signal:var(--gg-accent,#0f62fe)',
     '--geogeek-boot-sans:ui-sans-serif',
     'INFORMATION SCALE',
     'VIEW / READYING'

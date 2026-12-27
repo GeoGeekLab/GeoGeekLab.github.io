@@ -15,7 +15,7 @@
 
 /* Information scale is semantic, not a cartographic map denominator. */
 .lab-page .scale-mode {
-  color: var(--signal);
+  color: var(--gg-muted);
   font-weight: 750;
 }
 
@@ -27,7 +27,7 @@
   margin: 0;
   padding: 10px 12px;
   border: 1px solid var(--line-soft);
-  background: rgba(246,244,238,.97);
+  background: rgba(255,255,255,.97);
   color: var(--soft);
   box-shadow: 0 12px 28px rgba(31,35,31,.08);
   opacity: 0;
@@ -164,34 +164,34 @@
 
 .lab-list .project-link:hover,
 .lab-list .project-link:focus-visible {
-  color: var(--ink);
+  color: var(--gg-link);
   border-color: transparent;
   text-decoration: underline;
-  text-decoration-color: rgba(166,70,36,.45);
+  text-decoration-color: rgba(var(--gg-accent-rgb),.45);
   text-underline-offset: 4px;
 }
 
 .lab-list .lab-enter {
   min-height: 38px;
   padding-inline: 12px;
-  border-color:var(--gg-ink);
-  color:var(--gg-ivory);
-  background:var(--gg-ink);
+  border-color:var(--gg-heading);
+  color:var(--gg-paper);
+  background:var(--gg-heading);
 }
 
 .lab-list .lab-enter:hover,
 .lab-list .lab-enter:focus-visible {
-  border-color:var(--gg-copper);
-  color:var(--gg-ivory);
-  background:var(--gg-soft);
+  border-color:var(--gg-link);
+  color:var(--gg-paper);
+  background:var(--gg-link);
 }
 .lab-list .lab-enter b {
-  color:var(--gg-focus-dark);
+  color:currentColor;
 }
 
 /* Shared links such as #l10 must reveal a real location in the collection. */
 .lab-list .project-card:target {
-  border-color: rgba(166,70,36,.58);
+  border-color: rgba(var(--gg-accent-rgb),.58);
   box-shadow: inset 4px 0 0 var(--signal);
 }
 
@@ -200,8 +200,8 @@
 }
 
 @keyframes lab-target-reveal {
-  0%, 100% { background: rgba(246,244,238,.38); }
-  32% { background: rgba(166,70,36,.085); }
+  0%, 100% { background: rgba(255,255,255,.38); }
+  32% { background: rgba(var(--gg-accent-rgb),.085); }
 }
 
 /* Principle now closes the instrument collection before engineering projects begin. */
@@ -225,7 +225,7 @@
 .lab-page .lab-build-mark {
   width: 54px;
   height: 54px;
-  background: rgba(246,244,238,.64);
+  background: rgba(255,255,255,.64);
 }
 
 .lab-page .lab-build-mark img {

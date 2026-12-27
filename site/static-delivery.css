@@ -69,19 +69,19 @@
 .static-note-row time { transition: color .18s ease, opacity .18s ease; }
 .static-note-row > a:hover,
 .static-note-row > a:focus-visible {
-  background: linear-gradient(90deg, rgba(166,70,36,.055), rgba(166,70,36,.018) 46%, transparent 78%);
-  box-shadow: inset 2px 0 0 rgba(166,70,36,.68);
+  background: linear-gradient(90deg, rgba(var(--gg-accent-rgb),.055), rgba(var(--gg-accent-rgb),.018) 46%, transparent 78%);
+  box-shadow: inset 2px 0 0 rgba(var(--gg-accent-rgb),.68);
   transform: translateX(3px);
 }
 .static-note-row > a:hover .static-note-copy strong,
-.static-note-row > a:focus-visible .static-note-copy strong { color: var(--signal, #a64624); }
+.static-note-row > a:focus-visible .static-note-copy strong { color: var(--signal, var(--gg-link)); }
 .static-note-row > a:hover .static-note-copy small,
 .static-note-row > a:focus-visible .static-note-copy small { opacity: .9; }
 .static-note-row > a:hover .static-note-ref,
 .static-note-row > a:hover time,
 .static-note-row > a:focus-visible .static-note-ref,
 .static-note-row > a:focus-visible time {
-  color: var(--signal, #a64624);
+  color: var(--signal, var(--gg-link));
   opacity: .92;
 }
 

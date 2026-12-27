@@ -1,8 +1,8 @@
 .runtime-fallback {
   margin: 22px 0;
   padding: 18px 20px;
-  border: 1px solid rgba(27,43,34,.18);
-  background: rgba(244,242,234,.72);
+  border: 1px solid var(--gg-line);
+  background: var(--gg-paper);
 }
 .runtime-fallback strong {
   display: block;
@@ -37,5 +37,5 @@ html:has(meta[name="robots"][content="noindex,follow"]) body:not([class]) > main
   color:var(--gg-body);font-family:var(--font-sans);
 }
 html:has(meta[name="robots"][content="noindex,follow"]) body:not([class]) > main:has(> h1:first-child) a{
-  color:var(--gg-oxide);text-underline-offset:.18em;
+  color:var(--gg-link);text-underline-offset:.18em;
 }

@@ -9,15 +9,20 @@ Use the variables in [design-tokens.css](../site/design-tokens.css) for public n
 | Wordmark, navigation, headings, interface | Instrument Sans via `--font-sans`. Desktop brand 20 px / 700, navigation 18 px / 650. |
 | Editorial introductions | Newsreader italic via `--font-serif`. Use upright text for long passages. |
 | Record identifiers, dates, filters, instrument actions | IBM Plex Mono via `--font-mono`. Keep Chinese fallbacks and existing scientific notation. |
-| Navigation and footer | Ink `#07110e`, ivory `#f2eee5`, secondary labels `#c5d0c9`. The homepage keeps its transparent header over the Earth image. |
-| Reading surfaces | Paper `#f6f4ee` with ink headings, muted copy `#53645c` and oxide links `#934522`. |
-| Accent | Copper `#c87b56` for indicators on ink. Use `--gg-focus-dark` on dark surfaces and `--gg-focus-light` on paper. |
+| Reading surface and header | White `#ffffff` throughout, including initial load and browser theme colour. Use the black version of the mark on white. |
+| Text | Graphite `#161616` headings, `#262626` body, `#464646` supporting copy and `#626262` metadata. |
+| Dividers | Solid `#dedede` for section rules and `#ebebeb` for quiet separators. |
+| Interaction | Blue 60 `#0f62fe` for the current rule and keyboard focus, Blue 70 `#0043ce` for links, Blue 10 `#edf5ff` for light feedback. |
+| Inverse controls | Graphite footer and phone dock with white text. Use Blue 40 `#78a9ff` for focus on graphite. |
+| Photographic scenes | The landing and logo pages keep their dark imagery, transparent header, ivory and copper. |
+
+The reading theme follows [Geist's use of neutral surfaces and solid separators](https://vercel.com/geist/colors) and the [IBM blue scale](https://www.ibm.com/design/language/color/). Limit blue to interactions so instrument imagery carries the colour of the collection.
 
 ## Component states
 
-- Keep each page's existing navigation destinations, document order and current-page semantics. Show a single copper rule under the current destination. Preserve keyboard focus and reduced-motion behavior.
+- Keep each page's existing navigation destinations, document order and current-page semantics. Show a single blue rule under the current destination. Preserve keyboard focus and reduced-motion behavior.
 - The archive header keeps its 72 px desktop and 64 px phone heights. Shorten spacing below 360 px. Keep the existing mobile dock and its shape cues.
-- Use filled ink for the primary instrument action, quieter text for record links and a filled state for the selected filter. Use a 3 px control radius for document controls. The Atlas segmented control retains its dividers.
+- Use filled graphite for the primary instrument action, quieter text for record links and a filled state for the selected filter. Use a 3 px control radius for document controls. The Atlas segmented control retains its dividers.
 - Use the same mark for the archive, handoff, Origin and stories. Keep Origin's language controls and the homepage's desktop gate.
 - Scope these styles to the document surface. Workbench plots, status semantics and data scales stay under their existing owners.
 

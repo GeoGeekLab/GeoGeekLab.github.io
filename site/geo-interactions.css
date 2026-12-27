@@ -3,8 +3,8 @@
 :root {
   --geo-local-x: 50%;
   --geo-local-y: 50%;
-  --geo-signal: 166,70,36;
-  --geo-ink: 21,32,25;
+  --geo-signal: var(--gg-accent-rgb);
+  --geo-ink: 22,22,22;
 }
 
 /* Persistent relative-depth ruler. */
@@ -60,7 +60,7 @@
   width:9px;
   height:9px;
   border:1px solid rgba(var(--geo-signal),.88);
-  background:rgba(246,244,238,.94);
+  background:rgba(255,255,255,.94);
   transform:translateY(-50%) rotate(45deg);
   transition:top .16s linear;
 }
@@ -91,7 +91,7 @@
   bottom:18px;
   padding:7px 9px;
   border:1px solid rgba(var(--geo-ink),.18);
-  background:rgba(246,244,238,.90);
+  background:rgba(255,255,255,.90);
   backdrop-filter:blur(8px);
   color:rgba(var(--geo-ink),.72);
   font:650 9px/1.2 var(--mono,"IBM Plex Mono",monospace);

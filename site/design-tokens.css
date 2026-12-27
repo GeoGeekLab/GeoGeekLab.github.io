@@ -1,21 +1,28 @@
 /* Shared roles for documents, maps and instruments. Scientific colour scales
    remain owned by their instruments. */
 :root {
-  /* Surface pairs. Copper is decorative on paper. Use oxide for text there. */
+  /* Dark photographic scenes keep their original brand colours. */
   --gg-ink:#07110e;
   --gg-ivory:#f2eee5;
-  --gg-paper:#f6f4ee;
-  --gg-body:#192a24;
-  --gg-soft:#3e5149;
-  --gg-muted:#53645c;
-  --gg-line:rgba(7,17,14,.18);
-  --gg-hairline:rgba(242,238,229,.19);
   --gg-copper:#c87b56;
-  --gg-oxide:#934522;
-  --gg-tint:rgba(200,123,86,.105);
+  --gg-hairline:rgba(242,238,229,.19);
   --gg-on-ink:#c5d0c9;
-  --gg-focus-dark:#efad88;
-  --gg-focus-light:#934522;
+
+  /* Reading surfaces and controls. Keep scientific colour scales independent. */
+  --gg-paper:#fff;
+  --gg-heading:#161616;
+  --gg-body:#262626;
+  --gg-soft:#464646;
+  --gg-muted:#626262;
+  --gg-line:#dedede;
+  --gg-line-soft:#ebebeb;
+  --gg-accent-rgb:15,98,254;
+  --gg-accent:rgb(var(--gg-accent-rgb));
+  --gg-link:#0043ce;
+  --gg-tint:#edf5ff;
+  --gg-secondary-dark:#c6c6c6;
+  --gg-focus-dark:#78a9ff;
+  --gg-focus-light:var(--gg-accent);
   --gg-control-radius:3px;
   --gg-brand-size:20px;
   --gg-nav-size:18px;

@@ -46,7 +46,7 @@
   place-items: center;
   overflow: hidden;
   border: 1px solid var(--line-soft);
-  background: rgba(246,244,238,.76);
+  background: rgba(255,255,255,.76);
 }
 .lab-build-mark img {
   width: 100%;
@@ -82,7 +82,7 @@
   color: var(--signal);
   font: 700 10px/1 var(--mono);
   letter-spacing: .08em;
-  border-bottom: 1px solid rgba(166,70,36,.3);
+  border-bottom: 1px solid rgba(var(--gg-accent-rgb),.3);
   padding-bottom: 4px;
 }
 .lab-build-row:hover .lab-build-open,
@@ -108,14 +108,14 @@
 .lab-list .project-card {
   border-radius: 0;
   box-shadow: none;
-  background: rgba(246,244,238,.38);
+  background: var(--gg-paper);
   border-color: var(--line-soft);
   transform: none;
 }
 .lab-list .project-card:hover {
   transform: none;
   box-shadow: none;
-  border-color: rgba(166,70,36,.34);
+  border-color: rgba(var(--gg-accent-rgb),.34);
 }
 .lab-list .project-visual {
   aspect-ratio: 16 / 8.6;

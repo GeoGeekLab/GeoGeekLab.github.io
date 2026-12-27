@@ -5,16 +5,24 @@ test('document navigation keeps its targets, readable palette and one current ru
     await page.goto('/' + route + '.html', {waitUntil:'domcontentloaded'});
     await expect(page.locator('html')).toHaveAttribute('data-geogeek-boot','ready');
     const bar = page.locator('header.site-nav');
-    await expect(bar).toHaveCSS('background-color','rgb(7, 17, 14)');
+    const white = 'rgb(255, 255, 255)';
+    await expect(page.locator('html')).toHaveCSS('background-color',white);
+    await expect(page.locator('body')).toHaveCSS('background-color',white);
+    await expect(page.locator('body')).toHaveCSS('background-image','none');
+    await expect(bar).toHaveCSS('background-color',white);
+    await expect(bar.locator('.brand-mark')).toHaveCSS('filter','brightness(0)');
+    if (route === 'atlas' && page.viewportSize().width < 700) {
+      await expect(page.locator('.atlas-controls')).toHaveCSS('background-color',white);
+    }
     const links = bar.locator('.nav-links a');
     expect(await links.evaluateAll(nodes=>nodes.map(a=>a.pathname))).toEqual([
       '/field-notes.html','/lab.html','/atlas.html','/elsewhere.html'
     ]);
     const current = bar.locator('a[aria-current="page"]');
     expect(await current.evaluate(a=>a.pathname)).toBe('/' + route + '.html');
-    await expect(current).toHaveCSS('color','rgb(242, 238, 229)');
+    await expect(current).toHaveCSS('color','rgb(22, 22, 22)');
     await expect(current).toHaveCSS('background-image','none');
-    expect(await current.evaluate(a=>getComputedStyle(a,'::after').backgroundColor)).toBe('rgb(200, 123, 86)');
+    expect(await current.evaluate(a=>getComputedStyle(a,'::after').backgroundColor)).toBe('rgb(15, 98, 254)');
     await expect(bar.locator('.brand-mark')).toHaveCSS('background-image', /geogeek-symbol-white\.png/);
   }
 });

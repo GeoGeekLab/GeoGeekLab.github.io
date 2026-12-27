@@ -127,8 +127,8 @@
   border-left:1px solid var(--line-soft);
   overflow:hidden;
   background:
-    linear-gradient(rgba(21,32,25,.026) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(21,32,25,.026) 1px,transparent 1px);
+    linear-gradient(rgba(22,22,22,.026) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(22,22,22,.026) 1px,transparent 1px);
   background-size:52px 52px;
 }
 .elsewhere-trace::after{
@@ -136,7 +136,7 @@
   position:absolute;
   right:18px;
   bottom:14px;
-  color:rgba(21,32,25,.42);
+  color:rgba(22,22,22,.42);
   font:650 8px/1 var(--mono);
   letter-spacing:.08em;
 }
@@ -148,27 +148,27 @@
 }
 .elsewhere-trace .trace-line{
   fill:none;
-  stroke:rgba(21,32,25,.26);
+  stroke:rgba(22,22,22,.26);
   stroke-width:1.2;
   vector-effect:non-scaling-stroke;
   transition:stroke .28s var(--ease),stroke-width .28s var(--ease),opacity .28s ease;
 }
 .elsewhere-trace .trace-soft{
   fill:none;
-  stroke:rgba(21,32,25,.10);
+  stroke:rgba(22,22,22,.10);
   stroke-width:1;
   vector-effect:non-scaling-stroke;
 }
 .elsewhere-trace .trace-signal{
   fill:none;
-  stroke:rgba(166,70,36,.70);
+  stroke:rgba(var(--gg-accent-rgb),.70);
   stroke-width:1.4;
   vector-effect:non-scaling-stroke;
   transition:stroke-width .28s var(--ease),opacity .28s ease;
 }
 .elsewhere-trace .trace-dot{
   fill:var(--bg);
-  stroke:rgba(21,32,25,.48);
+  stroke:rgba(22,22,22,.48);
   stroke-width:1;
   vector-effect:non-scaling-stroke;
 }
@@ -177,13 +177,13 @@
   stroke:var(--signal);
 }
 .elsewhere-trace text{
-  fill:rgba(21,32,25,.48);
+  fill:rgba(22,22,22,.48);
   font:650 8px var(--mono);
   letter-spacing:.08em;
 }
 .elsewhere-entry:hover .trace-line,
 .elsewhere-entry:focus-within .trace-line{
-  stroke:rgba(21,32,25,.46);
+  stroke:rgba(22,22,22,.46);
   stroke-width:1.45;
 }
 .elsewhere-entry:hover .trace-signal,
@@ -266,7 +266,7 @@
 .elsewhere-atlas-link:hover,
 .elsewhere-atlas-link:focus-visible{
   color:var(--signal);
-  border-color:rgba(166,70,36,.45);
+  border-color:rgba(var(--gg-accent-rgb),.45);
   transform:translateX(3px);
 }
 

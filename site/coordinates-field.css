@@ -43,12 +43,12 @@
 #now .coord-pillar-axis {display:block;margin-bottom:10px;color:var(--signal);font-size:11px;font-weight:700;letter-spacing:.13em;line-height:1.2;}
 #now .coord-pillar strong {color:var(--fg);font:450 clamp(20px,1.75vw,29px)/1.07 var(--serif);letter-spacing:-.04em;text-wrap:balance;}
 #now .coord-pillar small {margin-top:8px;color:var(--muted);font:500 clamp(11px,.95vw,14px)/1.2 var(--mono);letter-spacing:.025em;}
-#now .coord-atlas {margin-top:clamp(36px,4.3vw,68px);border:1px solid var(--line);background:rgba(246,244,238,.69);}
+#now .coord-atlas {margin-top:clamp(36px,4.3vw,68px);border:1px solid var(--line);background:rgba(255,255,255,.69);}
 #now .coord-atlas-toolbar {min-height:42px;padding:12px clamp(15px,1.8vw,28px);display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);color:#53645a;font-size:11px;font-weight:650;letter-spacing:.095em;}
 #now .coord-atlas-toolbar > span:first-child {color:var(--fg);display:inline-flex;align-items:center;gap:10px;}
 #now .coord-bullet {display:inline-block;width:6px;height:6px;background:var(--signal);transform:rotate(45deg);}
 #now .coord-atlas-layout {display:grid;grid-template-columns:minmax(330px,36%) minmax(0,64%);min-width:0;}
-#now .coord-readout {display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:clamp(28px,3.1vw,49px) clamp(21px,3vw,48px) 24px;border-right:1px solid var(--line);position:relative;background:linear-gradient(150deg,rgba(255,255,255,.32),rgba(246,244,238,.17));}
+#now .coord-readout {display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:clamp(28px,3.1vw,49px) clamp(21px,3vw,48px) 24px;border-right:1px solid var(--line);position:relative;background:linear-gradient(150deg,rgba(255,255,255,.32),rgba(255,255,255,.17));}
 #now .coord-readout::before {content:"";position:absolute;left:-1px;top:0;width:3px;height:clamp(120px,18vw,190px);background:var(--signal);}
 #now .coord-readout-meta {display:flex;justify-content:space-between;gap:14px;width:100%;color:var(--muted);font-size:11px;letter-spacing:.11em;font-weight:700;}
 #now .coord-readout-meta span:first-child {color:var(--signal);}
@@ -63,7 +63,7 @@
 #now .coord-readout-navigation button {appearance:none;cursor:pointer;display:flex;flex-direction:column;gap:8px;text-align:left;padding:11px 5px 12px 8px;background:transparent;border:0;border-top:1px solid var(--line);color:var(--muted);font:650 clamp(11px,.87vw,13px)/1.15 var(--sans);transition:color .22s ease,border-color .22s ease,background-color .22s ease;}
 #now .coord-readout-navigation button+button {border-left:1px solid var(--line-soft);}
 #now .coord-readout-navigation em {font:650 11px/1 var(--mono);font-style:normal;color:var(--muted);}
-#now .coord-readout-navigation button:hover,#now .coord-readout-navigation button:focus-visible,#now .coord-readout-navigation button.is-active {color:var(--fg);border-top-color:var(--signal);background:rgba(166,70,36,.032);}
+#now .coord-readout-navigation button:hover,#now .coord-readout-navigation button:focus-visible,#now .coord-readout-navigation button.is-active {color:var(--fg);border-top-color:var(--signal);background:rgba(var(--gg-accent-rgb),.032);}
 #now .coord-readout-navigation button.is-active em {color:var(--signal);}
 #now .coord-plot {min-height:510px;position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 51% 49%,rgba(255,255,255,.47),transparent 37%),linear-gradient(120deg,rgba(204,215,204,.10),rgba(245,244,238,.09));}
 #now .coord-map {display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
@@ -78,15 +78,15 @@
 #now .coord-chart-label-right {right:3.6%;top:50%;transform:translateY(-50%)}
 #now .coord-center-note {position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,calc(-50% + 45px));font-size:11px;text-align:center;color:var(--muted);letter-spacing:.10em;line-height:1.6;pointer-events:none;}
 #now .coord-center-note b {font-weight:700;color:#526b5b;}
-#now .coord-point {appearance:none;cursor:pointer;position:absolute;z-index:4;display:flex;align-items:center;gap:12px;min-height:46px;max-width:145px;padding:5px 6px;background:rgba(246,244,238,.86);border:1px solid transparent;transform:translate(-13px,-50%);transition:background .2s ease,border-color .2s ease;}
-#now .coord-point:hover,#now .coord-point:focus-visible {background:rgba(255,255,252,.97);border-color:rgba(166,70,36,.28);}
+#now .coord-point {appearance:none;cursor:pointer;position:absolute;z-index:4;display:flex;align-items:center;gap:12px;min-height:46px;max-width:145px;padding:5px 6px;background:rgba(255,255,255,.86);border:1px solid transparent;transform:translate(-13px,-50%);transition:background .2s ease,border-color .2s ease;}
+#now .coord-point:hover,#now .coord-point:focus-visible {background:rgba(255,255,255,.97);border-color:rgba(var(--gg-accent-rgb),.28);}
 #now .coord-point-open {left:30%;top:27.8%;}
 #now .coord-point-taste {left:70%;top:27.8%;}
 #now .coord-point-respect {left:30%;top:72.2%;}
 #now .coord-point-respond {left:70%;top:72.2%;}
-#now .coord-pin {width:25px;height:25px;flex:none;position:relative;border-radius:50%;border:1px solid #697c70;background:rgba(246,244,238,.98);box-shadow:0 0 0 5px rgba(246,244,238,.85),0 0 0 6px rgba(77,97,81,.25);transition:box-shadow .2s ease,border-color .2s ease;}
+#now .coord-pin {width:25px;height:25px;flex:none;position:relative;border-radius:50%;border:1px solid #697c70;background:rgba(255,255,255,.98);box-shadow:0 0 0 5px rgba(255,255,255,.85),0 0 0 6px rgba(77,97,81,.25);transition:box-shadow .2s ease,border-color .2s ease;}
 #now .coord-pin::after {content:"";position:absolute;inset:8px;border-radius:50%;background:#6e7a70;}
-#now .coord-point.is-active .coord-pin {border-color:var(--signal);box-shadow:0 0 0 5px rgba(166,70,36,.10),0 0 0 11px rgba(166,70,36,.07),0 0 0 20px rgba(166,70,36,.045);}
+#now .coord-point.is-active .coord-pin {border-color:var(--signal);box-shadow:0 0 0 5px rgba(var(--gg-accent-rgb),.10),0 0 0 11px rgba(var(--gg-accent-rgb),.07),0 0 0 20px rgba(var(--gg-accent-rgb),.045);}
 #now .coord-point.is-active .coord-pin::after {inset:4px;background:var(--signal);}
 #now .coord-point-copy {display:flex;flex-direction:column;gap:5px;white-space:nowrap;text-align:left;}
 #now .coord-point-copy b {font-size:12px;font-weight:650;letter-spacing:.02em;color:var(--fg);}
@@ -147,10 +147,10 @@
  #now .coord-plot {aspect-ratio:1.04/1;}
  #now .coord-plot-surtitle {left:10px;right:10px;top:12px;font-size:11px;}
  #now .coord-plot-surtitle span:last-child {text-align:right;}
- #now .coord-point {gap:6px;max-width:104px;min-height:38px;padding:3px;background:rgba(246,244,238,.92);transform:translate(-10px,-50%);}
- #now .coord-pin {width:20px;height:20px;box-shadow:0 0 0 3px rgba(246,244,238,.9),0 0 0 4px rgba(77,97,81,.23);}
+ #now .coord-point {gap:6px;max-width:104px;min-height:38px;padding:3px;background:rgba(255,255,255,.92);transform:translate(-10px,-50%);}
+ #now .coord-pin {width:20px;height:20px;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 0 0 4px rgba(77,97,81,.23);}
  #now .coord-pin::after {inset:6px;}
- #now .coord-point.is-active .coord-pin {box-shadow:0 0 0 3px rgba(166,70,36,.12),0 0 0 7px rgba(166,70,36,.065),0 0 0 12px rgba(166,70,36,.045);}
+ #now .coord-point.is-active .coord-pin {box-shadow:0 0 0 3px rgba(var(--gg-accent-rgb),.12),0 0 0 7px rgba(var(--gg-accent-rgb),.065),0 0 0 12px rgba(var(--gg-accent-rgb),.045);}
  #now .coord-point.is-active .coord-pin::after {inset:4px;}
  #now .coord-point-copy b {font-size:11px;letter-spacing:0;}
  #now .coord-point-copy small {font-size:11px;letter-spacing:0;}
