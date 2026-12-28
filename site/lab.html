@@ -104,7 +104,7 @@
 <style>
 /* Direct workspace URLs do not pass through the collection view. */
 html[data-lab-entry],html[data-lab-entry] body{background:#0b120e!important}
-html:is([data-lab-entry="light"],[data-lab-entry="swath"]),html:is([data-lab-entry="light"],[data-lab-entry="swath"]) body{background:#000!important}
+html:is([data-lab-entry="light"],[data-lab-entry="swath"],[data-lab-entry="locate"]),html:is([data-lab-entry="light"],[data-lab-entry="swath"],[data-lab-entry="locate"]) body{background:#000!important}
 html[data-lab-entry] body > :not(#instrumentDialog){visibility:hidden}
 </style>
 <script>
@@ -113,6 +113,13 @@ html[data-lab-entry] body > :not(#instrumentDialog){visibility:hidden}
   if (!['orbit','earth','flow','pulse','figure','world','water','locate','zone','path','project','light','swath'].includes(kind)) return;
   const root = document.documentElement;
   root.dataset.labEntry = kind;
+  if (kind === 'locate') {
+    const style = document.createElement('link');
+    style.id = 'geo-play-style-orient-desktop';
+    style.rel = 'stylesheet';
+    style.href = 'play/orient/orient-desktop.css?v=20261228a';
+    document.head.appendChild(style);
+  }
   if (kind === 'light' || kind === 'swath') {
     // Fetch independent scene assets in parallel with the shared Play shell.
     const version = kind === 'light' ? '20261227-light-1' : '20261228-swath-1';
@@ -278,7 +285,7 @@ html[data-lab-entry] body > :not(#instrumentDialog){visibility:hidden}
 <script src="play/play-bootstrap.js?v=20261010-realprev1"></script>
 <script src="play/play-liveness.js?v=20261005a"></script>
 <script src="core/modules.js?v=20261114flow1"></script>
-<script src="play/play-runtime.js?v=20261228-swath-1"></script>
+<script src="play/play-runtime.js?v=20261228-orient-1"></script>
 <script src="core/semantic-scale.js"></script>
 <script src="previews.js"></script>
 <script src="commons/config.js"></script>

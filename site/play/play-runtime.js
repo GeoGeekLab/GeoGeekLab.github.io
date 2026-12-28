@@ -24,6 +24,7 @@
       'play/orient/orient-geometry.js?v=20261003a',
       'play/orient/orient-config.js?v=20261003b',
       'play/orient/orient-metrics.js?v=20261003b',
+      'play/orient/orient-dial.js?v=20261228a',
       'play/orient/orient-state.js?v=20261003f',
       'play/orient/orient-storage.js?v=20261003f'
     ],
@@ -62,7 +63,7 @@
     ]
   };
   const SCRIPT = {
-    locate: 'play/orient/orient.js?v=20261010-step09a',
+    locate: 'play/orient/orient.js?v=20261010-step09a-20261228a',
     zone: 'play/bound/bound.js?v=20261010-step07b',
     path: 'play/connect/connect.js?v=20261010-step10a',
     project: 'play/project/project.js?v=20261009-step05a',

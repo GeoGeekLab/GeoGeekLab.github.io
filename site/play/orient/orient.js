@@ -1,9 +1,9 @@
 (() => {
   'use strict';
 
-  const D3_CDN = 'https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js';
-  const TOPOJSON_CDN = 'https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js';
-  const WORLD_ATLAS = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json';
+  const D3_URL = 'play/orient/vendor/d3-7.9.0.min.js';
+  const TOPOJSON_URL = 'play/orient/vendor/topojson-client-3.1.0.min.js';
+  const WORLD_ATLAS = 'play/orient/vendor/countries-110m.json';
   const PLACES_URL = 'play/orient/data/places.v1.json';
   const RELATIONS_URL = 'play/orient/data/relations.v1.json';
 
@@ -139,11 +139,11 @@
   async function loadWorld(signal) {
     const core = window.GeoPlay?.core;
     if (!core) throw new Error('GeoPlay core unavailable.');
-    await Promise.all([
-      core.loadScript(D3_CDN, 'd3'),
-      core.loadScript(TOPOJSON_CDN, 'topojson')
+    const [response] = await Promise.all([
+      fetch(WORLD_ATLAS, { signal }),
+      core.loadScript(D3_URL, 'd3'),
+      core.loadScript(TOPOJSON_URL, 'topojson')
     ]);
-    const response = await fetch(WORLD_ATLAS, { mode: 'cors', signal });
     if (!response.ok) throw new Error(`world-atlas ${response.status}`);
     const topology = await response.json();
     const landObject = topology.objects.land || topology.objects.countries;
@@ -155,11 +155,13 @@
     if (!GeoPlay?.core || !GeoPlay?.shell || !GeoPlay?.trace) throw new Error('GeoPlay runtime incomplete.');
     GeoPlay.core.ensureStyle('play/play.css?v=20261002a', 'play');
     GeoPlay.core.ensureStyle('play/orient/orient.css?v=20261003f', 'orient');
-    GeoPlay.core.ensureStyle('play/orient/orient-desktop.css?v=20261010-step09a', 'orient-desktop');
+    GeoPlay.core.ensureStyle('play/orient/orient-desktop.css?v=20261228a', 'orient-desktop');
 
     const shell = GeoPlay.shell.create(stage, { kind: 'orient', triad: 'POINT / REFERENCE / ERROR' });
-    // Presentation-only landmarks; the existing projection, estimate controls and
-    // residual/Trace rendering continue to write into their original nodes.
+    const footer = document.getElementById('instrumentReadout');
+    if (footer) footer.textContent = 'SPHERICAL EARTH · GREAT-CIRCLE DISTANCE · INITIAL BEARING';
+    const intro = document.getElementById('instrumentDescription');
+    if (intro) intro.textContent = 'Where is the second city? Set a direction and distance from the center.';
     const deskHead = document.createElement('div');
     deskHead.className = 'orient-desktop-head';
     deskHead.setAttribute('aria-hidden', 'true');
@@ -168,7 +170,7 @@
     const deskLegend = document.createElement('div');
     deskLegend.className = 'orient-desktop-legend';
     deskLegend.setAttribute('aria-label', 'Map vector legend');
-    deskLegend.innerHTML = '<span class="orient-legend-judgment">YOUR ESTIMATE · PALE SOLID</span><span class="orient-legend-truth">ACTUAL RELATION · ORANGE</span><span class="orient-legend-residual">RESIDUAL · DASHED</span>';
+    deskLegend.innerHTML = '<span class="orient-legend-judgment">Your estimate</span><span class="orient-legend-truth">Actual route</span><span class="orient-legend-residual">Distance error</span>';
     shell.root.querySelector('.play-field').appendChild(deskLegend);
     const machine = stateModel.createMachine({ totalTrials: 0, requireConfidence: true });
     const phaseToShellState = phase => {
@@ -260,6 +262,10 @@
     let trialIndex = 0;
     let estimate = null;
     let current = null;
+    const dial = orient.dial;
+    let setLive;
+    let afterReveal;
+    let repeating = false;
     let sessionRecords = [];
     let dragging = false;
     let projection = null;
@@ -427,12 +433,18 @@
       renderJudgeActions();
     }
 
+    function cue(trial) {
+      if (trial.conditions.rings) return 'Place the destination. Each ring adds 5,000 km. Then choose your confidence.';
+      if (trial.conditions.coast) return 'Use the coastline to place the destination. Then choose your confidence.';
+      return 'The coastline is hidden. Place the destination from memory, then choose your confidence.';
+    }
+
     function renderTrialTask() {
       const from = current.from;
       const to = current.to;
       const focus = current.trial.adaptation?.axis
         ? `<p class="orient-focus-copy">Fresh relation. Recheck ${String(current.trial.adaptation.axis).toUpperCase()} before you commit.</p>`
-        : '<p>Estimate the relation.</p>';
+        : `<p>${cue(current.trial)}</p>`;
       shell.setTask(`
         <div class="play-pair"><span>FROM</span><strong>${from.label.toUpperCase()}</strong></div>
         <div class="play-pair"><span>TO</span><strong>${to.label.toUpperCase()}</strong></div>
@@ -455,7 +467,13 @@
     function updateEstimate(point) {
       if (!canJudge()) return;
       const dx = point[0] - cx; const dy = point[1] - cy;
-      const length = Math.hypot(dx, dy) || 1;
+      const length = Math.hypot(dx, dy);
+      if (length < .01) {
+        if (estimate) resetEstimate();
+        return;
+      }
+      const first = !estimate;
+      const hadConfidence = Boolean(machine.state.confidence);
       const factor = Math.min(1, radius * .985 / length);
       const end = [cx + dx * factor, cy + dy * factor];
       const lonlat = projection.invert(end);
@@ -471,11 +489,16 @@
       machine.dispatch({ type: EVENTS.JUDGMENT_CHANGED, judgment: { distanceKm: estimate.distanceKm, bearingDeg: estimate.bearingDeg } });
       judgmentLine.attr('x2', end[0]).attr('y2', end[1]).attr('opacity', 1);
       judgmentPoint.attr('cx', end[0]).attr('cy', end[1]).attr('opacity', 1);
-      syncConfidenceControls();
-      renderJudgeActions();
+      setLive(estimate.bearingDeg, estimate.distanceKm);
+      if (first || hadConfidence) {
+        syncConfidenceControls();
+        renderJudgeActions();
+      }
     }
 
     function renderJudgeActions() {
+      const drill = shell.conditions.querySelector('.or-drill');
+      if (drill) drill.disabled = Boolean(estimate);
       const actions = [];
       if (!sessionPlan.fallback && sessionAssets && typeof sessionComposer?.replaceUnfamiliarTrial === 'function') {
         actions.push({ label: 'NOT FAMILIAR', secondary: true, onClick: replaceUnfamiliar });
@@ -489,6 +512,7 @@
       machine.dispatch({ type: EVENTS.RESET });
       estimate = null;
       inputMode = null;
+      setLive();
       judgmentLine?.attr('x2', cx).attr('y2', cy).attr('opacity', 0);
       judgmentPoint?.attr('cx', cx).attr('cy', cy).attr('opacity', 0);
       syncConfidenceControls();
@@ -523,6 +547,12 @@
 
     function drawTrial() {
       ensureMap();
+      shell.root.scrollTop = 0;
+      afterReveal = null;
+      dragging = false;
+      delete shell.root.dataset.orientRepeat;
+      delete shell.root.dataset.orientPractice;
+      delete shell.root.dataset.orientTraceViewVersion;
       estimate = null;
       inputMode = null;
       const trial = sessionTrials[trialIndex];
@@ -550,19 +580,8 @@
         .clipAngle(179.999);
       const path = d3.geoPath(projection);
 
-      svg.append('circle').attr('class', 'orient-extent').attr('cx', cx).attr('cy', cy).attr('r', radius);
-      if (trial.conditions.rings) {
-        [5000, 10000, 15000].forEach(distance => {
-          const ringRadius = distance / MAX_DISTANCE_KM * radius;
-          svg.append('circle').attr('class', 'orient-ring').attr('cx', cx).attr('cy', cy).attr('r', ringRadius);
-          svg.append('text').attr('class', 'orient-ring-label').attr('x', cx + 5).attr('y', cy - ringRadius + 12).text(`${Math.round(distance / 1000)}K KM`);
-        });
-      }
-      if (trial.conditions.graticule) svg.append('path').datum(d3.geoGraticule10()).attr('class', 'orient-graticule').attr('d', path);
-      if (trial.conditions.coast) svg.append('path').datum(land).attr('class', 'orient-land').attr('d', path);
-
-      svg.append('line').attr('class', 'orient-axis').attr('x1', cx).attr('x2', cx).attr('y1', cy - radius + 12).attr('y2', cy - 18);
-      svg.append('text').attr('class', 'orient-north').attr('x', cx).attr('y', cy - radius + 9).attr('text-anchor', 'middle').text('N');
+      dial.progress(deskHead, trialIndex + 1, targetTrialCount(), 'Field · ' + trial.role);
+      const needle = dial.draw(svg, {radius, path, land, conditions:trial.conditions});
       judgmentLine = svg.append('line').attr('class', 'orient-judgment').attr('x1', cx).attr('y1', cy).attr('x2', cx).attr('y2', cy).attr('opacity', 0);
       judgmentPoint = svg.append('circle').attr('class', 'orient-judgment-point').attr('cx', cx).attr('cy', cy).attr('r', 5).attr('opacity', 0);
       svg.append('circle').attr('class', 'orient-reference').attr('cx', cx).attr('cy', cy).attr('r', 6);
@@ -572,6 +591,7 @@
       hit.on('pointerdown', event => {
         if (!canJudge()) return;
         noteInputMode(event.pointerType === 'touch' ? 'touch' : 'pointer');
+        svg.node().focus({preventScroll:true});
         dragging = true;
         event.preventDefault();
         hit.node()?.setPointerCapture?.(event.pointerId);
@@ -590,6 +610,24 @@
       renderTrialTask();
       shell.setReadout('');
       shell.setConditions(conditionsFor(trial));
+      setLive = dial.instrument(shell, needle, 'Your estimate');
+      shell.task.scrollTop = shell.conditions.scrollTop = 0;
+      shell.conditions.insertAdjacentHTML('beforeend',`
+        <div class="or-help"><h3>Controls</h3><p>← → &nbsp; Rotate &nbsp; · &nbsp; ↑ ↓ &nbsp; Distance</p>
+        <p>1 / 2 / 3 &nbsp; Confidence</p><p>Enter &nbsp; Commit or continue</p>
+        <p>R &nbsp; Reset &nbsp; · &nbsp; Shift &nbsp; Larger steps</p></div>`);
+      if (trialIndex === 0) {
+        const drill = document.createElement('button');
+        drill.type = 'button';
+        drill.className = 'or-drill';
+        drill.textContent = 'BEACON PRACTICE';
+        drill.addEventListener('click', () => {
+          if (estimate || !canJudge()) return;
+          machine.dispatch({type: EVENTS.TRIAL_REPLACED});
+          showPrimer();
+        });
+        shell.conditions.append(drill);
+      }
       updateJudgeNote();
       renderJudgeActions();
     }
@@ -666,17 +704,11 @@
           <p>${observationForAdaptation(finalTrial)}</p>
         </div>`);
       shell.setFieldNote('SESSION OBSERVATION · DESCRIPTIVE · ONE FRESH RELATION REMAINS');
-      shell.setActions([{ label: 'TRY ONE MORE →', onClick: () => {
-        const nextIndex = 4;
-        machine.dispatch({ type: EVENTS.NEXT_REQUESTED, trialIndex: nextIndex });
-        trialIndex = nextIndex;
-        drawTrial();
-      } }]);
       return true;
     }
 
     function commit() {
-      if (!estimate) return;
+      if (!estimate || !canJudge()) return;
       machine.dispatch({ type: EVENTS.COMMIT_REQUESTED });
       if (machine.state.phase !== PHASES.COMMIT) return;
       syncConfidenceControls();
@@ -717,7 +749,8 @@
         .transition().duration(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 520)
         .attr('x2', targetPoint[0]).attr('y2', targetPoint[1]);
       svg.insert('circle', '.orient-reference').attr('class', 'orient-target').attr('cx', targetPoint[0]).attr('cy', targetPoint[1]).attr('r', 6);
-      svg.insert('text', '.orient-reference').attr('class', 'orient-target-label').attr('x', targetPoint[0] + 10).attr('y', targetPoint[1] - 10).text(current.to.label.toUpperCase());
+      svg.insert('text', '.orient-reference').attr('class', 'orient-target-label').attr('text-anchor', targetPoint[0] > 540 ? 'end' : 'start')
+        .attr('x', targetPoint[0] + (targetPoint[0] > 540 ? -14 : 14)).attr('y', targetPoint[1] - 14).text(current.to.label.toUpperCase());
       machine.dispatch({ type: EVENTS.REVEAL_COMPLETED });
 
       const distanceResidual = residual.distanceResidualKm;
@@ -729,27 +762,143 @@
           <div class="play-metric"><span>BEARING</span><strong>${bearingResidual >= 0 ? '+' : '−'}${Math.abs(bearingResidual).toFixed(1)}°</strong><em>${residual.bearingClass.toUpperCase()}</em></div>
           <div class="play-metric"><span>CONFIDENCE</span><strong>${String(record.judgment.confidence || 'unknown').toUpperCase()}</strong><em>RECORDED BEFORE REVEAL</em></div>
         </div>`);
-      shell.setFieldNote('JUDGMENT / WHITE · RELATION / SIGNAL');
-
-      if (Number(record.trial.slot) === 4 && showAdaptationInsight()) return;
-
-      if (trialIndex < sessionTrials.length - 1) {
-        shell.setActions([{ label: 'NEXT RELATION →', onClick: () => {
+      const miss = haversine(estimate.coordinate, current.to);
+      const degrees = Math.abs(bearingResidual).toFixed(1);
+      const rotate = bearingResidual > 0 ? 'counterclockwise' : 'clockwise';
+      const adjust = distanceResidual > 0 ? 'shorten' : 'extend';
+      const corrections = [];
+      if (Math.abs(bearingResidual) >= .05) corrections.push(`turn ${degrees}° ${rotate}`);
+      if (Math.abs(distanceResidual) >= .5) corrections.push(`${adjust} by ${fmtKm(distanceResidual)}`);
+      shell.task.querySelector('p').remove();
+      shell.task.querySelector('.orient-confidence').remove();
+      shell.task.insertAdjacentHTML('beforeend', `
+        <section class="or-result">
+          <h3>Miss distance</h3><strong>${fmtKm(miss)}</strong>
+          <p>${corrections.length ? 'From your estimate, ' + corrections.join(' and ') + '.' : 'On target.'}</p>
+          <div><span>Your estimate</span><b>${dial.format(estimate.bearingDeg)} · ${fmtKm(estimate.distanceKm)}</b></div>
+          <div><span>Actual route</span><b>${dial.format(trueBearing)} · ${fmtKm(trueDistance)}</b></div>
+        </section>`);
+      shell.conditions.querySelectorAll('.or-live,.or-help,.or-drill').forEach(node => node.remove());
+      shell.root.scrollTop = 0;
+      if (!current.trial.conditions.coast) {
+        const coast = svg.select('.or-chart g').insert('path',':first-child')
+          .attr('class','orient-land or-revealed-coast').attr('d',d3.geoPath(projection)(land));
+        coast.attr('aria-hidden','true');
+        const row = [...shell.conditions.querySelectorAll('.play-condition-row')].find(row => row.firstElementChild.textContent === 'COAST');
+        if (row) row.lastElementChild.textContent = 'OFF · SHOWN AFTER REVEAL';
+      }
+      shell.task.scrollTop = shell.readout.scrollTop = shell.conditions.scrollTop = 0;
+      shell.setFieldNote('MISS DISTANCE · GREAT-CIRCLE GAP BETWEEN ENDPOINTS');
+      const insight = Number(record.trial.slot) === 4 && showAdaptationInsight();
+      const last = trialIndex >= sessionTrials.length - 1;
+      afterReveal = {
+        label: last ? 'VIEW TRACE →' : insight ? 'TRY ONE MORE →' : 'NEXT RELATION →',
+        onClick: () => {
+          if (last) return showTrace();
           const nextIndex = trialIndex + 1;
           machine.dispatch({ type: EVENTS.NEXT_REQUESTED, trialIndex: nextIndex });
           trialIndex = nextIndex;
           drawTrial();
-        } }]);
-      } else {
-        shell.setActions([{ label: 'VIEW TRACE →', onClick: () => showTrace() }]);
+        }
+      };
+      const actions = [
+        { label: 'RETRY FROM MEMORY', secondary: true, onClick: () => retry(miss, actions) },
+        afterReveal
+      ];
+      shell.setActions(actions);
+    }
+
+    // Keep practice separate from the evidence machine and its durable records.
+    function retry(firstMiss, actions) {
+      const original = svg.node();
+      const note = shell.fieldNote.textContent;
+      const previous = [...shell.conditions.childNodes];
+      repeating = true;
+      shell.root.scrollTop = 0;
+      shell.root.dataset.orientRepeat = 'aim';
+      original.remove();
+      const map = createMap().attr('aria-label','Memory retry').on('keydown',null);
+      const needle = dial.draw(map,{radius, path:d3.geoPath(projection),land,conditions:current.trial.conditions});
+      shell.setConditions(conditionsFor(current.trial));
+      const live = dial.instrument(shell, needle, 'Memory retry');
+      const vector = map.append('line').attr('class','orient-judgment').attr('x1',cx).attr('y1',cy).attr('opacity',0);
+      const tip = map.append('circle').attr('class','orient-judgment-point').attr('r',6).attr('opacity',0);
+      map.append('circle').attr('class','orient-reference').attr('cx',cx).attr('cy',cy).attr('r',6);
+      const pad = map.append('circle').attr('class','orient-hit').attr('cx',cx).attr('cy',cy).attr('r',radius);
+      const summary = document.createElement('div');
+      summary.className = 'or-result or-retry';
+      summary.innerHTML = '<h3>Memory retry</h3><p>Place the same city again. Try to land closer. Your original trace stays unchanged.</p>';
+      shell.task.append(summary);
+      shell.setFieldNote('PRACTICE · PLACE THE CITY AGAIN');
+      let guess = null;
+      let done = false;
+      function restore() {
+        repeating = false;
+        shell.root.scrollTop = 0;
+        delete shell.root.dataset.orientRepeat;
+        map.remove();
+        shell.field.append(original);
+        summary.remove();
+        shell.conditions.replaceChildren(...previous);
+        shell.setFieldNote(note);
+        shell.setActions(actions);
+        original.focus({preventScroll:true});
       }
+      function check() {
+        if (done || !guess) return;
+        done = true;
+        shell.root.scrollTop = 0;
+        const [x,y] = projection([current.to.lon,current.to.lat]);
+        const gap = haversine(guess.location,current.to);
+        const change = Math.round(firstMiss)-Math.round(gap);
+        shell.root.dataset.orientRepeat = 'result';
+        map.append('line').attr('class','or-answer').attr('x1',cx).attr('y1',cy).attr('x2',x).attr('y2',y);
+        map.append('circle').attr('class','or-destination').attr('cx',x).attr('cy',y).attr('r',6);
+        summary.innerHTML = `<h3>Retry · Miss distance</h3><strong>${fmtKm(gap)}</strong>
+          <p>${change === 0 ? 'Same gap to the nearest kilometre.' : fmtKm(change) + (change>0 ? ' closer.' : ' farther away.')}</p>
+          <div><span>First attempt</span><b>${fmtKm(firstMiss)}</b></div>`;
+        shell.setFieldNote('PRACTICE · ORIGINAL TRACE PRESERVED');
+        shell.setActions([{label:'RETRY AGAIN',secondary:true,onClick:()=>{restore();retry(firstMiss,actions);}},
+          {label:'BACK TO RESULT',onClick:restore}]);
+      }
+      shell.setActions([{label:'BACK TO RESULT',secondary:true,onClick:restore},{label:'CHECK RETRY',disabled:true,onClick:check}]);
+      function move([x,y]) {
+        if (done) return;
+        const length = Math.hypot(x-cx,y-cy);
+        if (length < .01) return;
+        const distance = Math.min(.985,length/radius)*MAX_DISTANCE_KM;
+        const angle = normalizeBearing(Math.atan2(x-cx,cy-y)*180/Math.PI);
+        const end = endpointFromPolar(distance,angle);
+        guess = {distance,angle,location:projection.invert(end)};
+        vector.attr('x2',end[0]).attr('y2',end[1]).attr('opacity',1);
+        tip.attr('cx',end[0]).attr('cy',end[1]).attr('opacity',1);
+        live(angle,distance);
+        shell.actions.lastElementChild.disabled = false;
+      }
+      pad.on('pointerdown', e=>{
+        if (done) return;
+        map.node().focus({preventScroll:true});
+        pad.node().setPointerCapture(e.pointerId);
+        move(d3.pointer(e,map.node()));
+      }).on('pointermove pointerup', e=>{
+        if (pad.node().hasPointerCapture(e.pointerId)) move(d3.pointer(e,map.node()));
+      });
+      map.on('keydown', e=>{
+        if (e.key==='Enter' && !e.repeat) { e.preventDefault(); return done ? restore() : check(); }
+        if (!e.key.startsWith('Arrow') || done) return;
+        e.preventDefault();
+        move(stepPoint(e,guess?.angle,guess?.distance));
+      });
+      map.node().focus({preventScroll:true});
     }
 
     function showTrace({ recovered = false } = {}) {
+      afterReveal = null;
       machine.dispatch({ type: EVENTS.TRACE_REQUESTED, recovered });
       if (machine.state.phase !== PHASES.TRACE) return;
       hit?.on('pointerdown pointermove pointerup pointercancel', null);
       storage.clearActive();
+      shell.root.scrollTop = 0;
 
       const distanceBias = mean(sessionRecords.map(record => record.residual.distanceRatio)) * 100;
       const bearingBias = mean(sessionRecords.map(record => record.residual.bearingDeg));
@@ -834,6 +983,7 @@
       svg = null;
       hit = null;
       drawTrial();
+      svg?.node()?.focus({preventScroll:true});
     }
 
     function showPrimer() {
@@ -853,9 +1003,10 @@
         .attr('role', 'application')
         .attr('tabindex', '0')
         .attr('aria-label', 'ORIENT practice input. Move a vector from the center. Angle means direction and length means distance. This practice is not recorded.');
-      primer.append('circle').attr('class', 'orient-extent').attr('cx', cx).attr('cy', cy).attr('r', radius);
-      primer.append('line').attr('class', 'orient-axis').attr('x1', cx).attr('x2', cx).attr('y1', cy - radius + 12).attr('y2', cy - 18);
-      primer.append('text').attr('class', 'orient-north').attr('x', cx).attr('y', cy - radius + 9).attr('text-anchor', 'middle').text('N');
+      shell.root.scrollTop = 0;
+      shell.root.dataset.orientPractice = 'true';
+      const demo = d3.geoAzimuthalEquidistant().rotate([-12,-45]).translate([cx,cy]).scale(radius/Math.PI).clipAngle(179.999);
+      const needle = dial.draw(primer,{radius,path:d3.geoPath(demo),land,conditions:{coast:true,rings:true,graticule:true}});
       const line = primer.append('line').attr('class', 'orient-judgment orient-primer-vector').attr('x1', cx).attr('y1', cy).attr('x2', cx).attr('y2', cy).attr('opacity', 0);
       const point = primer.append('circle').attr('class', 'orient-judgment-point').attr('cx', cx).attr('cy', cy).attr('r', 5).attr('opacity', 0);
       primer.append('circle').attr('class', 'orient-reference').attr('cx', cx).attr('cy', cy).attr('r', 6);
@@ -866,23 +1017,31 @@
         { label: 'SKIP PRIMER', secondary: true, onClick: finishPrimer },
         { label: 'START FIELD →', disabled: !primerMoved, onClick: finishPrimer }
       ]);
-      const paintPrimer = (x, y) => {
+      const paintPrimer = (x, y, release = false) => {
         const dx = x - cx; const dy = y - cy;
         const length = Math.hypot(dx, dy) || 1;
         const factor = Math.min(1, radius * .86 / length);
         const end = [cx + dx * factor, cy + dy * factor];
         line.attr('x2', end[0]).attr('y2', end[1]).attr('opacity', 1);
         point.attr('cx', end[0]).attr('cy', end[1]).attr('opacity', 1);
-        primerMoved = true;
-        setPrimerActions();
+        primerLength = Math.hypot(end[0]-cx,end[1]-cy);
+        primerBearing = normalizeBearing(Math.atan2(dx,-dy)*180/Math.PI);
+        const km = primerLength/radius*MAX_DISTANCE_KM;
+        practiceLive(primerBearing,km);
+        practiceStep(primerBearing,km,release);
+        if (!primerMoved) {
+          primerMoved = true;
+          setPrimerActions();
+        }
         shell.setFieldNote('PRACTICE INPUT · ANGLE = DIRECTION · LENGTH = DISTANCE · NOT RECORDED');
       };
       const paintPolar = () => {
         const theta = toRad(primerBearing);
-        paintPrimer(cx + Math.sin(theta) * primerLength, cy - Math.cos(theta) * primerLength);
+        paintPrimer(cx + Math.sin(theta) * primerLength, cy - Math.cos(theta) * primerLength, true);
       };
 
       primerHit.on('pointerdown', event => {
+        primer.node().focus({preventScroll:true});
         primerDragging = true;
         event.preventDefault();
         primerHit.node()?.setPointerCapture?.(event.pointerId);
@@ -894,10 +1053,12 @@
         const [x, y] = d3.pointer(event, primer.node());
         paintPrimer(x, y);
       }).on('pointerup pointercancel', event => {
+        if (primerDragging && event.type==='pointerup') paintPrimer(...d3.pointer(event,primer.node()),true);
         primerDragging = false;
         primerHit.node()?.releasePointerCapture?.(event.pointerId);
       });
       primer.on('keydown', event => {
+        if (event.key === 'Enter' && primerMoved && !event.repeat) {event.preventDefault();finishPrimer();return;}
         if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
         event.preventDefault();
         if (event.key === 'ArrowLeft') primerBearing -= event.shiftKey ? 10 : 5;
@@ -911,21 +1072,28 @@
 
       shell.setTask(`
         <div class="play-kicker">INPUT PRIMER</div>
-        <p>Move one vector from the center. Its angle is your direction estimate; its length is your distance estimate.</p>
-        <div class="orient-primer-legend"><strong>ANGLE</strong><span>DIRECTION</span><strong>LENGTH</strong><span>DISTANCE</span></div>
-        <p class="orient-primer-note">No place is being tested. This gesture is not recorded.</p>`);
+        <h2>Catch the beacon</h2>
+        <p class="or-guide">Drag the white point to the orange ring. Release inside it to capture the beacon.</p>
+        <div class="or-goal"></div>
+        <div class="or-coach" role="status">Aim for the orange ring</div>
+        <p class="orient-primer-note">Try three beacons or start after one move. Practice stays out of your trace.</p>`);
       shell.setReadout('');
-      shell.setConditions([
-        ['MODE', 'PRACTICE INPUT'],
-        ['TRUTH', 'HIDDEN / NONE'],
-        ['RECORDING', 'OFF']
-      ]);
-      shell.setFieldNote('PRACTICE INPUT · MOVE THE VECTOR ONCE');
+      shell.setConditions([['MODE','PRACTICE INPUT'],['RECORDING','OFF'],['DISTANCE RINGS','5,000 KM']]);
+      const practiceLive = dial.instrument(shell,needle,'Your vector');
+      const practiceStep = dial.practice(shell,primer,deskHead,radius);
+      shell.conditions.insertAdjacentHTML('beforeend','<div class="or-help"><h3>Controls</h3><p>← → &nbsp; Rotate</p><p>↑ ↓ &nbsp; Extend or shorten</p><p>Enter &nbsp; Start field</p></div>');
+      shell.setFieldNote('PRACTICE INPUT · DRAG OR USE ARROWS');
       setPrimerActions();
     }
 
     function handleKeydown(event) {
-      if (!canJudge()) return;
+      if (!canJudge()) {
+        if (!repeating && afterReveal && event.key === 'Enter' && !event.repeat) {
+          event.preventDefault();
+          afterReveal.onClick();
+        }
+        return;
+      }
       if (['1', '2', '3'].includes(event.key) && estimate) {
         event.preventDefault();
         selectConfidence({ '1': 'low', '2': 'medium', '3': 'high' }[event.key]);
@@ -936,8 +1104,10 @@
       if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
       event.preventDefault();
       noteInputMode('keyboard');
-      let distance = estimate?.distanceKm ?? 5000;
-      let bearing = estimate?.bearingDeg ?? 90;
+      updateEstimate(stepPoint(event,estimate?.bearingDeg,estimate?.distanceKm));
+    }
+
+    function stepPoint(event, bearing=90, distance=5000) {
       const bearingStep = event.shiftKey ? 10 : 2;
       const distanceStep = event.shiftKey ? 1000 : 250;
       if (event.key === 'ArrowLeft') bearing -= bearingStep;
@@ -945,8 +1115,7 @@
       if (event.key === 'ArrowUp') distance += distanceStep;
       if (event.key === 'ArrowDown') distance -= distanceStep;
       bearing = normalizeBearing(bearing);
-      distance = GeoPlay.core.clamp(distance, 0, MAX_DISTANCE_KM * .985);
-      updateEstimate(endpointFromPolar(distance, bearing));
+      return endpointFromPolar(GeoPlay.core.clamp(distance, 1, MAX_DISTANCE_KM * .985), bearing);
     }
 
     if (trialIndex >= sessionTrials.length && sessionRecords.length) {
