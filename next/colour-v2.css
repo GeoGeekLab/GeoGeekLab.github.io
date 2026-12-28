@@ -1,0 +1,221 @@
+/* GeoGeek colour edition 02 · 2026-12-28
+   Add after the existing styles. The only activation switch is
+   <html data-gg-colour="paper|observatory|origin|water"> (pick one).
+   Independent graphics keep their calibrated colour encodings.
+*/
+html[data-gg-colour]{
+  --gc-night:#081821;
+  --gc-panel:#112736;
+  --gc-raised:#1B3749;
+  --gc-darkRule:#37505E;
+  --gc-darkEdge:#819BA9;
+  --gc-ivory:#FCFBF5;
+  --gc-mist:#DBE7EC;
+  --gc-ash:#A9BDC7;
+  --gc-horizon:#FFD354;
+  --gc-glow:#FFE492;
+  --gc-cinder:#EFB834;
+  --gc-paper:#F7F7F2;
+  --gc-sheet:#FFFFFC;
+  --gc-wash:#EDEFEF;
+  --gc-rule:#D4DADA;
+  --gc-edge:#707D81;
+  --gc-ink:#102434;
+  --gc-body:#223543;
+  --gc-soft:#415362;
+  --gc-muted:#50636F;
+  --gc-oxide:#A64024;
+  --gc-hover:#0C3D6D;
+  --gc-press:#092D53;
+  --gc-blush:#E2ECF3;
+  --gc-note:#263D59;
+  --gc-lab:#006B59;
+  --gc-place:#7D4D7F;
+  --gc-links:#6C7C83;
+  --gc-ready:#18634E;
+  --gc-stale:#805000;
+  --gc-error:#A32042;
+  --gc-okDark:#82E2BB;
+  --gc-warnDark:#FFBB83;
+  --gc-errDark:#FF9EB7;
+  --gc-action:#154F87;
+  --gc-visited:#643D76;
+  --gc-focusLight:#005BBB;
+  --gc-focusDark:#8BD9FF;
+  --gc-land:#496878;
+  --gc-coast:#C1D8E0;
+  --gc-sea:#0A202C;
+  --gc-route:#FFE68D;
+  --gg-ink:var(--gc-night);
+  --gg-ivory:var(--gc-ivory);
+  --gg-copper:var(--gc-horizon);
+  --gg-on-ink:var(--gc-mist);
+  --gg-hairline:var(--gc-darkRule);
+  --gg-paper:var(--gc-paper);
+  --gg-heading:var(--gc-ink);
+  --gg-body:var(--gc-body);
+  --gg-soft:var(--gc-soft);
+  --gg-muted:var(--gc-muted);
+  --gg-line:var(--gc-rule);
+  --gg-line-soft:var(--gc-rule);
+  --gg-accent:var(--gc-action);
+  --gg-accent-rgb:21,79,135;
+  --gg-link:var(--gc-action);
+  --gg-tint:var(--gc-blush);
+  --gg-focus-light:var(--gc-focusLight);
+  --gg-focus-dark:var(--gc-focusDark);
+  --gg-secondary-dark:var(--gc-ash);
+  --status-ready:var(--gc-ready);
+  --status-stale:var(--gc-stale);
+  --status-error:var(--gc-error);
+  --gc-focus:var(--gc-focusLight);
+  --gc-under:var(--gc-sheet);
+}
+html[data-gg-colour] ::selection{color:var(--gc-ink);background:var(--gc-glow)}
+/* Reading surfaces. Keep old variable names for generated content. */
+html[data-gg-colour="paper"]{
+  --bg:var(--gc-paper);--fg:var(--gc-ink);--soft:var(--gc-soft);--muted:var(--gc-muted);
+  --line:var(--gc-rule);--line-soft:var(--gc-rule);--signal:var(--gc-action);--signal-soft:var(--gc-blush);
+  --geo-ink:16,36,52;--geo-signal:21,79,135;
+  background-color:var(--gc-paper);color:var(--gc-ink)
+}
+html[data-gg-colour="paper"] body:not(:has(#instrumentDialog[open])){background-color:var(--gc-paper);color:var(--gc-ink)}
+html[data-gg-colour="paper"] :is(.site-nav,.footer,.scale-legend,.scale-ui,.geo-survey-readout){
+  color:var(--gc-ink);background-color:var(--gc-paper)!important;border-color:var(--gc-rule)
+}
+html[data-gg-colour="paper"] .site-nav :is(.brand,.nav-links a){color:var(--gc-ink)}
+html[data-gg-colour="paper"] .site-nav .nav-links a::after{background:var(--gc-action)}
+html[data-gg-colour="paper"] .site-nav .nav-links a:hover{color:var(--gc-action)}
+html[data-gg-colour="paper"] :is(.eyebrow,.record-kicker,.record-conditions dt,.footer-meta,.archive-caption,.scale-ui em,.lab-coord,.project-meta,.note-row time,.note-meta,.elsewhere-entry-register dt){color:var(--gc-muted)}
+html[data-gg-colour="paper"] .geo-depth-track b{background-color:var(--gc-sheet);border-color:var(--gc-action)}
+html[data-gg-colour="paper"] :is(.page-title,.page-shell,.lab-build-row,.archive-note-row,.elsewhere-entry,.record-conditions,.record-heading,.record-detail,.lab-group-label){border-color:var(--gc-rule)}
+html[data-gg-colour="paper"] :is(.page-title h1,.record-heading h1,.record-body h2,.record-body h3,.record-conditions dd,.elsewhere-entry h2,.project-copy h2,.note-row h2){color:var(--gc-ink)}
+html[data-gg-colour="paper"] :is(.page-intro,.record-deck,.project-card p,.note-row p,.elsewhere-entry-lede,.lab-build-row p){color:var(--gc-soft)}
+html[data-gg-colour="paper"] :is(.record-body,.record-body p,.record-body li,.record-body blockquote,.elsewhere-entry-register dd){color:var(--gc-body)}
+html[data-gg-colour="paper"] :is(.record-back,.record-body a,.wechat-archive-copy a,.record-actions a,.elsewhere-atlas-link,.lab-build-open,.archive-source-note a){color:var(--gc-action);text-decoration:underline;text-underline-offset:.18em}
+html[data-gg-colour="paper"] .record-body a:visited{color:var(--gc-visited)}
+html[data-gg-colour="paper"] .record-body a:hover{color:var(--gc-hover);text-decoration-thickness:2px}
+html[data-gg-colour="paper"] .record-body a:active{color:var(--gc-press)}
+html[data-gg-colour="paper"] :is(.record-conditions,.archive-note,.archive-source-note,.wechat-archive-portal,.filters,.projections,.atlas-key){background-color:var(--gc-paper);border-color:var(--gc-rule)}
+html[data-gg-colour="paper"] :is(.archive-filters,.filters,.projections) button{color:var(--gc-soft);background:var(--gc-paper);border-color:var(--gc-rule)}
+html[data-gg-colour="paper"] :is(.archive-filters,.filters,.projections) button:hover{background:var(--gc-blush);color:var(--gc-action)}
+html[data-gg-colour="paper"] :is(.archive-filters,.filters,.projections) button:is(.is-active,[aria-pressed="true"],[aria-selected="true"]){background:var(--gc-ink);border-color:var(--gc-ink);color:var(--gc-ivory)}
+html[data-gg-colour="paper"] :is(.note-row,.lab-build-row):is(:hover,:focus-visible){background:var(--gc-blush);box-shadow:inset 3px 0 var(--gc-action)}
+html[data-gg-colour="paper"] :is(.note-row,.lab-build-row):is(:hover,:focus-visible) :is(.arrow,h2,.lab-build-open){color:var(--gc-action)}
+html[data-gg-colour="paper"] :is(.note-row,.lab-build-row):is(:hover,:focus-visible) :is(time,.note-meta){color:var(--gc-soft)}
+/* Experiment directory. Preserve preview images and plot colours. */
+html[data-gg-colour="paper"] .lab-list :is(.project-card,.project-copy){color:var(--gc-body);background:var(--gc-sheet);border-color:var(--gc-rule);box-shadow:none}
+html[data-gg-colour="paper"] .lab-list .project-cta.project-link{color:var(--gc-soft);border-color:transparent;background:transparent}
+html[data-gg-colour="paper"] .lab-list .project-cta.project-link:hover{color:var(--gc-action);text-decoration:underline}
+html[data-gg-colour="paper"] .lab-list .project-cta.lab-enter{color:var(--gc-ivory);background:var(--gc-ink);border-color:var(--gc-ink)}
+html[data-gg-colour="paper"] .lab-list .project-cta.lab-enter:is(:hover,:focus-visible){background:var(--gc-action);border-color:var(--gc-action)}
+html[data-gg-colour="paper"] .lab-list .project-cta.lab-enter:active{background:var(--gc-press);border-color:var(--gc-press)}
+html[data-gg-colour="paper"] .lab-list .project-cta.lab-enter:disabled{background:var(--gc-sheet);color:var(--gc-muted);border-color:var(--gc-rule);opacity:1}
+/* Archive graph. Preserve existing circle, square and cross glyphs. */
+html[data-gg-colour] body.atlas-page{
+  --atlas-note:var(--gc-note);--atlas-lab:var(--gc-lab);--atlas-place:var(--gc-place);
+  --atlas-label:var(--gc-soft);--atlas-rule:var(--gc-rule)
+}
+html[data-gg-colour] .atlas-page .atlas-stage{background:var(--gc-sheet) radial-gradient(circle,var(--gc-rule) .7px,transparent .9px) center/22px 22px}
+html[data-gg-colour] .atlas-page .atlas-stage::before{background:none}
+html[data-gg-colour] .atlas-page .atlas-cluster-hull{color:var(--gc-wash)}
+html[data-gg-colour] .atlas-page .atlas-stage .cluster-label{color:var(--gc-ink);background:var(--gc-sheet)}
+html[data-gg-colour] .atlas-page .atlas-edge:not(.is-dimmed){stroke:var(--gc-links);opacity:1}
+html[data-gg-colour] .atlas-page .atlas-edge.is-related:not(.is-dimmed){stroke:var(--gc-oxide);stroke-width:2.5}
+html[data-gg-colour] .atlas-page .atlas-links marker path{fill:var(--gc-links)}
+html[data-gg-colour] .atlas-page .atlas-key-line{background-color:var(--gc-oxide)}
+html[data-gg-colour] #frame-03 #v12-connection path:not([fill]):not([stroke="none"]){stroke:var(--gc-route)}
+html[data-gg-colour] .atlas-page .atlas-node.is-neighbor>.round3-node-glyph{box-shadow:0 0 0 3px var(--gc-blush)}
+html[data-gg-colour] .atlas-page .atlas-node:is(:hover,:focus-visible,.is-active)>.round3-node-glyph{box-shadow:0 0 0 3px var(--gc-sheet),0 0 0 5px var(--gc-oxide)}
+html[data-gg-colour] .atlas-page .atlas-tooltip{background:var(--gc-sheet);color:var(--gc-ink);box-shadow:inset 0 3px var(--gc-oxide)}
+html[data-gg-colour] .atlas-page .atlas-tooltip>span{color:var(--gc-oxide)}
+html[data-gg-colour] .atlas-page .atlas-tooltip>strong{color:var(--gc-ink)}
+html[data-gg-colour] .atlas-page .atlas-tooltip>small{color:var(--gc-soft)}
+html[data-gg-colour] :is(.elsewhere-entry-index,.record-conditions>.record-section-label){color:var(--gc-oxide)}
+html[data-gg-colour] .elsewhere-trace .trace-line{stroke:var(--gc-links)}
+html[data-gg-colour] .elsewhere-trace .trace-signal{stroke:var(--gc-oxide)}
+html[data-gg-colour] .elsewhere-trace .trace-dot.is-signal{stroke:var(--gc-oxide);fill:var(--gc-oxide)}
+html[data-gg-colour] .elsewhere-trace text{fill:var(--gc-soft)}
+/* Small-screen navigation. Do not bypass the existing mobile gate. */
+html[data-gg-colour] body.ux-mobile-v5 .mobile-dock{background:var(--gc-night)!important;border-color:var(--gc-darkRule);--gc-focus:var(--gc-focusDark);--gc-under:var(--gc-night)}
+html[data-gg-colour] body.ux-mobile-v5 .mobile-dock a{color:var(--gc-mist)}
+html[data-gg-colour] body.ux-mobile-v5 .mobile-dock a.is-active{background:var(--gc-panel);color:var(--gc-horizon)}
+html[data-gg-colour] body.ux-mobile-v5 .mobile-dock a.is-active::before{background:var(--gc-horizon);border-color:var(--gc-horizon)}
+/* Observatory, logo, distance field and origin. */
+html:is([data-gg-colour="observatory"],[data-gg-colour="origin"]){
+  --ink:var(--gc-night);--void:var(--gc-night);--fg:var(--gc-ivory);--ivory:var(--gc-ivory);--text:var(--gc-ivory);
+  --bg:var(--gc-night);--line:var(--gc-darkRule);--muted:var(--gc-ash);--soft:var(--gc-mist);--signal:var(--gc-horizon);
+  --gc-focus:var(--gc-focusDark);--gc-under:var(--gc-night);
+  background-color:var(--gc-night);color:var(--gc-ivory)
+}
+html[data-gg-colour="observatory"] :is(body,.mobile-nav,.desktop-gate){color:var(--gc-ivory);background-color:var(--gc-night)}
+html[data-gg-colour="observatory"] :is(.hero-brand,.hero-tagline,.brand,.desktop-nav a,.about-hero h1){color:var(--gc-ivory)}
+html[data-gg-colour="observatory"] :is(.profile-content p,.desktop-gate p,.intro-deck,.about-reading p){color:var(--gc-mist)}
+html[data-gg-colour="observatory"] :is(.desktop-nav a:hover,.profile-content a,.desktop-gate .legacy-edition-link,.about-mark-entry,.about-hero .eyebrow,.scale-value em){color:var(--gc-horizon)}
+html[data-gg-colour="observatory"] .profile-content a:hover{color:var(--gc-glow)}
+html[data-gg-colour="observatory"] .readout{color:var(--gc-mist);background:var(--gc-night);border-color:var(--gc-darkRule)}
+html[data-gg-colour="observatory"] .rail-thumb{border-color:var(--gc-horizon);background:var(--gc-night)}
+/* Coloured shadow provides an opaque gutter without changing box metrics. */
+html[data-gg-colour="observatory"] .hero-actions a{
+  --plate:var(--gc-night);color:var(--gc-ivory);background:var(--plate);border-color:var(--plate);
+  box-shadow:0 0 0 6px var(--plate);text-shadow:none;filter:none
+}
+html[data-gg-colour="observatory"] .hero-actions .action-primary{--plate:var(--gc-horizon);color:var(--gc-night)}
+html[data-gg-colour="observatory"] .hero-actions .action-primary:hover{--plate:var(--gc-glow)}
+html[data-gg-colour="observatory"] .hero-actions .action-primary:active{--plate:var(--gc-cinder)}
+html[data-gg-colour="observatory"] .hero-actions .action-secondary:hover{--plate:var(--gc-raised)}
+html[data-gg-colour="observatory"] .hero-actions a .touch-ripple{background:none}
+html[data-gg-colour="observatory"] #frame-03.v12-commons{
+  --atlas-void:var(--gc-night);--atlas-sea-top:var(--gc-sea);--atlas-sea-mid:var(--gc-sea);--atlas-sea-bottom:var(--gc-sea);
+  --atlas-land-lit:var(--gc-land);--atlas-land-mid:var(--gc-land);--atlas-land-deep:var(--gc-land);--atlas-boundary:var(--gc-coast);
+  --atlas-text:var(--gc-ivory);--atlas-secondary:var(--gc-mist);--atlas-sun:var(--gc-horizon);--atlas-sun-soft:var(--gc-glow)
+}
+html[data-gg-colour] #frame-03 :is(.v12-locate,.v12-manual-panel button){background:var(--gc-horizon);color:var(--gc-night);border-color:var(--gc-horizon)}
+html[data-gg-colour] #frame-03 .v12-locate:hover{background:var(--gc-glow)}
+html[data-gg-colour] #frame-03 .v12-locate:active{background:var(--gc-cinder)}
+html[data-gg-colour] #frame-03 :is(.v12-select-wrap select,.v12-manual-panel input,.v12-manual,.v12-tooltip){background-color:var(--gc-panel);color:var(--gc-ivory);border-color:var(--gc-darkEdge)}
+html[data-gg-colour] #frame-03 .v12-status.is-error{color:var(--gc-errDark)}
+html[data-gg-colour="origin"] :is(.origin-nav,.copy .deck,.copy .quote){color:var(--gc-ivory)}
+html[data-gg-colour="origin"] :is(.origin-nav .is-active,.copy .eyebrow,.count){color:var(--gc-horizon)}
+/* Instruments keep the native scientific scales. Target the frame, not the plot. */
+html[data-gg-colour] #instrumentDialog:not([data-instrument-kind="water"]){
+  --gg-award-bg:var(--gc-night);--gg-award-panel:var(--gc-panel);--gg-award-panel-2:var(--gc-raised);
+  --gg-award-text:var(--gc-ivory);--gg-award-body:var(--gc-mist);--gg-award-muted:var(--gc-ash);
+  --gg-award-line:var(--gc-darkRule);--gg-award-line-strong:var(--gc-darkEdge);--gg-award-warm:var(--gc-horizon);
+  --gc-focus:var(--gc-focusDark);--gc-under:var(--gc-night);
+  --status-ready:var(--gc-okDark);--status-stale:var(--gc-warnDark);--status-error:var(--gc-errDark)
+}
+html[data-gg-colour] #instrumentDialog:not([data-instrument-kind="water"]) :is(.instrument-head,.instrument-foot){
+  background:var(--gc-panel)!important;color:var(--gc-ivory)!important;border-color:var(--gc-darkRule)!important
+}
+html[data-gg-colour] #instrumentDialog:not([data-instrument-kind="water"]) .instrument-head :is(#instrumentTitle,#instrumentClose){background-color:transparent!important;color:var(--gc-ivory)!important;border-color:var(--gc-darkEdge)!important}
+html[data-gg-colour] #instrumentDialog:not([data-instrument-kind="water"]) .instrument-head :is(.instrument-breadcrumb,.instrument-breadcrumb span,.instrument-award-context-kicker){color:var(--gc-ash)!important}
+html[data-gg-colour] #instrumentDialog[data-instrument-kind="swath"] :is(.play-v2-shell,.play-v2-header,.play-v2-hud,.play-v2-overlay,.instrument-shell,.instrument-stage){
+  --muted:var(--gc-ash);--line:var(--gc-darkRule);--ink:var(--gc-ivory);
+  background-color:var(--gc-night)!important;color:var(--gc-ivory)!important
+}
+html[data-gg-colour] #instrumentDialog .swath-metrics{background:var(--gc-panel);color:var(--gc-ivory)}
+html[data-gg-colour] #instrumentDialog .swath-choice:not(:disabled){background:var(--gc-panel);color:var(--gc-ivory);border-color:var(--gc-darkEdge)}
+html[data-gg-colour] #instrumentDialog .swath-choice[aria-pressed=true]{background:var(--gc-raised);box-shadow:inset 4px 0 var(--gc-horizon)}
+html[data-gg-colour] #instrumentDialog .swath-choice[aria-pressed=true]::before{color:var(--gc-horizon);box-shadow:inset 0 0 0 3px var(--gc-raised)}
+html[data-gg-colour] #instrumentDialog[data-instrument-kind="water"] .instrument-head,
+html[data-gg-colour="water"] #shell :is(.topbar,.appnav,.workspace-head){background:var(--gc-paper)!important;color:var(--gc-ink)!important;border-color:var(--gc-rule)!important}
+html[data-gg-colour] #instrumentDialog[data-instrument-kind="water"] .instrument-head :is(#instrumentTitle,#instrumentClose,.instrument-breadcrumb,.instrument-breadcrumb span),
+html[data-gg-colour="water"] #shell :is(.topbar h1,.workspace-head h2,.appnav .tab,.appnav .ui-nav-heading){background:transparent!important;color:var(--gc-ink)!important}
+html[data-gg-colour="water"] #shell .appnav .tab[aria-selected="true"]{color:var(--gc-action)!important;border-color:var(--gc-action)!important;box-shadow:inset 0 -2px var(--gc-action)}
+html[data-gg-colour="water"] #shell .appnav .tab:hover{background:var(--gc-blush)!important}
+html[data-gg-colour] :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible{
+  outline:3px solid var(--gc-focus)!important;outline-offset:3px!important;box-shadow:0 0 0 3px var(--gc-under)!important
+}
+html[data-gg-colour="observatory"] .hero-actions a:focus-visible{outline-offset:10px!important;box-shadow:0 0 0 7px var(--plate),0 0 0 11px var(--gc-night),0 0 0 15px var(--gc-night)!important}
+@media (forced-colors:active){
+  html[data-gg-colour] :focus-visible{outline:3px solid Highlight!important;box-shadow:none!important}
+  html[data-gg-colour] :is([aria-current="page"],[aria-pressed="true"],[aria-selected="true"],.is-active){text-decoration:underline}
+  html[data-gg-colour] .atlas-page .atlas-node>.round3-node-glyph{border:2px solid CanvasText}
+  html[data-gg-colour] .atlas-page .atlas-edge{stroke:CanvasText}
+}
+/* The static archive uses its own row markup after postbuild. */
+html[data-gg-colour="paper"] .static-note-row :is(time,.static-note-ref){color:var(--gc-muted);opacity:1}
+html[data-gg-colour="paper"] .static-note-row .static-note-copy small{color:var(--gc-soft);opacity:1}
+html[data-gg-colour="paper"] .static-note-row > a:is(:hover,:focus-visible){background:var(--gc-blush);box-shadow:inset 3px 0 var(--gc-action)}
+html[data-gg-colour="paper"] .static-note-row > a:is(:hover,:focus-visible) strong{color:var(--gc-action)}

@@ -31,6 +31,11 @@ try {
       await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
       await page.goto(base+route);
       assert.equal(await page.locator('html').getAttribute('data-geogeek-edition'),'next-v1');
+      assert.equal(await page.locator('html').getAttribute('data-gg-colour'), 'observatory');
+      if (route === '/' && width >= 768) {
+        const cta = page.locator('.hero-actions .action-primary');
+        assert.equal(await cta.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 211, 84)');
+      }
       assert.equal(await page.locator('.desktop-gate').isVisible(),width<768);
       assert.equal(await page.locator('main').isVisible(),width>=768);
       assert(!requests.some(u=>!u.startsWith(base)), 'Unexpected third-party request on ' + route);
@@ -91,6 +96,12 @@ try {
   for (const route of ['/lab.html','/field-notes.html','/atlas.html','/elsewhere.html',
     '/records/lab-l13.html','/about-logo.html','/legacy/','/origin/']) {
     assert((await nav.goto(base+route, {waitUntil:'domcontentloaded'})).ok(),route);
+    const palette = { '/legacy/': null, '/origin/': 'origin', '/about-logo.html': 'observatory' };
+    const expected = route in palette ? palette[route] : 'paper';
+    assert.equal(await nav.locator('html').getAttribute('data-gg-colour'), expected, route);
+    if (expected === 'paper') {
+      await nav.waitForFunction(() => getComputedStyle(document.documentElement).backgroundColor === 'rgb(247, 247, 242)', null, {timeout:5000});
+    }
     const link = nav.locator('a.brand');
     assert.equal(await link.getAttribute('href'), '/', route);
     assert.equal(await nav.locator('#geogeek-boot-cover').count(), 0, route);
