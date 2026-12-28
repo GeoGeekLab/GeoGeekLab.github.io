@@ -147,9 +147,15 @@ try {
     const chrome = await exit.evaluate(el => {
       const style = getComputedStyle(el);
       const box = el.getBoundingClientRect();
-      const header = getComputedStyle(el.closest('.instrument-head'));
+      const head = el.closest('.instrument-head');
+      const header = getComputedStyle(head);
+      const crumb = head.querySelector('.instrument-breadcrumb span');
+      const row = parseFloat(getComputedStyle(head.parentElement).gridTemplateRows);
+      const offset = box.top + box.height / 2 - head.getBoundingClientRect().top;
       return {
         header: header.backgroundColor,
+        crumb: getComputedStyle(crumb).color,
+        aligned: !head.closest('[data-play-workspace="true"]') || Math.abs(offset - row / 2) < 3,
         target: box.width >= 44 && box.height >= 44 && box.top >= 0 && box.right <= innerWidth,
         rings: style.borderRadius === '50%' && style.borderTopStyle === 'solid' &&
           style.outlineStyle === 'solid' && parseFloat(style.outlineOffset) >= 2,
@@ -157,7 +163,8 @@ try {
       };
     });
     console.log('Instrument frame', kind, JSON.stringify(chrome));
-    assert.deepEqual(chrome, {header:'rgb(17, 39, 54)',target:true,rings:true,clear:true}, kind);
+    assert.deepEqual(chrome, {header:'rgb(17, 39, 54)',crumb:'rgb(169, 189, 199)',
+      aligned:true,target:true,rings:true,clear:true}, kind);
     await lab.close();
   }
   console.log('New homepage desktop/mobile and legacy route checks passed.');

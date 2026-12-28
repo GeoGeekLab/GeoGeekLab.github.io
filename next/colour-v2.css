@@ -204,9 +204,7 @@ html[data-gg-colour] #instrumentDialog .swath-metrics{background:var(--gc-panel)
 html[data-gg-colour] #instrumentDialog .swath-choice:not(:disabled){background:var(--gc-panel);color:var(--gc-ivory);border-color:var(--gc-darkEdge)}
 html[data-gg-colour] #instrumentDialog .swath-choice[aria-pressed=true]{background:var(--gc-raised);box-shadow:inset 4px 0 var(--gc-horizon)}
 html[data-gg-colour] #instrumentDialog .swath-choice[aria-pressed=true]::before{color:var(--gc-horizon);box-shadow:inset 0 0 0 3px var(--gc-raised)}
-html[data-gg-colour] #instrumentDialog[data-instrument-kind="water"] .instrument-head,
 html[data-gg-colour="water"] #shell :is(.topbar,.appnav,.workspace-head){background:var(--gc-paper)!important;color:var(--gc-ink)!important;border-color:var(--gc-rule)!important}
-html[data-gg-colour] #instrumentDialog[data-instrument-kind="water"] .instrument-head :is(#instrumentTitle,#instrumentClose,.instrument-breadcrumb,.instrument-breadcrumb span),
 html[data-gg-colour="water"] #shell :is(.topbar h1,.workspace-head h2,.appnav .tab,.appnav .ui-nav-heading){background:transparent!important;color:var(--gc-ink)!important}
 html[data-gg-colour="water"] #shell .appnav .tab[aria-selected="true"]{color:var(--gc-action)!important;border-color:var(--gc-action)!important;box-shadow:inset 0 -2px var(--gc-action)}
 html[data-gg-colour="water"] #shell .appnav .tab:hover{background:var(--gc-blush)!important}

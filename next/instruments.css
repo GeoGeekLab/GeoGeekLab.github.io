@@ -51,6 +51,14 @@ html[data-gg-colour] #instrumentDialog[data-instrument-kind] .instrument-head #i
     line-height: 1.1 !important;
     margin: 0;
   }
+  /* PLAY reserves either 58px or 78px. Fit the assigned row in both cases. */
+  #instrumentDialog[data-play-workspace="true"] .instrument-shell > .instrument-head {
+    box-sizing: border-box;
+    min-height: 0 !important;
+    height: 100%;
+    align-items: center;
+    padding-block: 5px !important;
+  }
   #instrumentDialog[data-play-workspace="true"] .instrument-head > div:first-child {
     display: flex; align-items: center; gap: 20px;
   }
@@ -86,6 +94,11 @@ html[data-gg-colour] #instrumentDialog[data-instrument-kind] .instrument-head .i
 #instrumentDialog[data-instrument-kind] .instrument-head :is(.instrument-workspace-modes,.pulse-task-tabs) button:is(:hover,:focus-visible) { color: var(--gc-ivory) }
 #instrumentDialog[data-instrument-kind] .instrument-head :is(.instrument-workspace-modes,.pulse-task-tabs) button[aria-pressed="true"] {
   color: var(--lab-ice); background: var(--lab-deck); box-shadow: inset 0 -2px var(--lab-ice);
+}
+#instrumentDialog[data-instrument-kind] .instrument-head :is(.instrument-workspace-modes,.pulse-task-tabs) button:focus-visible {
+  outline: 2px solid var(--gc-focusDark) !important;
+  outline-offset: -2px !important;
+  box-shadow: none !important;
 }
 #instrumentDialog[data-instrument-kind] .instrument-meta {
   background: #050f16 !important; color: var(--gc-mist) !important; border-color: var(--lab-hairline) !important;
@@ -198,6 +211,12 @@ html[data-gg-colour] #instrumentDialog[data-instrument-kind] .instrument-head #i
 #instrumentDialog #instrumentStage :is(.figure-metric,.flow-metric,.world-metric-row,.pw-stats) > span {
   color: var(--gc-ash);
 }
+#instrumentDialog #instrumentStage .flow-grammar-strip {
+  background: var(--lab-deck); border-color: var(--gc-darkRule);
+}
+#instrumentDialog #instrumentStage .flow-grammar-strip div { border-color: var(--lab-hairline) }
+#instrumentDialog #instrumentStage .flow-grammar-strip span { color: var(--gc-ash); font-size: 10px }
+#instrumentDialog #instrumentStage .flow-grammar-strip strong { color: var(--gc-mist); font-size: 11px }
 #instrumentDialog #instrumentStage :is(.orbit-time-readout,.eo-probe-readout,.flow-metric,.flow-sample-readout,.pw-stats,.figure-metric,.world-metric-row) {
   font-variant-numeric: tabular-nums slashed-zero;
   border-color: var(--lab-hairline);
