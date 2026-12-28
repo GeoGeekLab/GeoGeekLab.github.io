@@ -133,5 +133,32 @@ try {
     assert.equal(await nav.locator('html').getAttribute('data-geogeek-edition'), 'next-v1', route);
   }
   await nav.close();
+  // Exercise the released dialog for each direct Lab route. The close control
+  // must be visible and operable even while scientific resources are loading.
+  const instruments = ['orbit','earth','flow','pulse','figure','world','water',
+    'locate','zone','path','project','light','swath'];
+  for (const kind of instruments) {
+    const lab = await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+    await lab.route('**/*', route => route.request().url().startsWith(base + '/') ? route.continue() : route.abort());
+    await lab.goto(base + '/lab.html?instrument=' + kind, {waitUntil:'domcontentloaded'});
+    const exit = lab.locator('#instrumentDialog[open][data-instrument-kind="' + kind + '"] #instrumentClose');
+    await exit.waitFor({state:'visible',timeout:15000});
+    await exit.focus();
+    const chrome = await exit.evaluate(el => {
+      const style = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      const header = getComputedStyle(el.closest('.instrument-head'));
+      return {
+        header: header.backgroundColor,
+        target: box.width >= 44 && box.height >= 44 && box.top >= 0 && box.right <= innerWidth,
+        rings: style.borderRadius === '50%' && style.borderTopStyle === 'solid' &&
+          style.outlineStyle === 'solid' && parseFloat(style.outlineOffset) >= 2,
+        clear: style.backgroundColor === 'rgba(0, 0, 0, 0)'
+      };
+    });
+    console.log('Instrument frame', kind, JSON.stringify(chrome));
+    assert.deepEqual(chrome, {header:'rgb(17, 39, 54)',target:true,rings:true,clear:true}, kind);
+    await lab.close();
+  }
   console.log('New homepage desktop/mobile and legacy route checks passed.');
 } finally { await browser?.close(); server.close(); }

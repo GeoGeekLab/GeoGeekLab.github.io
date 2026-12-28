@@ -1,0 +1,330 @@
+/* GeoGeek Lab | Shared instrument furniture
+   Keep data colours, viewport layers, map controls and scientific series local.
+   Attribute scoping also handles the modules that load CSS after the dialog opens. */
+html[data-gg-colour] #instrumentDialog[data-instrument-kind] {
+  --lab-ice: #9bd8ec;
+  --lab-amber: #efc386;
+  --lab-dim: #668697;
+  --lab-hairline: #294351;
+  --lab-deck: #0c1f2a;
+  --lab-plate: #142d3b;
+  --lab-workspace-bg: var(--gc-night);
+  --lab-workspace-panel: var(--gc-night);
+  --lab-workspace-panel-2: var(--gc-panel);
+  --lab-workspace-fg: var(--gc-ivory);
+  --lab-workspace-body: var(--gc-mist);
+  --lab-workspace-muted: var(--gc-ash);
+  --lab-workspace-faint: var(--gc-ash);
+  --lab-workspace-line: var(--gc-darkRule);
+  --lab-workspace-line-soft: var(--lab-hairline);
+  --lab-workspace-signal: var(--lab-amber);
+  --lab-award-accent: var(--lab-ice);
+  --lab-award-accent-rgb: 155,216,236;
+  --gc-focus: var(--gc-focusDark);
+  --gc-under: var(--gc-night);
+  color-scheme: dark;
+  background: var(--gc-night) !important;
+  color: var(--gc-ivory) !important;
+}
+
+/* Masthead. One quiet datum line and the existing seven-position index. */
+html[data-gg-colour] #instrumentDialog[data-instrument-kind] :is(.instrument-head,.instrument-foot) {
+  background: var(--gc-panel) !important;
+  color: var(--gc-mist) !important;
+  border-color: var(--gc-darkRule) !important;
+  box-shadow: none !important;
+}
+#instrumentDialog[data-instrument-kind] .instrument-head::after { background: none }
+html[data-gg-colour] #instrumentDialog[data-instrument-kind] .instrument-head #instrumentTitle {
+  font-family: var(--font-sans) !important;
+  font-weight: 685 !important;
+  letter-spacing: -.043em !important;
+  color: var(--gc-ivory) !important;
+  text-wrap: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  #instrumentDialog[data-instrument-kind]:not([data-instrument-kind="water"]) .instrument-head #instrumentTitle {
+    font-size: clamp(24px, 2vw, 30px) !important;
+    line-height: 1.1 !important;
+    margin: 0;
+  }
+  #instrumentDialog[data-play-workspace="true"] .instrument-head > div:first-child {
+    display: flex; align-items: center; gap: 20px;
+  }
+  #instrumentDialog[data-play-workspace="true"] .instrument-head .instrument-breadcrumb {
+    margin: 0; padding-right: 20px; border-right: 1px solid var(--gc-darkRule);
+  }
+}
+#instrumentDialog[data-lab-workspace="true"]:not([data-instrument-kind="water"]) .instrument-head {
+  padding-right: max(88px, calc(env(safe-area-inset-right, 0px) + 82px));
+}
+@media (max-width: 1040px) {
+  #instrumentDialog[data-lab-workspace="true"]:not([data-instrument-kind="water"]) .instrument-head {
+    padding-right: max(76px, calc(env(safe-area-inset-right, 0px) + 70px));
+  }
+}
+html[data-gg-colour] #instrumentDialog[data-instrument-kind] .instrument-head :is(.instrument-breadcrumb,.instrument-breadcrumb span,.instrument-award-context-kicker,.instrument-award-context small) {
+  font-family: var(--font-mono);
+  color: var(--gc-ash) !important;
+  letter-spacing: .06em;
+  border-color: var(--gc-darkRule) !important;
+}
+html[data-gg-colour] #instrumentDialog[data-instrument-kind] .instrument-head .instrument-award-context { border-color: var(--gc-darkRule) !important }
+html[data-gg-colour] #instrumentDialog[data-instrument-kind] .instrument-head .instrument-award-context strong { color: var(--gc-mist) !important }
+html[data-gg-colour] #instrumentDialog[data-instrument-kind] .instrument-head .instrument-award-context-mode { color: var(--lab-ice) !important }
+#instrumentDialog .instrument-award-axis i { background: var(--gc-darkRule) }
+#instrumentDialog .instrument-award-axis i.is-active { background: var(--lab-ice); box-shadow: none }
+#instrumentDialog[data-instrument-kind] .instrument-head :is(.instrument-workspace-modes,.pulse-task-tabs) {
+  border-color: var(--gc-darkRule); background: transparent; box-shadow: none;
+}
+#instrumentDialog[data-instrument-kind] .instrument-head :is(.instrument-workspace-modes,.pulse-task-tabs) button {
+  color: var(--gc-ash); background: transparent; font-family: var(--font-mono);
+}
+#instrumentDialog[data-instrument-kind] .instrument-head :is(.instrument-workspace-modes,.pulse-task-tabs) button:is(:hover,:focus-visible) { color: var(--gc-ivory) }
+#instrumentDialog[data-instrument-kind] .instrument-head :is(.instrument-workspace-modes,.pulse-task-tabs) button[aria-pressed="true"] {
+  color: var(--lab-ice); background: var(--lab-deck); box-shadow: inset 0 -2px var(--lab-ice);
+}
+#instrumentDialog[data-instrument-kind] .instrument-meta {
+  background: #050f16 !important; color: var(--gc-mist) !important; border-color: var(--lab-hairline) !important;
+}
+#instrumentDialog[data-instrument-kind] .instrument-meta :is(#instrumentDescription,.instrument-conditions dd) { color: var(--gc-mist) !important }
+#instrumentDialog[data-instrument-kind] .instrument-meta :is(.instrument-conditions,.instrument-conditions div) { border-color: var(--lab-hairline) }
+#instrumentDialog[data-instrument-kind] .instrument-meta dt,
+#instrumentDialog[data-instrument-kind] .instrument-foot :is(#instrumentReadout,#instrumentBoundary) {
+  color: var(--gc-ash) !important; font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+}
+
+/* Two concentric rings. The original button, hit area and keyboard semantics stay intact. */
+html[data-gg-colour] #instrumentDialog[data-instrument-kind] .instrument-head #instrumentClose {
+  display: inline-grid !important;
+  place-items: center;
+  box-sizing: border-box;
+  width: 44px !important; height: 44px !important;
+  min-width: 44px !important; min-height: 44px !important;
+  flex: 0 0 44px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 1px solid var(--lab-dim) !important;
+  border-radius: 50% !important;
+  outline: 1px solid var(--lab-ice) !important;
+  outline-offset: 3px !important;
+  box-shadow: none !important;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  color: var(--gc-ivory) !important;
+  font: 450 22px/1 var(--font-sans) !important;
+  text-shadow: none;
+  transform: none;
+  transition: border-color .16s ease, color .16s ease;
+}
+html[data-gg-colour] #instrumentDialog[data-instrument-kind] .instrument-head #instrumentClose:is(:hover,:focus-visible) {
+  color: var(--gc-focusDark) !important;
+  border-color: var(--lab-ice) !important;
+  outline: 2px solid var(--gc-focusDark) !important;
+}
+html[data-gg-colour] #instrumentDialog[data-instrument-kind] .instrument-head #instrumentClose:focus-visible {
+  outline-width: 3px !important;
+}
+html[data-gg-colour] #instrumentDialog[data-instrument-kind] .instrument-head #instrumentClose:active { color: var(--lab-amber) !important }
+#instrumentDialog[data-instrument-kind] .instrument-head #instrumentClose::after {
+  background: var(--lab-deck); border-color: var(--gc-darkRule); color: var(--gc-mist);
+}
+#instrumentDialog[data-instrument-kind] .instrument-head #instrumentClose::before { content: none !important }
+@media (max-width: 700px) {
+  /* The core workspaces use the same control to return to the Lab index. */
+  html[data-gg-colour] #instrumentDialog[data-lab-workspace="true"] .instrument-head #instrumentClose {
+    font-size: 0 !important;
+  }
+  html[data-gg-colour] #instrumentDialog[data-lab-workspace="true"] .instrument-head #instrumentClose::before {
+    content: "←" !important; color: currentColor !important; font: 600 19px/1 var(--font-sans) !important;
+    position: absolute; inset: 0; display: grid; place-items: center;
+  }
+}
+@media (forced-colors: active) {
+  html[data-gg-colour] #instrumentDialog[data-instrument-kind] .instrument-head #instrumentClose:focus-visible {
+    outline-color: Highlight !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #instrumentDialog .instrument-head #instrumentClose { transition: none !important }
+}
+
+/* Observatory | Orbital Commons, Earth, Flow, Pulse, Figure and World.
+   Do not set fill, stroke, opacity or filters on the data layers. */
+#instrumentDialog[data-lab-workspace="true"] .instrument-shell { background: var(--gc-night) }
+#instrumentDialog[data-lab-workspace="true"] #instrumentStage {
+  --pulse-ui-background: var(--gc-night);
+  --pulse-ui-panel: var(--gc-night);
+  --pulse-ui-panel-2: var(--gc-panel);
+  --pulse-ui-field: var(--lab-deck);
+  --pulse-ui-text: var(--gc-ivory);
+  --pulse-ui-body: var(--gc-mist);
+  --pulse-ui-muted: var(--gc-ash);
+  --pulse-ui-line: var(--gc-darkRule);
+  --pulse-ui-signal: var(--lab-ice);
+  --pulse-ui-signal-soft: var(--lab-plate);
+  --pulse-r6-line: var(--gc-darkRule);
+  --pulse-r6-soft: var(--gc-ash);
+  --pulse-r6-signal: var(--lab-ice);
+  background: var(--gc-night);
+}
+#instrumentDialog #instrumentStage :is(.orbit-panel,.earth-observation-panel,.flow-rail,.pulse-panel,.pw-side,.figure-control,.world-panel) {
+  background: var(--gc-night) !important;
+  color: var(--gc-mist) !important;
+  border-color: var(--gc-darkRule) !important;
+  scrollbar-color: var(--gc-darkRule) transparent;
+}
+#instrumentDialog #instrumentStage :is(.orbit-card,.eo-panel-card,.flow-card,.pulse-panel-section,.pw-section,.figure-card,.world-card) {
+  background: transparent !important;
+  border-color: var(--lab-hairline) !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+#instrumentDialog #instrumentStage :is(.orbit-card-head,.eo-panel-head,.flow-card-head,.pw-head,.figure-card-head,.world-card-head) strong {
+  color: var(--gc-ivory) !important; font-family: var(--font-sans); font-weight: 650;
+}
+#instrumentDialog #instrumentStage :is(.orbit-card-head,.eo-panel-head,.flow-card-head,.figure-card-head,.world-card-head) span,
+#instrumentDialog #instrumentStage :is(.pw-section h3,.pulse-control-heading,.figure-group-label,.world-group>span,.orbit-panel-label) {
+  font-family: var(--font-mono); color: var(--lab-amber) !important;
+  letter-spacing: .055em; font-variant-numeric: tabular-nums;
+}
+#instrumentDialog #instrumentStage :is(.orbit-selection-bar,.earth-observation-summary,.flow-active-summary,.pw-head,.figure-metrics,.world-metric-panel) {
+  background: var(--gc-panel) !important; border-color: var(--gc-darkRule) !important;
+  color: var(--gc-mist); box-shadow: none;
+}
+#instrumentDialog #instrumentStage :is(.orbit-selection-copy,.earth-observation-summary,.flow-active-summary) :is(small,p),
+#instrumentDialog #instrumentStage :is(.figure-metric,.flow-metric,.world-metric-row,.pw-stats) > span {
+  color: var(--gc-ash);
+}
+#instrumentDialog #instrumentStage :is(.orbit-time-readout,.eo-probe-readout,.flow-metric,.flow-sample-readout,.pw-stats,.figure-metric,.world-metric-row) {
+  font-variant-numeric: tabular-nums slashed-zero;
+  border-color: var(--lab-hairline);
+}
+#instrumentDialog #instrumentStage :is(.earth-rail-nav,.flow-rail-nav,.pulse-r6-nav,.pw-section-nav,.eo-layer-groups,.figure-segments,.proj-featured) {
+  background: var(--lab-deck) !important;
+  border-color: var(--gc-darkRule) !important;
+}
+#instrumentDialog #instrumentStage :is(.orbit-view-row,.orbit-filter-row,.earth-rail-nav,.flow-rail-nav,.flow-tabs,.pulse-r6-nav,.pw-section-nav,.eo-layer-groups,.figure-segments,.proj-featured,.world-group) button {
+  color: var(--gc-mist); background: transparent; border-color: var(--gc-darkRule);
+}
+#instrumentDialog #instrumentStage :is(.orbit-view-row,.orbit-filter-row,.earth-rail-nav,.flow-rail-nav,.flow-tabs,.pulse-r6-nav,.pw-section-nav,.eo-layer-groups,.figure-segments,.proj-featured,.world-group) button:enabled:hover {
+  color: var(--gc-ivory); background: var(--lab-plate);
+}
+#instrumentDialog #instrumentStage :is(.orbit-view-row,.orbit-filter-row,.earth-rail-nav,.flow-rail-nav,.flow-tabs,.pulse-r6-nav,.pw-section-nav,.eo-layer-groups,.figure-segments,.proj-featured,.world-group) button:is([aria-pressed=true],[aria-selected=true],.active,.is-active) {
+  color: var(--lab-ice) !important; background: var(--lab-plate) !important;
+  box-shadow: inset 0 -2px var(--lab-ice) !important;
+}
+#instrumentDialog #instrumentStage :is(.orbit-panel,.earth-observation-panel,.flow-rail,.pw-side,.pulse-panel,.figure-control,.world-panel) :is(select,input[type=number],input[type=search],input[type=text]) {
+  color: var(--gc-ivory); background-color: var(--lab-deck); border-color: var(--lab-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Play | ORIENT, Bound, Connect, Project and Light.
+   In compact layouts these overlays sit on top of the scene, so only paint
+   whole rails at the desktop grid breakpoint. */
+#instrumentDialog[data-play-workspace] #instrumentStage :is(.play-shell,.play-v2-shell):not([data-play-kind=swath]) {
+  --play-bg: var(--gc-night);
+  --play-panel: var(--gc-panel);
+  --play-panel-raised: var(--gc-raised);
+  --play-fg: var(--gc-ivory);
+  --play-muted: var(--gc-ash);
+  --play-subtle: var(--gc-ash);
+  --play-line: var(--gc-darkRule);
+  --play-line-strong: var(--lab-dim);
+  --play-focus: var(--gc-focusDark);
+  --play-v2-bg: var(--gc-night);
+  --play-v2-surface: var(--gc-panel);
+  --play-v2-fg: var(--gc-ivory);
+  --play-v2-muted: var(--gc-ash);
+  --play-v2-line: var(--gc-darkRule);
+  --play-font-interface: var(--font-sans);
+  --play-font-data: var(--font-mono);
+  --play-font-display: var(--font-sans);
+}
+#instrumentDialog[data-instrument-kind=locate] #instrumentStage .play-shell {
+  --panel: var(--gc-night);
+  --edge: 1px solid var(--gc-darkRule);
+}
+#instrumentDialog[data-play-workspace] #instrumentStage :is(.play-v2-header,.play-console-head,.orient-desktop-head) {
+  color: var(--gc-ivory); border-color: var(--gc-darkRule);
+}
+#instrumentDialog #instrumentStage :is(.play-v2-title,.play-v2-status,.play-kicker) {
+  font-family: var(--font-mono); font-weight: 600; letter-spacing: .065em; font-variant-numeric: tabular-nums;
+}
+#instrumentDialog #instrumentStage .play-v2-title { color: var(--gc-ivory) }
+#instrumentDialog #instrumentStage .play-v2-status { color: var(--lab-ice) }
+@media (min-width: 1024px) {
+  #instrumentDialog[data-play-workspace] #instrumentStage :is(.play-v2-header,.play-v2-hud,.play-v2-overlay,.play-task,.play-conditions,.play-readout,.play-actions,.orient-desktop-head) {
+    background: var(--gc-night) !important; border-color: var(--gc-darkRule) !important;
+    color: var(--gc-mist); box-shadow: none;
+  }
+  #instrumentDialog #instrumentStage :is(.bound-v2-panel,.connect-v2-overlay-panel,.project-v2-panel,.light-panel) {
+    background: transparent; border-color: var(--lab-hairline); box-shadow: none;
+  }
+}
+#instrumentDialog #instrumentStage :is(.bound-v2-panel,.connect-v2-overlay-panel,.project-v2-panel,.light-panel,.play-task) h2 {
+  color: var(--gc-ivory); font-family: var(--font-sans); font-weight: 680; letter-spacing: -.035em;
+}
+#instrumentDialog #instrumentStage :is(.bound-v2-panel,.connect-v2-overlay-panel,.project-v2-panel,.light-panel,.play-task) p {
+  color: var(--gc-mist);
+}
+#instrumentDialog #instrumentStage :is(.bound-v2-panel>span,.connect-v2-task-kicker,.project-v2-panel>span,.light-panel>span,.play-kicker,.bound-v2-evidence-heading,.connect-v2-evidence-label,.project-v2-evidence-label,.light-evidence-head) {
+  color: var(--lab-amber); font-family: var(--font-mono); letter-spacing: .06em;
+}
+#instrumentDialog #instrumentStage :is(.play-metrics,.bound-v2-metrics,.connect-v2-stat,.project-v2-hud-item,.light-hud-block) {
+  color: var(--gc-mist); background-color: var(--gc-panel); border-color: var(--gc-darkRule);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+#instrumentDialog #instrumentStage :is(.play-metric,.bound-v2-metric,.connect-v2-stat,.project-v2-hud-item,.light-hud-block) strong {
+  color: var(--gc-ivory); font-variant-numeric: tabular-nums;
+}
+#instrumentDialog #instrumentStage :is(.orient-confidence-option,.light-choice,.bound-v2-action,.connect-v2-action,.project-v2-action,.play-action,.light-action) {
+  border: 1px solid var(--lab-dim); border-radius: 5px;
+  background: var(--gc-panel); color: var(--gc-ivory);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  box-shadow: none;
+}
+#instrumentDialog #instrumentStage :is(.play-action,.light-action,.bound-v2-action,.connect-v2-action,.project-v2-action).is-secondary {
+  background: transparent; color: var(--gc-mist); border-color: var(--gc-darkRule);
+}
+#instrumentDialog #instrumentStage :is(.orient-confidence-option,.light-choice,.bound-v2-action,.connect-v2-action,.project-v2-action,.play-action,.light-action):enabled:hover {
+  color: var(--gc-ivory); background: var(--lab-plate); border-color: var(--lab-ice); filter: none;
+}
+#instrumentDialog #instrumentStage :is(.orient-confidence-option,.light-choice,.bound-v2-action,.connect-v2-action,.project-v2-action):is([aria-pressed=true],.is-selected) {
+  color: var(--gc-ivory); background: var(--gc-raised); border-color: var(--lab-ice);
+  box-shadow: inset 3px 0 var(--lab-amber);
+}
+#instrumentDialog #instrumentStage :is(.orient-confidence-option,.light-choice,.bound-v2-action,.connect-v2-action,.project-v2-action,.play-action,.light-action):disabled {
+  color: var(--gc-ash); background: var(--lab-deck); border-color: var(--lab-hairline);
+  opacity: 1; cursor: not-allowed;
+}
+
+/* Water | The embedded app has its own light controls and dark spectral field.
+   Match the instrument index in the navigator without recolouring spectra. */
+html[data-gg-colour="water"] {
+  --ink: var(--gc-ink); --muted-ink: var(--gc-soft); --border: var(--gc-rule);
+  --action: var(--gc-action); --wash: var(--gc-blush);
+  --award-bg: var(--gc-night); --award-panel: var(--gc-panel); --award-panel-2: var(--gc-raised);
+  --award-text: var(--gc-ivory); --award-body: var(--gc-mist); --award-muted: var(--gc-ash);
+  --award-line: var(--gc-darkRule);
+}
+html[data-gg-colour="water"] #shell #mainNav :is(.ui-nav-links,.ui-nav-group,.tab),
+html[data-gg-colour="water"] #shell :is(.water-nav-controls,.water-scope-strip,.side-head) {
+  background: var(--gc-paper) !important;
+  color: var(--gc-ink) !important;
+  border-color: var(--gc-rule) !important;
+}
+html[data-gg-colour="water"] #shell #mainNav .ui-nav-links .tab:is(:hover,[aria-selected=true]) {
+  color: var(--gc-action) !important; background: var(--gc-blush) !important;
+}
+html[data-gg-colour="water"] #shell #mainNav .ui-nav-links .tab[aria-selected=true] {
+  box-shadow: inset 0 -2px var(--gc-action) !important;
+}
+html[data-gg-colour="water"] #shell :is(.water-scope-label,.ui-nav-heading,.chart-label-row,.probe-bar,.metric,.section-title>span) {
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+html[data-gg-colour="water"] #shell :is(.water-scope-label,.ui-nav-heading,.side-head .eyebrow) {
+  font-family: var(--font-mono) !important; letter-spacing: .055em;
+}

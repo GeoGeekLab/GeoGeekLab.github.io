@@ -8,9 +8,17 @@ import path from 'node:path';
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const css = await fs.readFile(new URL('../next/colour-v2.css', import.meta.url), 'utf8');
 if (/<\/style|@import|url\(/i.test(css)) throw new Error('Colour CSS must be self-contained');
-const hash = createHash('sha256').update(css).digest('hex').slice(0, 12);
-const asset = 'assets/geogeek-v1/colour-' + hash + '.css';
-const link = '<link rel="stylesheet" href="/' + asset + '">';
+const instruments = await fs.readFile(new URL('../next/instruments.css', import.meta.url), 'utf8');
+async function stylesheet(source) {
+  const hash = createHash('sha256').update(source).digest('hex').slice(0, 12);
+  const asset = 'assets/geogeek-v1/colour-' + hash + '.css';
+  await fs.writeFile(path.join(dist, asset), source, { flag: 'wx' });
+  return '<link rel="stylesheet" href="/' + asset + '">';
+}
+// The Lab and its embedded Water document each load one versioned stylesheet.
+// The rest of the site retains its original payload and cache key.
+const link = await stylesheet(css);
+const labLink = await stylesheet(css + '\n' + instruments);
 const inline = '<style data-gg-palette>\n' + css + '</style>';
 
 function palette(route) {
@@ -21,7 +29,6 @@ function palette(route) {
       /^(records|field-notes|elsewhere)\/.+\.html$/.test(route)) return 'paper';
 }
 
-await fs.writeFile(path.join(dist, asset), css, { flag: 'wx' });
 const counts = {};
 for (const file of await fs.readdir(dist, { recursive: true })) {
   const route = file.split(path.sep).join('/');
@@ -36,7 +43,8 @@ for (const file of await fs.readdir(dist, { recursive: true })) {
   const tint = mode === 'observatory' || mode === 'origin' ? '#081821' : '#F7F7F2';
   const meta = /<meta\b[^>]*\bname=["']theme-color["'][^>]*>/gi;
   const theme = '<meta name="theme-color" content="' + tint + '">';
-  const style = mode === 'observatory' ? inline : link;
+  const isLab = route === 'lab.html' || mode === 'water';
+  const style = mode === 'observatory' ? inline : (isLab ? labLink : link);
   const additions = meta.test(html) ? style : theme + '\n' + style;
   html = html.replace(/<html\b[^>]*>/i, tag => tag.slice(0, -1) + ' data-gg-colour="' + mode + '">')
     .replace(meta, tag => tag.replace(/content=["'][^"']*["']/i, 'content="' + tint + '"'))
@@ -44,4 +52,4 @@ for (const file of await fs.readdir(dist, { recursive: true })) {
   await fs.writeFile(target, html);
   counts[mode] = (counts[mode] || 0) + 1;
 }
-console.log('GeoGeek colour v2', hash, counts);
+console.log('GeoGeek colour v2', counts, labLink);
