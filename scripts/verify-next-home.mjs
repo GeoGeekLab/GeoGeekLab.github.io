@@ -18,6 +18,13 @@ const server = createServer(async (req,res) => {
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const base='http://127.0.0.1:'+server.address().port;
+async function assertTransparent(action) {
+  const paint = await action.evaluate(el => {
+    const style = getComputedStyle(el);
+    return [style.backgroundColor, style.backgroundImage, style.boxShadow];
+  });
+  assert.deepEqual(paint, ['rgba(0, 0, 0, 0)', 'none', 'none'], String(action));
+}
 let browser;
 try {
   browser=await chromium.launch({headless:true});
@@ -33,8 +40,18 @@ try {
       assert.equal(await page.locator('html').getAttribute('data-geogeek-edition'),'next-v1');
       assert.equal(await page.locator('html').getAttribute('data-gg-colour'), 'observatory');
       if (route === '/' && width >= 768) {
-        const cta = page.locator('.hero-actions .action-primary');
-        assert.equal(await cta.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 211, 84)');
+        for (const selector of ['.action-primary', '.action-secondary']) {
+          const action = page.locator('.hero-actions ' + selector);
+          await assertTransparent(action);
+          await action.focus();
+          await assertTransparent(action);
+          await action.hover();
+          await assertTransparent(action);
+          await page.mouse.down();
+          await assertTransparent(action);
+          await page.mouse.move(0, 0);
+          await page.mouse.up();
+        }
       }
       assert.equal(await page.locator('.desktop-gate').isVisible(),width<768);
       assert.equal(await page.locator('main').isVisible(),width>=768);
@@ -64,6 +81,9 @@ try {
         assert.equal(await page.locator('.v18-country-hit.is-selected').getAttribute('data-country'), 'China');
         await page.click('#v18-country-clear');
         await page.click('#v12-manual-toggle');
+        for (const selector of ['#v12-locate', '#v12-manual-toggle', '#v12-manual-panel button']) {
+          await assertTransparent(page.locator(selector));
+        }
         await page.fill('#v12-lat','30.5928');
         await page.fill('#v12-lon','114.3055');
         await page.click('#v12-manual-panel button');
@@ -101,6 +121,9 @@ try {
     assert.equal(await nav.locator('html').getAttribute('data-gg-colour'), expected, route);
     if (expected === 'paper') {
       await nav.waitForFunction(() => getComputedStyle(document.documentElement).backgroundColor === 'rgb(247, 247, 242)', null, {timeout:5000});
+    }
+    for (const action of await nav.locator('.lab-list .project-cta, .record-actions .record-action, .atlas-open-record').all()) {
+      await assertTransparent(action);
     }
     const link = nav.locator('a.brand');
     assert.equal(await link.getAttribute('href'), '/', route);
