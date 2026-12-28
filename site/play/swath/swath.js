@@ -5,8 +5,8 @@
     if(!stage) throw new Error('SWATH requires an instrument stage.');
     if(!GeoPlay?.core||!GeoPlay?.shell?.createV2||!GeoPlay?.trace) throw new Error('GeoPlay V2 runtime incomplete.');
     if(!content||!physics||!experiments||!viewApi) throw new Error('SWATH modules incomplete.');
-    GeoPlay.core.ensureStyle('play/swath/swath.css?v=20261007a','swath-play');
-    GeoPlay.core.ensureStyle('play/swath/swath-desktop.css?v=20261010-step08b','swath-desktop');
+    GeoPlay.core.ensureStyle('play/swath/swath.css?v=20261228-swath-1','swath-play');
+    GeoPlay.core.ensureStyle('play/swath/swath-desktop.css?v=20261228-swath-1','swath-desktop');
     const shell=GeoPlay.shell.createV2(stage,{kind:'swath',title:'SWATH'});
     let game=null;const traced=new Set();
     const callbacks={onSelect:id=>game?.select(id),onCommit:()=>game?.commit(),onPerturb:()=>game?.perturb(),onNext:()=>game?.next(),onFree:(key,value)=>game?.setFree(key,value),onResetFree:()=>game?.resetFree(),onRestart:()=>{traced.clear();game?.restart();}};

@@ -50,7 +50,8 @@
       'play/swath/swath-content.js?v=20261007a',
       'play/swath/swath-physics.js?v=20261007a',
       'play/swath/swath-experiments.js?v=20261007a',
-      'play/swath/swath-view.js?v=20261010-step08b'
+      'play/swath/swath-scene.js?v=20261228-swath-1',
+      'play/swath/swath-view.js?v=20261228-swath-1'
     ]
   };
   const OPTIONAL_PRE_SCRIPTS = {
@@ -66,7 +67,7 @@
     path: 'play/connect/connect.js?v=20261010-step10a',
     project: 'play/project/project.js?v=20261009-step05a',
     light: 'play/light/light.js?v=20261227-light-1',
-    swath: 'play/swath/swath.js?v=20261010-step08b'
+    swath: 'play/swath/swath.js?v=20261228-swath-1'
   };
   const OPTIONAL_POST_SCRIPTS = {
     locate: [

@@ -57,3 +57,25 @@ test('SWATH appears in the Play collection',async({page})=>{
   await expect(card.locator('.lab-coord')).toHaveText('altitude / FOV / GSD');
   await expect(card.locator('.project-visual')).toHaveAttribute('data-real-preview','swath',{timeout:10_000});
 });
+
+test('SWATH shows matched nadir strips only after the change and keeps the baseline aligned',async({page})=>{
+  const shell=await openSwath(page);
+  const ruler=shell.locator('.swath-strip i');
+  const fov=shell.locator('.swath-fov');
+  await expect(fov).toHaveText('10° FOV');
+  await expect(ruler).toHaveCount(1);
+  await shell.getByRole('button',{name:'MORE GROUND · COARSER PIXELS'}).click();
+  await shell.getByRole('button',{name:'COMMIT PREDICTION'}).click();
+  await expect(ruler).toHaveCount(1);
+  await expect(shell.locator('.swath-before-beam')).toHaveAttribute('d','');
+  await shell.getByRole('button',{name:'WIDEN FOV'}).click();
+  await expect(fov).toHaveText('30° FOV');
+  await expect(ruler).toHaveCount(2);
+  const widths=await ruler.evaluateAll(rows=>rows.map(row=>parseFloat(row.style.getPropertyValue('--cell'))));
+  expect(widths[1]/widths[0]).toBeCloseTo(3,3);
+  await expect.poll(()=>shell.evaluate(node=>{
+    const start=s=>node.querySelector(s).getPointAtLength(0);
+    const old=start('.swath-before-footprint'),now=start('.swath-footprint');
+    return old.x>now.x && old.y<now.y && now.x>0;
+  })).toBe(true);
+});

@@ -1,30 +1,10 @@
 (() => {
   'use strict';
 
-  const SVG_NS='http://www.w3.org/2000/svg';
   const fmtKm=v=>v>=100?Math.round(v).toLocaleString():v.toFixed(1);
   const fmtM=v=>v>=100?Math.round(v).toLocaleString():v.toFixed(1);
-  const fmtRatio=v=>`${v.toFixed(2)}×`;
+  const fmtRatio=v=>`${v.toFixed(v<.2?3:2)}×`;
   const pct=(before,after)=>((after/before-1)*100);
-
-  const SURFACE=Object.freeze({
-    centerX:500,
-    vertexY:455,
-    curvature:0.00042
-  });
-
-  function surfaceY(x){
-    return SURFACE.vertexY+SURFACE.curvature*(x-SURFACE.centerX)**2;
-  }
-
-  function surfacePath(x0,x1,steps=24){
-    const points=[];
-    for(let i=0;i<=steps;i++){
-      const x=x0+(x1-x0)*(i/steps);
-      points.push(`${i?'L':'M'}${x.toFixed(2)},${surfaceY(x).toFixed(2)}`);
-    }
-    return points.join(' ');
-  }
 
   function create({shell,content,physics,callbacks}={}) {
     if(!shell?.viewport) throw new Error('SWATH view requires a V2 shell.');
@@ -33,38 +13,7 @@
     shell.viewport.innerHTML=`
       <div class="swath-stage">
         <section class="swath-geometry" aria-label="Satellite swath geometry">
-          <svg class="swath-svg" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet" role="img">
-            <defs>
-              <linearGradient id="swathBeam" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="rgba(224,107,63,.04)"/>
-                <stop offset="1" stop-color="rgba(224,107,63,.24)"/>
-              </linearGradient>
-            </defs>
-            <path class="swath-earth"></path>
-            <path class="swath-earth-line"></path>
-            <g class="swath-before-geometry" aria-hidden="true">
-              <path class="swath-before-beam"></path>
-              <line class="swath-before-left"/>
-              <line class="swath-before-right"/>
-              <path class="swath-before-footprint"></path>
-            </g>
-            <path class="swath-beam"></path>
-            <line class="swath-ray swath-ray-left"></line>
-            <line class="swath-ray swath-ray-nadir"></line>
-            <line class="swath-ray swath-ray-right"></line>
-            <g class="swath-satellite" transform="translate(500 120)" aria-hidden="true">
-              <rect x="-31" y="-13" width="62" height="26" rx="5"></rect>
-              <rect x="-90" y="-8" width="50" height="16" rx="2"></rect>
-              <rect x="40" y="-8" width="50" height="16" rx="2"></rect>
-              <line x1="-40" y1="0" x2="-31" y2="0"></line>
-              <line x1="31" y1="0" x2="40" y2="0"></line>
-            </g>
-            <path class="swath-footprint"></path>
-            <g class="swath-pixels"></g>
-            <text class="swath-label swath-width-label" x="500" y="548" text-anchor="middle">GROUND SWATH</text>
-            <text class="swath-label swath-sample-label" x="500" y="572" text-anchor="middle">REPRESENTATIVE GROUND SAMPLES</text>
-          </svg>
-
+          ${window.GeoPlaySwathScene.markup}
           <aside class="swath-metrics" aria-label="Current sensor measurements" aria-live="polite">
             <div><span>SWATH</span><strong data-metric="swath">—</strong><small>km</small></div>
             <div><span>NADIR GSD</span><strong data-metric="gsd">—</strong><small>m</small></div>
@@ -72,52 +21,32 @@
             <div><span>ORBIT PERIOD</span><strong data-metric="period">—</strong><small>min</small></div>
           </aside>
 
-          <div class="swath-scene-meta" aria-hidden="true">
-            <span>ALTITUDE <b data-scene="altitude">—</b></span>
-            <span>FOV <b data-scene="fov">—</b></span>
-            <span>SAMPLES <b data-scene="samples">—</b></span>
-          </div>
-          <div class="swath-scene-heading" aria-hidden="true"><span>SENSOR / GROUND INTERSECTION</span><strong>SCHEMATIC, NOT AN OPTICAL IMAGE</strong></div>
+          <div class="swath-scene-heading"><span>CROSS-TRACK VIEW</span><strong><b data-scene="samples"></b> SAMPLES</strong></div>
           <div class="swath-comparison-key" aria-label="Footprint line styles">
             <span><i class="is-current" aria-hidden="true"></i>CURRENT · SOLID</span>
             <span><i class="is-before" aria-hidden="true"></i>PREVIOUS · DASHED</span>
           </div>
-          <span class="swath-not-scale">CURVATURE-AWARE SCHEMATIC / ALTITUDE NOT TO SCALE</span>
+          <span class="swath-not-scale">SCHEMATIC · ANGLES &amp; ALTITUDE NOT TO SCALE</span>
         </section>
       </div>`;
 
     shell.hud.innerHTML=`
-      <div class="swath-hud"><span>MODE</span><strong class="swath-mode">GUIDED</strong></div>
-      <div class="swath-hud"><span>EXPERIMENT</span><strong class="swath-count">01 / 03</strong></div>
-      <div class="swath-hud"><span>MODEL</span><strong>SPHERICAL EARTH</strong></div>
-      <section class="swath-evidence-heading"><span>MEASUREMENT EVIDENCE</span><h2>WIDTH ≠ DETAIL</h2><p>Ground footprint and geometric sampling are separate measurements.</p></section>
+      <section class="swath-evidence-heading"><span>MEASUREMENTS</span><strong>SPHERICAL EARTH</strong></section>
       <div class="swath-evidence-metrics-anchor"></div>
       <section class="swath-evidence-trial" aria-live="polite"></section>
+      <div class="swath-ruler-anchor"></div>
       <section class="swath-evidence-legend" aria-label="Swath comparison legend">
-        <span>GEOMETRY LEGEND</span>
-        <div><i class="swath-key-current" aria-hidden="true"></i>CURRENT FOOTPRINT · SOLID</div>
-        <div><i class="swath-key-before" aria-hidden="true"></i>PREVIOUS FOOTPRINT · DASHED</div>
-        <p>Representative ground cells are drawn for clarity. Their drawn count is not the actual detector count.</p>
-        <p>GSD is a geometric ground sample footprint, <strong>not optical resolution</strong>. Optics, SNR and MTF are not modeled.</p>
+        <span>MODEL LIMITS</span>
+        <p>GSD is ground sample distance, <strong>not optical resolution</strong>. Optics, SNR and MTF are not modeled.</p>
+        <p>Surface and cell count are illustrative.</p>
       </section>`;
 
+    // Read the question before its explanation on narrow displays.
+    shell.overlay.after(shell.hud);
+    const rulerAnchor=shell.hud.querySelector('.swath-ruler-anchor');
     const root=shell.root;
     const svg=root.querySelector('.swath-svg');
-    const earth=root.querySelector('.swath-earth');
-    const earthLine=root.querySelector('.swath-earth-line');
-    const satellite=root.querySelector('.swath-satellite');
-    const beam=root.querySelector('.swath-beam');
-    const left=root.querySelector('.swath-ray-left');
-    const right=root.querySelector('.swath-ray-right');
-    const nadir=root.querySelector('.swath-ray-nadir');
-    const footprint=root.querySelector('.swath-footprint');
-    const beforeBeam=root.querySelector('.swath-before-beam');
-    const beforeLeft=root.querySelector('.swath-before-left');
-    const beforeRight=root.querySelector('.swath-before-right');
-    const beforeFootprint=root.querySelector('.swath-before-footprint');
-    const pixels=root.querySelector('.swath-pixels');
-    const count=root.querySelector('.swath-count');
-    const mode=root.querySelector('.swath-mode');
+    const scene=window.GeoPlaySwathScene.create(svg);
     const geometry=root.querySelector('.swath-geometry');
     const metrics=root.querySelector('.swath-metrics');
     const metricsAnchor=root.querySelector('.swath-evidence-metrics-anchor');
@@ -130,22 +59,7 @@
     locateMetrics();
     desktopQuery?.addEventListener?.('change',locateMetrics);
 
-    const earthCurve=surfacePath(-80,1080,48);
-    earthLine.setAttribute('d',earthCurve);
-    earth.setAttribute('d',`${earthCurve} L1080,700 L-80,700 Z`);
-
     const baseline=physics.compute(content.FREE_DEFAULT);
-    const displayMinSwath=physics.compute({
-      altitudeKm:physics.RANGES.altitudeKm[0],
-      fovDeg:physics.RANGES.fovDeg[0],
-      detectorPixels:content.FREE_DEFAULT.detectorPixels
-    }).swathKm;
-    const displayMaxSwath=physics.compute({
-      altitudeKm:physics.RANGES.altitudeKm[1],
-      fovDeg:physics.RANGES.fovDeg[1],
-      detectorPixels:content.FREE_DEFAULT.detectorPixels
-    }).swathKm;
-
     function button(label,onClick,{secondary=false,disabled=false,className=''}={}){
       const node=document.createElement('button');
       node.type='button';
@@ -156,84 +70,9 @@
       return node;
     }
 
-    function sceneGeometry(result){
-      const altNorm=(result.config.altitudeKm-physics.RANGES.altitudeKm[0])/(physics.RANGES.altitudeKm[1]-physics.RANGES.altitudeKm[0]);
-      const satY=168-altNorm*82;
-      const swathT=Math.max(0,Math.min(1,(result.swathKm-displayMinSwath)/(displayMaxSwath-displayMinSwath)));
-      const width=115+675*Math.sqrt(swathT);
-      const centerX=SURFACE.centerX;
-      const leftX=centerX-width/2;
-      const rightX=centerX+width/2;
-      return Object.freeze({
-        satY,centerX,leftX,rightX,
-        centerY:surfaceY(centerX),
-        leftY:surfaceY(leftX),
-        rightY:surfaceY(rightX)
-      });
-    }
-
-    function setLine(node,x1,y1,x2,y2){
-      node.setAttribute('x1',x1);
-      node.setAttribute('y1',y1);
-      node.setAttribute('x2',x2);
-      node.setAttribute('y2',y2);
-    }
-
-    const beamPath=g=>`M${g.centerX},${g.satY+12} L${g.leftX},${g.leftY} ${surfacePath(g.leftX,g.rightX,18).replace(/^M[^ ]+ /,'')} Z`;
-
-    function representativeSampleCount(detectorPixels){
-      const [min,max]=physics.RANGES.detectorPixels;
-      const t=Math.log(detectorPixels/min)/Math.log(max/min);
-      return Math.max(8,Math.min(42,Math.round(8+t*34)));
-    }
-
-    function renderPixels(g,result){
-      pixels.innerHTML='';
-      const shown=representativeSampleCount(result.config.detectorPixels);
-      for(let i=0;i<shown;i++){
-        const x0=g.leftX+(i/shown)*(g.rightX-g.leftX);
-        const x1=g.leftX+((i+1)/shown)*(g.rightX-g.leftX);
-        const y0=surfaceY(x0);
-        const y1=surfaceY(x1);
-        const cell=document.createElementNS(SVG_NS,'path');
-        cell.setAttribute('class','swath-pixel-cell');
-        cell.setAttribute('d',`M${x0.toFixed(2)},${y0.toFixed(2)} L${x1.toFixed(2)},${y1.toFixed(2)} L${x1.toFixed(2)},${(y1+13).toFixed(2)} L${x0.toFixed(2)},${(y0+13).toFixed(2)} Z`);
-        if(i%2===0) cell.classList.add('is-alt');
-        pixels.appendChild(cell);
-      }
-      pixels.dataset.detectorPixels=String(result.config.detectorPixels);
-      pixels.dataset.visualSamples=String(shown);
-    }
-
-    function clearBefore(){
-      beforeBeam.setAttribute('d','');
-      beforeFootprint.setAttribute('d','');
-      setLine(beforeLeft,0,0,0,0);
-      setLine(beforeRight,0,0,0,0);
-      root.dataset.compare='off';
-    }
-
-    function renderGeometry(current,before=null){
-      const g=sceneGeometry(current);
-      satellite.setAttribute('transform',`translate(500 ${g.satY})`);
-      beam.setAttribute('d',beamPath(g));
-      setLine(left,g.centerX,g.satY+12,g.leftX,g.leftY);
-      setLine(nadir,g.centerX,g.satY+12,g.centerX,g.centerY);
-      setLine(right,g.centerX,g.satY+12,g.rightX,g.rightY);
-      footprint.setAttribute('d',surfacePath(g.leftX,g.rightX,18));
-      renderPixels(g,current);
-
-      if(before){
-        const b=sceneGeometry(before);
-        beforeBeam.setAttribute('d',beamPath(b));
-        setLine(beforeLeft,b.centerX,b.satY+12,b.leftX,b.leftY);
-        setLine(beforeRight,b.centerX,b.satY+12,b.rightX,b.rightY);
-        beforeFootprint.setAttribute('d',surfacePath(b.leftX,b.rightX,18));
-        root.dataset.compare='on';
-      }else{
-        clearBefore();
-      }
-
+    function renderGeometry(current,before=null,free=false){
+      scene.render(current,before,free);
+      root.dataset.compare=before?'on':'off';
       root.dataset.altitude=String(current.config.altitudeKm);
       root.dataset.fov=String(current.config.fovDeg);
       root.dataset.detectorPixels=String(current.config.detectorPixels);
@@ -244,8 +83,6 @@
       root.querySelector('[data-metric="gsd"]').textContent=fmtM(current.nadirGsdM);
       root.querySelector('[data-metric="edge"]').textContent=fmtM(current.edgeGsdM);
       root.querySelector('[data-metric="period"]').textContent=current.orbitalPeriodMin.toFixed(1);
-      root.querySelector('[data-scene="altitude"]').textContent=`${current.config.altitudeKm.toLocaleString()} km`;
-      root.querySelector('[data-scene="fov"]').textContent=`${current.config.fovDeg}°`;
       root.querySelector('[data-scene="samples"]').textContent=current.config.detectorPixels.toLocaleString();
 
       svg.setAttribute('aria-label',`Satellite at ${current.config.altitudeKm} kilometers with a ${current.config.fovDeg} degree field of view and ${current.config.detectorPixels} cross-track samples. Ground swath is ${fmtKm(current.swathKm)} kilometers. Nadir ground sample distance is ${fmtM(current.nadirGsdM)} meters and edge ground sample distance is ${fmtM(current.edgeGsdM)} meters.`);
@@ -258,12 +95,25 @@
     }
 
     function renderGuided(snapshot,comparison){
+      // Keep focus and the scroll position when changing a prediction.
+      const existing=shell.overlay.querySelector('.swath-choices');
+      if(snapshot.phase==='question' && existing && snapshot.selection){
+        existing.querySelectorAll('button').forEach((node,i)=>{
+          const selected=snapshot.selection===snapshot.experiment.choices[i].id;
+          node.setAttribute('aria-pressed',String(selected));
+          node.classList.toggle('is-secondary',!selected);
+        });
+        existing.nextElementSibling.disabled=false;
+        return;
+      }
       shell.overlay.innerHTML='';
       const exp=snapshot.experiment;
       const panel=document.createElement('section');
       panel.className='swath-panel swath-guided';
       panel.setAttribute('aria-label',`SWATH experiment ${snapshot.index+1} of ${snapshot.total}`);
-      panel.innerHTML=`<span>${exp.index} / SENSOR GEOMETRY</span><h2>${exp.title}</h2><p>${exp.question}</p>`;
+      const topic=['FIELD OF VIEW','ORBIT HEIGHT','DETECTOR COUNT'][snapshot.index];
+      panel.innerHTML=`<span>${exp.index} / 03 &nbsp; · &nbsp; ${topic}</span>`;
+      if(snapshot.phase!=='revealed') panel.innerHTML+=`<h2>${exp.title}</h2><p>${exp.question}</p>`;
 
       if(snapshot.phase==='question'){
         const choices=document.createElement('div');
@@ -277,7 +127,8 @@
         panel.appendChild(choices);
         panel.appendChild(button('COMMIT PREDICTION',callbacks.onCommit,{disabled:!snapshot.selection}));
       }else if(snapshot.phase==='committed'){
-        panel.innerHTML+=`<div class="swath-config"><span>ALTITUDE <b>${exp.from.altitudeKm} km</b></span><span>FOV <b>${exp.from.fovDeg}°</b></span><span>SAMPLES <b>${exp.from.detectorPixels.toLocaleString()}</b></span></div>`;
+        const choice=exp.choices.find(item=>item.id===snapshot.selection);
+        panel.innerHTML+=`<div class="swath-prediction"><span>YOUR PREDICTION</span><strong>${choice.label}</strong></div><div class="swath-config"><span>ALTITUDE <b>${exp.from.altitudeKm} km</b></span><span>FOV <b>${exp.from.fovDeg}°</b></span><span>SAMPLES <b>${exp.from.detectorPixels.toLocaleString()}</b></span></div>`;
         panel.appendChild(button(exp.action,callbacks.onPerturb));
       }else if(snapshot.phase==='revealed'){
         panel.classList.add(snapshot.correct?'is-correct':'is-revised');
@@ -340,7 +191,13 @@
         <div class="swath-free-head">
           <span>PLAY / SENSOR DESIGN</span>
           <h2>DESIGN A SENSOR</h2>
-          <p>Change one variable. Coverage geometry and sampling density respond separately.</p>
+          <p>Adjust one variable and compare the result with the reference sensor.</p>
+        </div>
+
+        <div class="swath-controls">
+          ${rangeControl('altitudeKm','ALTITUDE',10,result.config.altitudeKm,'km')}
+          ${rangeControl('fovDeg','FIELD OF VIEW',1,result.config.fovDeg,'°')}
+          ${rangeControl('detectorPixels','CROSS-TRACK SAMPLES',16,result.config.detectorPixels,'')}
         </div>
 
         <div class="swath-baseline">
@@ -352,12 +209,6 @@
           <div><span>SWATH / REFERENCE</span><strong data-design="swath">—</strong></div>
           <div><span>GSD / REFERENCE</span><strong data-design="gsd">—</strong></div>
           <div><span>EDGE SAMPLE</span><strong data-design="edge">—</strong></div>
-        </div>
-
-        <div class="swath-controls">
-          ${rangeControl('altitudeKm','ALTITUDE',10,result.config.altitudeKm,'km')}
-          ${rangeControl('fovDeg','FIELD OF VIEW',1,result.config.fovDeg,'°')}
-          ${rangeControl('detectorPixels','CROSS-TRACK SAMPLES',128,result.config.detectorPixels,'')}
         </div>
 
         <details class="swath-model-details">
@@ -377,40 +228,58 @@
       updateFreePanel(panel,result);
     }
 
-    // Evidence is deliberately derived only from the snapshot currently visible.
-    // Future values stay concealed throughout QUESTION and COMMITTED.
+    // Each row covers the same ground distance. Use the physical nadir GSD,
+    // independent of the compressed detector count shown on the limb.
+    function ruler(current,reference,referenceName){
+      const a=current.nadirGsdM,b=reference?.nadirGsdM||a;
+      const span=Math.min(Math.max(a,b)*4,Math.min(a,b)*32);
+      const row=(label,m)=>`<div class="swath-strip">
+        <span>${label}</span><i style="--cell:${100*m/span}%"></i><b>${fmtM(m)} m</b>
+      </div>`;
+      return `<div class="swath-ruler"><span>NADIR SAMPLES · ${fmtM(span)} m SPAN</span>
+        ${reference?row(referenceName,reference.nadirGsdM):''}${row('CURRENT',current.nadirGsdM)}</div>`;
+    }
+
     function renderEvidence(snapshot,model){
       if(snapshot.phase==='free'){
         const result=model.current;
-        trialEvidence.innerHTML=`<span>SENSOR DESIGN / CURRENT VS REFERENCE</span>
-          <div class="swath-evidence-compare-row"><span>REFERENCE CONFIG</span><strong>${baseline.config.altitudeKm} km · ${baseline.config.fovDeg}° · ${baseline.config.detectorPixels.toLocaleString()} samples</strong></div>
+        trialEvidence.innerHTML=`<span>CURRENT VS REFERENCE</span>
           <div class="swath-evidence-compare-row"><span>SWATH / REFERENCE</span><strong>${relationText(result.swathKm,baseline.swathKm,{higher:'WIDER',lower:'NARROWER',same:'SAME'})}</strong></div>
           <div class="swath-evidence-compare-row"><span>NADIR GSD / REFERENCE</span><strong>${relationText(result.nadirGsdM,baseline.nadirGsdM,{higher:'COARSER',lower:'FINER',same:'SAME'})}</strong></div>
-          <p>Changing detector samples refines the geometric ground sampling, but does not establish optical resolving power.</p>`;
+          `;
+        rulerAnchor.innerHTML=ruler(result,baseline,'REF');
         return;
       }
       if(snapshot.phase!=='revealed'){
-        trialEvidence.innerHTML='<span>COMPARISON</span><p>The initial geometry is shown. Commit your prediction and apply the single sensor change to reveal the new footprint and sampling values.</p>';
+        trialEvidence.innerHTML=`<span>BASELINE</span><p>The initial geometry is shown. ${snapshot.phase==='question'?'Choose a prediction to compare footprints.':'Apply the change to reveal both footprints.'}</p>
+          `;
+        rulerAnchor.innerHTML=ruler(model.comparison.before);
         return;
       }
       const c=model.comparison;
-      const formatDelta=(before,after,unit)=>`${unit==='km'?fmtKm(before):fmtM(before)} → ${unit==='km'?fmtKm(after):fmtM(after)} ${unit}`;
-      trialEvidence.innerHTML=`<span>BEFORE / AFTER · REVEALED</span>
-        <div class="swath-evidence-compare-row"><span>GROUND SWATH / COVERAGE WIDTH</span><strong>${formatDelta(c.before.swathKm,c.after.swathKm,'km')}</strong><small>${fmtRatio(c.swathRatio)} of previous width</small></div>
-        <div class="swath-evidence-compare-row"><span>NADIR GSD / GROUND SAMPLING</span><strong>${formatDelta(c.before.nadirGsdM,c.after.nadirGsdM,'m')}</strong><small>${fmtRatio(c.gsdRatio)} of previous sample size</small></div>
+      const formatDelta=(before,after,unit)=>`<em>${unit==='km'?fmtKm(before):fmtM(before)}</em> → ${unit==='km'?fmtKm(after):fmtM(after)} ${unit}`;
+      trialEvidence.innerHTML=`<span>BEFORE / AFTER</span>
+        <div class="swath-evidence-compare-row"><span>GROUND SWATH / COVERAGE WIDTH</span><strong>${formatDelta(c.before.swathKm,c.after.swathKm,'km')}</strong><small>${fmtRatio(c.swathRatio)}</small></div>
+        <div class="swath-evidence-compare-row"><span>NADIR GSD / GROUND SAMPLING</span><strong>${formatDelta(c.before.nadirGsdM,c.after.nadirGsdM,'m')}</strong><small>${fmtRatio(c.gsdRatio)}</small></div>
         <div class="swath-evidence-compare-row"><span>CROSS-TRACK DETECTOR SAMPLES</span><strong>${c.before.config.detectorPixels.toLocaleString()} → ${c.after.config.detectorPixels.toLocaleString()}</strong></div>
-        <p>Dashed geometry is the previous observation; solid geometry is the current observation. Neither specifies optical resolution.</p>`;
+        `;
+      rulerAnchor.innerHTML=ruler(c.after,c.before,'BEFORE');
     }
 
     function render(snapshot,model){
+      if(root.dataset.playState!==snapshot.phase){
+        root.scrollTop=0;
+        shell.overlay.scrollTop=0;
+        shell.hud.scrollTop=0;
+      }
       renderEvidence(snapshot,model);
       shell.setState(snapshot.phase);
-      mode.textContent=snapshot.phase==='free'?'DESIGN':'GUIDED';
-      count.textContent=snapshot.phase==='free'?'—':`${String(snapshot.index+1).padStart(2,'0')} / ${String(snapshot.total).padStart(2,'0')}`;
+      const title=root.querySelector('.play-v2-title');
+      title.textContent=snapshot.phase==='free'?'SENSOR DESIGN':'GUIDED EXPERIMENT';
 
       if(snapshot.phase==='free'){
-        shell.setStatus('SENSOR DESIGN');
-        renderGeometry(model.current);
+        shell.setStatus('FREE EXPLORATION');
+        renderGeometry(model.current,null,true);
         const existing=shell.overlay.querySelector('.swath-free');
         if(existing) updateFreePanel(existing,model.current);
         else renderFree(snapshot,model.current);
@@ -418,12 +287,12 @@
       }
 
       const revealed=snapshot.phase==='revealed';
-      shell.setStatus(revealed?'COMPARE GEOMETRY':'OBSERVE BASELINE');
+      shell.setStatus(revealed?'COMPARE GEOMETRY':snapshot.phase==='committed'?'APPLY CHANGE':'OBSERVE BASELINE');
       renderGeometry(revealed?model.comparison.after:model.comparison.before,revealed?model.comparison.before:null);
       renderGuided(snapshot,model.comparison);
     }
 
-    return Object.freeze({render,dispose(){desktopQuery?.removeEventListener?.('change',locateMetrics);}});
+    return Object.freeze({render,dispose(){scene.dispose();desktopQuery?.removeEventListener?.('change',locateMetrics);}});
   }
 
   window.GeoPlaySwathView=Object.freeze({create});

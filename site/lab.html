@@ -104,7 +104,7 @@
 <style>
 /* Direct workspace URLs do not pass through the collection view. */
 html[data-lab-entry],html[data-lab-entry] body{background:#0b120e!important}
-html[data-lab-entry="light"],html[data-lab-entry="light"] body{background:#000!important}
+html:is([data-lab-entry="light"],[data-lab-entry="swath"]),html:is([data-lab-entry="light"],[data-lab-entry="swath"]) body{background:#000!important}
 html[data-lab-entry] body > :not(#instrumentDialog){visibility:hidden}
 </style>
 <script>
@@ -113,13 +113,15 @@ html[data-lab-entry] body > :not(#instrumentDialog){visibility:hidden}
   if (!['orbit','earth','flow','pulse','figure','world','water','locate','zone','path','project','light','swath'].includes(kind)) return;
   const root = document.documentElement;
   root.dataset.labEntry = kind;
-  if (kind === 'light') {
+  if (kind === 'light' || kind === 'swath') {
     // Fetch independent scene assets in parallel with the shared Play shell.
-    for (const file of ['light.css','light-desktop.css','light-scene.js','light-view.js']) {
+    const version = kind === 'light' ? '20261227-light-1' : '20261228-swath-1';
+    for (const suffix of ['.css','-desktop.css','-scene.js','-view.js']) {
+      const file = kind + suffix;
       const preload = document.createElement('link');
       preload.rel = 'preload';
       preload.as = file.endsWith('.css') ? 'style' : 'script';
-      preload.href = 'play/light/' + file + '?v=20261227-light-1';
+      preload.href = 'play/' + kind + '/' + file + '?v=' + version;
       document.head.appendChild(preload);
     }
   }
@@ -276,7 +278,7 @@ html[data-lab-entry] body > :not(#instrumentDialog){visibility:hidden}
 <script src="play/play-bootstrap.js?v=20261010-realprev1"></script>
 <script src="play/play-liveness.js?v=20261005a"></script>
 <script src="core/modules.js?v=20261114flow1"></script>
-<script src="play/play-runtime.js?v=20261227-light-1"></script>
+<script src="play/play-runtime.js?v=20261228-swath-1"></script>
 <script src="core/semantic-scale.js"></script>
 <script src="previews.js"></script>
 <script src="commons/config.js"></script>

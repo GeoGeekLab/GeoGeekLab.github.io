@@ -108,6 +108,7 @@ test('SWATH three single-variable changes and free design preserve geometry, foc
   await alt.evaluate(input=>{input.value='700';input.dispatchEvent(new Event('input',{bubbles:true}));});
   await expect(root).toHaveAttribute('data-altitude','700');
   const pix=root.locator('[data-free="detectorPixels"]');
+  await expect(pix).toHaveValue('6000');
   await pix.evaluate(input=>{input.value='12032';input.dispatchEvent(new Event('input',{bubbles:true}));});
   await expect(root).toHaveAttribute('data-detector-pixels','12032');
   await expect(root.locator('.swath-pixels')).toHaveAttribute('data-detector-pixels','12032');
