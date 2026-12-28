@@ -69,11 +69,12 @@ for (const [instrument, kind] of cases) {
     });
 }
 
-test('STEP 12: all six workspaces retain full viewport geometry in final desktop matrix',
-  async ({ page }, info) => {
-    test.skip(info.project.name !== 'desktop-chromium',
-      'Final desktop visual geometry matrix');
-    for (const size of viewports) {
+// Isolate each viewport so one slow capture cannot consume the next viewport's timeout.
+for (const size of viewports) {
+  test(`STEP 12: all six workspaces retain full viewport geometry at ${size.width} × ${size.height}`,
+    async ({ page }, info) => {
+      test.skip(info.project.name !== 'desktop-chromium',
+        'Final desktop visual geometry matrix');
       await page.setViewportSize(size);
       for (const [instrument, kind] of cases) {
         await page.goto(`/lab.html?instrument=${instrument}`,
@@ -106,5 +107,5 @@ test('STEP 12: all six workspaces retain full viewport geometry in final desktop
           contentType: 'image/png'
         });
       }
-    }
-  });
+    });
+}

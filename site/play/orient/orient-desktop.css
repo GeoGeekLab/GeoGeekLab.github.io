@@ -17,10 +17,10 @@
 #instrumentDialog[data-instrument-kind="locate"] .instrument-conditions dd {margin-top:3px}
 
 #instrumentStage .play-shell[data-play-kind="orient"] {
-  --play-fg:#f5f9ff;--play-muted:#a3b3c0;--play-signal:#ffae68;--play-line:#23292f;
+  --or-fg:#f5f9ff;--play-muted:#a3b3c0;--play-signal:#ffae68;--play-line:#23292f;
   --cold:#86deff;--panel:#080b0f;--data:var(--font-mono,monospace);
   --ui:var(--font-sans,system-ui);--edge:1px solid var(--play-line);
-  background:black;color:var(--play-fg);border-radius:0;min-height:0;
+  background:black;color:var(--or-fg);border-radius:0;min-height:0;
   & .play-field {background:#000;border:0;border-radius:0}
   & .play-field-surface {background:none}
   & .orient-map {max-width:100%;display:block;filter:none;touch-action:none;user-select:none}
