@@ -154,7 +154,10 @@ html[data-gg-colour] #instrumentDialog[data-instrument-kind] .instrument-head #i
 /* Observatory | Orbital Commons, Earth, Flow, Pulse, Figure and World.
    Do not set fill, stroke, opacity or filters on the data layers. */
 #instrumentDialog[data-lab-workspace="true"] .instrument-shell { background: var(--gc-night) }
-#instrumentDialog[data-lab-workspace="true"] #instrumentStage {
+#instrumentDialog[data-lab-workspace="true"] #instrumentStage { background: var(--gc-night) }
+/* Pulse also uses its signal colour to encode epicentres and grid cells.
+   Resolve the control tokens on the rail, never on the shared map ancestor. */
+#instrumentDialog #instrumentStage :is(.pulse-panel,.pw-side) {
   --pulse-ui-background: var(--gc-night);
   --pulse-ui-panel: var(--gc-night);
   --pulse-ui-panel-2: var(--gc-panel);
@@ -163,12 +166,9 @@ html[data-gg-colour] #instrumentDialog[data-instrument-kind] .instrument-head #i
   --pulse-ui-body: var(--gc-mist);
   --pulse-ui-muted: var(--gc-ash);
   --pulse-ui-line: var(--gc-darkRule);
-  --pulse-ui-signal: var(--lab-ice);
   --pulse-ui-signal-soft: var(--lab-plate);
   --pulse-r6-line: var(--gc-darkRule);
   --pulse-r6-soft: var(--gc-ash);
-  --pulse-r6-signal: var(--lab-ice);
-  background: var(--gc-night);
 }
 #instrumentDialog #instrumentStage :is(.orbit-panel,.earth-observation-panel,.flow-rail,.pulse-panel,.pw-side,.figure-control,.world-panel) {
   background: var(--gc-night) !important;
@@ -224,7 +224,8 @@ html[data-gg-colour] #instrumentDialog[data-instrument-kind] .instrument-head #i
 /* Play | ORIENT, Bound, Connect, Project and Light.
    In compact layouts these overlays sit on top of the scene, so only paint
    whole rails at the desktop grid breakpoint. */
-#instrumentDialog[data-play-workspace] #instrumentStage :is(.play-shell,.play-v2-shell):not([data-play-kind=swath]) {
+#instrumentDialog[data-play-workspace] #instrumentStage :is(.play-shell,.play-v2-shell):not([data-play-kind=swath])
+  :is(.play-v2-header,.play-v2-overlay,.play-v2-hud,.play-console,.play-task,.play-readout,.play-actions,.play-conditions) {
   --play-bg: var(--gc-night);
   --play-panel: var(--gc-panel);
   --play-panel-raised: var(--gc-raised);
