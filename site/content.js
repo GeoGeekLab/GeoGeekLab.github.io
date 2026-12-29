@@ -245,11 +245,11 @@ window.GEOGEEK_ARCHIVE = {
               ],
               [
                 "OUTPUT",
-                "SVG isolines"
+                "SVG · PNG · CSV · JSON"
               ],
               [
                 "CONTROL",
-                "Threshold · levels · simplify"
+                "Field · threshold · region size"
               ],
               [
                 "SPACE",
@@ -865,7 +865,7 @@ window.GEOGEEK_ARCHIVE = {
             "Abstraction",
             "Vector"
           ],
-          "description": "A small figure engine that turns a field-like image into contours, regions, and traces. It asks when an image begins to act like a map.",
+          "description": "Pick a colour, isolate connected regions and follow a profile across an image. Export editable boundaries, masks and measurements.",
           "coord": "image → trace",
           "instrumentKicker": "IMAGE / TRACE / ABSTRACTION",
           "source": "Browser Canvas / SVG"

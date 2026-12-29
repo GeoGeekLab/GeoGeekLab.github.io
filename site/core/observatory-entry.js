@@ -75,7 +75,7 @@ async function mountPulse(stage, signal) {
 }
 
 async function mountFigure(stage, signal) {
-  await loadScript('figure-analysis-workbench.js');
+  await import('../trace/workbench.js?v=20261229');
   if (!window.GeoFigureWorkbench?.mount) throw new Error('Image → Trace production module did not bind.');
   return window.GeoFigureWorkbench.mount({ stage, signal });
 }

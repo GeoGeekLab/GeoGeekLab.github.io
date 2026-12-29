@@ -1,0 +1,121 @@
+/* Keep all workspace rules local to Image → Trace. */
+#instrumentStage #traceLab {
+  --ice:#9bd8ec;--amber:#efc386;--soft:#afc4ce;--rule:#294451;--paper:#eff4f4;
+  --tr-mono:var(--font-mono,var(--mono,monospace));--tr-sans:var(--font-sans,var(--sans,system-ui));
+  font:500 13px/1.4 var(--tr-sans);color:var(--paper);
+  display:grid;min-height:0;min-width:0;overflow:hidden;
+  grid-template-rows:minmax(0,1fr);background:#081821;
+}
+#traceLab *{box-sizing:border-box;min-width:0}
+#traceLab [hidden]{display:none!important}
+#traceLab :is(button,select,input,a){color:inherit;letter-spacing:normal;text-transform:none}
+#traceLab button,#traceLab a{
+  cursor:pointer;font:600 12px/1.15 var(--tr-mono);background:transparent!important;
+  padding:0 8px;min-height:34px;border:0;border-radius:0;color:var(--soft);box-shadow:none;text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+#traceLab button:disabled{opacity:.43;cursor:default}
+#traceLab :is(button:enabled:hover,a:hover){color:var(--paper);text-decoration:underline;text-underline-offset:4px}
+#traceLab button[aria-pressed=true]{color:var(--ice);box-shadow:inset 0 -2px var(--ice)}
+#traceLab :focus-visible{outline:2px solid var(--ice)!important;outline-offset:-2px!important}
+#traceLab .tr-row,#traceLab .tr-caption,#traceLab .tr-tools,#traceLab .tr-read{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#traceLab .tr-row{gap:0}
+#traceLab .tr-row button{text-transform:uppercase;letter-spacing:.025em;font-size:11px}
+#traceLab .tr-caption,#traceLab .tr-read{color:var(--soft);font:500 11px/1.4 var(--tr-mono);font-variant-numeric:tabular-nums}
+#traceLab b{font:600 11px/1.2 var(--tr-mono);color:var(--amber);letter-spacing:.06em}
+#instrumentStage #traceLab .figure-stage{
+  position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;
+  grid-template-columns:minmax(0,1fr);place-items:stretch;min-height:0;padding:0;overflow:hidden;background:#081821;
+}
+#traceLab .tr-tools{border-bottom:1px solid var(--rule);padding:0 12px;flex-wrap:wrap;gap:0;}
+#traceLab .tr-tools button{min-height:43px}
+#traceLab #fwViewport{position:relative;overflow:hidden;min-height:0;background:#030c13;isolation:isolate}
+#instrumentStage #traceLab #fwFrame{position:absolute;display:block;overflow:hidden;touch-action:none;cursor:crosshair;background:#122532;border:0;padding:0;max-width:none;max-height:none}
+#traceLab #fwFrame[data-tool=pan]:active{cursor:grabbing}
+#instrumentStage #traceLab #fwFrame :is(canvas,svg){
+  display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;pointer-events:none;border-radius:0;
+}
+#traceLab #fwSvg *{stroke:#e5f6ff;stroke-width:1.5;vector-effect:non-scaling-stroke;fill:#112736}
+#traceLab #trBox{stroke:var(--ice);fill:transparent;stroke-dasharray:6 3;stroke-width:2}
+#traceLab #trLine{stroke-width:1;stroke-dasharray:5 3;filter:drop-shadow(0 1px 1px #001)}
+#traceLab #trPoint{fill:var(--amber);stroke:#162d36}
+#traceLab #fwDivider{position:absolute;top:0;bottom:0;width:32px;transform:translateX(-50%);cursor:ew-resize;display:grid;place-items:center}
+#traceLab #fwDivider::before{content:"";position:absolute;inset:0 50% 0 auto;width:1px;background:#f7fafc}
+#traceLab #fwDivider b{position:relative;border:1px solid #edf8fb;background:#0b2432;color:#fff;font:18px/28px var(--tr-sans);text-align:center;border-radius:50%;width:30px;height:30px}
+#traceLab #trZoom,#traceLab #trBadge{position:absolute;bottom:12px;background:#071821ef;border:1px solid #406070}
+#traceLab #trZoom{right:12px}
+#traceLab #trZoom button{font-size:15px;min-width:32px;min-height:32px}
+#traceLab #trZoom #fit{font-size:11px}
+#traceLab #trBadge{left:12px;padding:5px 9px;font:600 10px var(--tr-mono);letter-spacing:.08em;pointer-events:none}
+#traceLab .tr-read{padding:4px 16px;min-height:34px;border-block:1px solid var(--rule);white-space:pre-wrap}
+#traceLab .tr-read button{min-height:24px;flex:none;color:var(--ice)}
+#traceLab #trPlot{padding:2px 16px 12px}
+#traceLab #trGraph{display:block;width:100%;height:clamp(44px,8vh,108px);cursor:crosshair}
+#traceLab #trDist{margin-left:auto}
+#instrumentStage #traceLab .figure-control{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;
+  align-content:stretch;min-height:0;overflow:hidden;scrollbar-gutter:auto;
+}
+#instrumentDialog[data-workspace-mode=focus] #instrumentStage #traceLab .figure-control{display:none!important}
+#traceLab .tr-source,#traceLab [data-panel]{padding:10px 17px 13px}
+#traceLab .tr-source .tr-caption{min-height:25px}
+#traceLab .tr-caption :is(button,a){padding:0;min-height:31px;color:var(--ice)}
+#traceLab #trStatus{font:500 12px/1.4 var(--tr-sans);color:var(--soft)}
+#traceLab #trStatus.warn{color:var(--amber)}
+#traceLab #trTabs{border-block:1px solid var(--rule)}
+#traceLab #trTabs button{flex:1;min-height:42px}
+#traceLab #trPages{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#415e6c transparent}
+#traceLab .tr-field{display:grid;grid-template-columns:1fr 32%;gap:8px}
+#instrumentStage #traceLab :is(select,input[type=number]){
+  width:100%;height:36px;min-height:36px;appearance:auto;padding:0 8px;color:var(--paper);
+  background:#102633;border:1px solid #3b5664;border-radius:2px;font:550 13px var(--tr-sans);
+}
+#instrumentStage #traceLab p{font:450 12px/1.5 var(--tr-sans);color:var(--soft);margin:7px 0}
+#traceLab #fwHist{width:100%;height:48px;display:block;background:#0b202c;cursor:crosshair}
+#traceLab label,#traceLab summary{display:block;color:var(--paper);font:550 13px/1.35 var(--tr-sans);margin:0;letter-spacing:0;text-transform:none}
+#traceLab label.tr-range,#traceLab #fwSplitWrap{margin:13px 0 0}
+#traceLab output{font:600 12px var(--tr-mono);color:var(--amber)}
+#traceLab .tr-range output{float:right}
+#traceLab input[type=range]{display:block;width:100%;padding:0;height:20px;margin:3px 0;accent-color:var(--ice)!important;cursor:pointer}
+#traceLab #fwThreshold{accent-color:var(--amber)!important}
+#traceLab details{margin:10px 0 0;padding-top:6px;border-top:1px solid var(--rule)}
+#traceLab summary{display:list-item;cursor:pointer;padding:8px 0;color:var(--ice)}
+#traceLab #trHelp{padding:4px 17px 14px;margin:0}
+#traceLab #trHelp summary{font-size:12px;color:var(--soft)}
+#traceLab #scale{margin-top:6px}
+#traceLab :is(#trList,#trExports) button{display:flex;justify-content:space-between;white-space:pre-wrap;width:100%;min-height:40px;border-bottom:1px solid var(--rule);padding:0;text-align:left;color:var(--paper)}
+#traceLab #trExports button{font:550 13px var(--tr-sans)}
+#traceLab #trExports b{color:var(--ice)}
+#traceLab .tr-metrics{display:grid;grid-template-columns:1fr .8fr 1.35fr;padding:12px 15px;gap:6px;border-top:1px solid var(--rule);background:#112736}
+#traceLab .tr-metrics div{font:500 10px var(--tr-mono);color:var(--soft);text-transform:uppercase}
+#traceLab .tr-metrics strong{display:block;font:650 clamp(13px,1.1vw,17px)/1.4 var(--tr-sans);letter-spacing:-.025em;margin-top:4px;color:var(--paper);font-variant-numeric:tabular-nums;text-transform:none;overflow-wrap:anywhere}
+#traceLab #fwCoverage{color:var(--amber)}
+#traceLab[data-busy=true] :is(#trRender,#trPlot,.tr-metrics){opacity:.46}
+@media(max-width:1040px){
+  #instrumentStage #traceLab{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(295px,55%) minmax(210px,1fr)!important;height:100%!important;overflow-y:auto!important}
+  #instrumentDialog[data-workspace-mode=focus] #instrumentStage #traceLab{grid-template-rows:minmax(0,1fr)!important}
+  #instrumentStage #traceLab .figure-control{grid-template-rows:auto auto auto auto;overflow:auto!important;display:block!important}
+  #traceLab .tr-source{padding:4px 14px 6px}
+  #traceLab #trTabs{position:sticky;top:0;z-index:1;background:#081821}
+  #traceLab #trPages{overflow:visible}
+  #traceLab .tr-metrics{position:sticky;bottom:0;padding:6px 14px}
+  #traceLab .tr-tools button,#traceLab #trTabs button{min-height:34px}
+  #traceLab #trGraph{height:38px}
+  #traceLab #trPlot{padding:0 12px 5px}
+}
+@media(max-width:630px){
+  #traceLab .tr-tools{padding:0 6px}
+  #traceLab .tr-tools .tr-row{width:100%}
+  #traceLab .tr-tools button{flex:1;padding:0 4px;white-space:nowrap}
+  #traceLab .tr-read{font-size:10px;padding:2px 9px;min-height:29px}
+  #traceLab .tr-caption,#traceLab .tr-caption b{font-size:10px}
+  #traceLab #trZoom,#traceLab #trBadge{bottom:3px}
+  #traceLab #trBadge{left:4px}
+  #traceLab #trZoom{right:4px}
+}
+@media(max-height:680px) and (min-width:1041px){
+  #traceLab #trGraph{height:36px}
+  #traceLab .tr-source{padding:3px 14px}
+  #traceLab .tr-metrics{padding:6px 14px}
+}
+#traceLab #fwSvg text{font-family:var(--tr-mono);font-weight:700;fill:#f0f6f7;stroke:#071720;stroke-width:2.6;paint-order:stroke fill}

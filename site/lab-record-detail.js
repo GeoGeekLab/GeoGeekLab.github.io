@@ -203,8 +203,8 @@
       detailLabel: 'INSTRUMENT NOTES',
       recordConditions: [
         ['input', 'Browser raster'],
-        ['output', 'SVG isolines'],
-        ['control', 'Threshold · levels · simplify'],
+        ['output', 'SVG · PNG · CSV · JSON'],
+        ['control', 'Field · threshold · region size'],
         ['space', 'Image coordinates']
       ],
       bodyHtml: `
@@ -213,7 +213,7 @@
             <div class="lab-record-block-label">PURPOSE</div>
             <div class="lab-record-copy">
               <h2>Test when a raster image begins to behave like a field.</h2>
-              <p>Image → Trace converts a browser raster into derived contours and vector traces. It makes the abstraction step visible instead of treating vectorization as a neutral export operation.</p>
+              <p>Draw a box around the area of interest. Pick a colour or separate light and dark pixels. Inspect the regions and move along a profile to check what the threshold kept.</p>
             </div>
           </section>
           <section class="lab-record-block">
@@ -221,8 +221,8 @@
             <div class="lab-record-facts">
               <div><span>INPUT</span><strong>Browser-loaded raster</strong></div>
               <div><span>DERIVATION</span><strong>Thresholded scalar interpretation</strong></div>
-              <div><span>OUTPUT</span><strong>SVG isolines / traces</strong></div>
-              <div><span>CONTROL</span><strong>Threshold · levels · simplify</strong></div>
+              <div><span>OUTPUT</span><strong>SVG · PNG · CSV · JSON</strong></div>
+              <div><span>CONTROL</span><strong>Field · threshold · region size</strong></div>
               <div><span>SPACE</span><strong>Image coordinates</strong></div>
               <div><span>RUNTIME</span><strong>Browser Canvas / SVG</strong></div>
             </div>
@@ -230,13 +230,13 @@
           <section class="lab-record-block">
             <div class="lab-record-block-label">METHOD</div>
             <div class="lab-record-copy">
-              <p>The workbench derives a field-like representation from pixel values, then exposes contour density and simplification as explicit controls. The output is a trace of the chosen transformation, not recovered geographic truth.</p>
+              <p>Auto uses Otsu’s method on the selected field. Regions connect along cell edges. Small regions can be removed before tracing. Each SVG region is a closed path, including its holes. Region and profile tables use the original image frame.</p>
             </div>
           </section>
           <section class="lab-record-block">
             <div class="lab-record-block-label">LIMITS</div>
             <div class="lab-record-copy">
-              <p>Image coordinates are not geographic coordinates. Threshold choice, raster resolution, antialiasing, noise, and line simplification can materially change the resulting geometry.</p>
+              <p>Image coordinates are not geographic coordinates. Large images are resampled. The analysis grid limits detail. A uniform scale is only appropriate for images with a known, constant pixel size.</p>
             </div>
           </section>
         </article>`

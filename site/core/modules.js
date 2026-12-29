@@ -131,7 +131,6 @@
       if (gameKinds.has(kind)) await loadScript('games.js');
       await loadScript('instruments.js?v=20261113b');
       quarantineLegacyPulseMount();
-      await loadScript('figure-instrument.js?v=20261001a');
     } else {
       quarantineLegacyPulseMount();
     }
@@ -148,9 +147,7 @@
       await loadScript(PULSE_OBSERVATION_LAB);
       if (!window.GeoPulseObservationLab) throw new Error('Pulse observation Lab failed to bind the unified data-supply contract.');
     }
-    if (kind === 'figure' && !window.GeoFigureWorkbench) await loadScript('figure-analysis-workbench.js?v=20261001c');
-    if (kind === 'figure' && !window.GeoFigureViewerV2) await loadScript('figure-viewer-v2.js?v=20261001d');
-    if (kind === 'figure' && !window.GeoFigureViewerV2Polish) await loadScript('figure-viewer-v2-polish.js?v=20261001e');
+    if (kind === 'figure' && !window.GeoFigureWorkbench) await loadModule('trace/workbench.js?v=20261229');
     if (kind === 'flow' && !window.GeoFlowLab) await loadScript('flow-lab.js?v=20261114-flow-v3-s6');
     if (kind === 'flow' && !window.GeoFlowLabPolish) await loadScript('flow-lab-polish.js?v=20261002b');
     if (kind === 'water' && !window.GeoGeekInstrumentMounts?.water) {
@@ -196,7 +193,7 @@
       (kind === 'earth' && !window.GeoEarthTemporalLab) ||
       (kind === 'pulse' && !window.GeoPulseObservationLab) ||
       (kind === 'flow' && (!window.GeoFlowLab || !window.GeoFlowLabPolish)) ||
-      (kind === 'figure' && (!window.GeoFigureWorkbench || !window.GeoFigureViewerV2 || !window.GeoFigureViewerV2Polish)) ||
+      (kind === 'figure' && !window.GeoFigureWorkbench) ||
       (kind === 'water' && !window.GeoGeekInstrumentMounts?.water);
     if (window.GeoInstruments && !enhancementNeeded) return;
     event.preventDefault();
