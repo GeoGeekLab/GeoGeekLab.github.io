@@ -119,3 +119,50 @@
   #traceLab .tr-metrics{padding:6px 14px}
 }
 #traceLab #fwSvg text{font-family:var(--tr-mono);font-weight:700;fill:#f0f6f7;stroke:#071720;stroke-width:2.6;paint-order:stroke fill}
+
+/* The Lab shell can hide its second row. Keep the stage in row 3 so that
+   intrinsic panel heights cannot move the raster or its pointer targets. */
+html:has(#instrumentDialog[open][data-instrument-kind="figure"]){overflow:hidden!important}
+#instrumentDialog[data-instrument-kind="figure"]{width:100%!important;overflow:hidden!important}
+#instrumentDialog[data-instrument-kind="figure"] .instrument-shell{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto auto minmax(0,1fr) auto!important;
+  overflow:hidden;
+}
+#instrumentDialog[data-instrument-kind="figure"] .instrument-meta{display:none!important;grid-row:2}
+#instrumentDialog[data-instrument-kind="figure"] #instrumentStage{grid-row:3;min-height:0}
+#instrumentDialog[data-instrument-kind="figure"] .instrument-foot{grid-row:4}
+#instrumentDialog[data-instrument-kind="figure"] #instrumentReadout{display:none!important}
+#instrumentDialog #traceUnits{color:var(--gc-ash,#afc4ce);font:600 10px/1.3 var(--font-mono,monospace);letter-spacing:.04em}
+#instrumentStage #traceLab #trProvenance{display:none;margin:10px 17px 0;overflow-wrap:anywhere}
+#instrumentDialog[data-workspace-mode="inspect"] #instrumentStage #traceLab #trProvenance{display:block}
+@media(min-width:1101px) and (min-height:690px){
+  #instrumentDialog[data-instrument-kind="figure"][data-workspace-mode="inspect"] .instrument-meta{
+    display:grid!important;grid-template-columns:minmax(270px,.75fr) minmax(580px,1.5fr);
+  }
+}
+#traceLab .tr-chart{display:grid;grid-template-columns:25px minmax(0,1fr)}
+#traceLab .tr-chart>div{display:flex;flex-direction:column;justify-content:space-between;font:500 10px/1 var(--tr-mono);color:var(--soft)}
+#traceLab #trDist{font-variant-numeric:tabular-nums;white-space:nowrap}
+#traceLab #trSelected{
+  scroll-margin-block:45px 66px;border-block:1px solid var(--rule);
+  background:#102633;padding:4px 10px;
+}
+#traceLab #trSelected button,#traceLab #trPager button{color:var(--ice);padding-inline:2px}
+#traceLab #trPager{color:var(--soft);font:500 11px/1 var(--tr-mono);padding-block:4px}
+#traceLab #trList button{display:grid;grid-template-columns:1fr 1.9fr 1.1fr;gap:6px;overflow-wrap:anywhere}
+#traceLab #trList button span:last-child{text-align:right}
+#traceLab #trList button[aria-pressed=true]{color:var(--ice)}
+#traceLab #trList button:hover{text-decoration:none;color:var(--ice)}
+@media(max-width:1040px){
+  #traceLab .figure-control{scroll-padding-block:40px 60px}
+  #traceLab #trSelected{scroll-margin-block:0}
+  #traceLab #trSelected .tr-row button{min-height:40px}
+  #traceLab #trTabs{z-index:2}
+}
+@media(max-width:480px){
+  #traceLab #trDist{font-size:9px}
+  #instrumentDialog #traceUnits{font-size:9px}
+  #traceLab .tr-caption{gap:4px}
+  #traceLab #trPlot{padding-inline:8px}
+}

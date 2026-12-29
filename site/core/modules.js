@@ -147,7 +147,7 @@
       await loadScript(PULSE_OBSERVATION_LAB);
       if (!window.GeoPulseObservationLab) throw new Error('Pulse observation Lab failed to bind the unified data-supply contract.');
     }
-    if (kind === 'figure' && !window.GeoFigureWorkbench) await loadModule('trace/workbench.js?v=20261229');
+    if (kind === 'figure' && !window.GeoFigureWorkbench) await loadModule('trace/workbench.js?v=20261229b');
     if (kind === 'flow' && !window.GeoFlowLab) await loadScript('flow-lab.js?v=20261114-flow-v3-s6');
     if (kind === 'flow' && !window.GeoFlowLabPolish) await loadScript('flow-lab-polish.js?v=20261002b');
     if (kind === 'water' && !window.GeoGeekInstrumentMounts?.water) {

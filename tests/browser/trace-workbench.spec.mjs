@@ -27,6 +27,23 @@ test('Image → Trace measures known areas, exports real files and restores a re
     const [download]=await Promise.all([page.waitForEvent('download'),page.locator(selector).click()]);
     return readFile(await download.path());
   };
+  await expect(page.locator('#traceUnits')).toContainText('2 m per source px');
+  await page.locator('#trList [data-region="2"] span').first().click();
+  await expect(page.locator('#regionLabel')).toContainText('64 m²');
+  const one=(await file('#regionSvg')).toString();
+  expect(one.match(/<path /g)).toHaveLength(1);
+  expect(one).toContain('id="region-2"');
+  const table=(await file('#regionCsv')).toString().trim().split('\r\n');
+  expect(table).toHaveLength(2);
+  expect(table[1]).toMatch(/^2,16,16,64,/);
+  const selectedMask=await file('#regionMask');
+  const white=await page.evaluate(async encoded=>{
+    const bitmap=await createImageBitmap(await (await fetch('data:image/png;base64,'+encoded)).blob());
+    const canvas=document.createElement('canvas');
+    const c=canvas.getContext('2d');c.drawImage(bitmap,0,0);
+    return c.getImageData(0,0,24,16).data.filter((v,i)=>i%4===0&&v===255).length;
+  },selectedMask.toString('base64'));
+  expect(white).toBe(16);
   await page.locator('#saveTab').click();
   const csv=(await file('#saveRegions')).toString().split('\r\n');
   expect(csv[1]).toMatch(/^1,64,64,256,/);
@@ -59,4 +76,27 @@ test('Image → Trace measures known areas, exports real files and restores a re
   await page.locator('#trClear').click();
   await ready();
   await expect(page.locator('#trCount')).toHaveText('2');
+});
+
+test('Trace keeps the frame stable and makes every region available',async({page,isMobile})=>{
+  await page.goto('/lab.html?instrument=figure',{waitUntil:'domcontentloaded'});
+  await expect(page.locator('#traceLab')).toHaveAttribute('data-busy','false',{timeout:15000});
+  const frame=page.locator('#fwFrame');
+  await expect(frame).toBeVisible();
+  await expect(page.locator('#traceUnits')).toContainText('UNCALIBRATED');
+  const height=await frame.evaluate(n=>n.clientHeight);
+  await page.locator('#regionTab').click();
+  await page.locator('#nextRegions').click();
+  await expect(page.locator('#trRange')).toContainText('9–16');
+  await page.locator('#saveTab').click();
+  await expect.poll(()=>frame.evaluate(n=>n.clientHeight)).toBe(height);
+  await page.locator('#extractTab').click();
+  if(!isMobile){
+    await page.locator('#trGraph').hover();
+    await expect(page.locator('#trDist')).toContainText('A +');
+    await page.locator('.instrument-workspace-modes button[data-workspace-mode="inspect"]').click();
+    await expect(page.locator('#trProvenance')).toContainText('Generated');
+    await expect(page.locator('#trProvenance')).toBeVisible();
+    await expect(page.locator('#instrumentDescription')).toBeVisible();
+  }
 });

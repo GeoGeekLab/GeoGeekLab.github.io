@@ -39,7 +39,10 @@ const markup=`
     <div class="tr-read"><span id="fwRead"></span>${btn('trClear','Full extent')}</div>
     <div id="trPlot">
       <div class="tr-caption"><b>A — B &nbsp; / &nbsp; PROFILE</b><span id="trDist"></span>${btn('profileCsv','CSV ↓','aria-label="Download profile CSV"')}</div>
-      <canvas id="trGraph" aria-label="Field values along A to B"></canvas>
+      <div class="tr-chart">
+        <div aria-hidden="true"><span>255</span><span>0</span></div>
+        <canvas id="trGraph" aria-label="Field values along A to B"></canvas>
+      </div>
     </div>
   </section>
   <aside class="figure-control" aria-label="Trace controls">
@@ -53,6 +56,7 @@ const markup=`
       ${btn('extractTab','Extract','data-page="extract"')}${btn('regionTab','Regions','data-page="regions"')}${btn('saveTab','Export ↓','data-page="export"')}
     </div>
     <div id="trPages">
+      <p id="trProvenance"></p>
       <section data-panel="extract">
         <div class="tr-caption"><b>02 &nbsp; / &nbsp; FIELD</b>${btn('fwReset','Reset')}</div>
         <div class="tr-field"><select id="fwFields" aria-label="Scalar field">${Object.entries(fields).map(([id,[title]])=>'<option value="'+id+'">'+title+'</option>').join('')}</select>
@@ -74,6 +78,16 @@ const markup=`
         <label class="tr-scale">Metres per original pixel<input type="number" id="scale" min="0" step="any" placeholder="Optional"></label>
         <p>Use only for a uniform, known scale with square pixels. Area and distance are estimates.</p>
         <p id="trExtent"></p>
+        <div id="trSelected" hidden>
+          <div class="tr-caption"><b id="regionLabel"></b>${btn('trDeselect','Clear')}</div>
+          <p id="regionInfo"></p>
+          <div class="tr-row" aria-label="Export selected region" role="group">
+            ${btn('regionSvg','SVG ↓')}${btn('regionMask','Mask ↓')}${btn('regionCsv','CSV ↓')}
+          </div>
+        </div>
+        <div class="tr-row" id="trPager" hidden>
+          ${btn('prevRegions','← Prev')}<span id="trRange"></span>${btn('nextRegions','Next →')}
+        </div>
         <div id="trList"></div>
         <p id="trMore"></p>
       </section>
@@ -89,7 +103,7 @@ const markup=`
           ${btn('readJson','Restore settings <b>JSON ↑</b>')}
           <input id="jsonFile" type="file" hidden accept=".json,application/json">
         </div>
-        <p>SVG uses original image coordinates. PNG uses the analysis grid. White = kept, black = excluded, transparent = outside the box or no data.</p>
+        <p>These exports cover all kept regions. For one region, select it in Regions. SVG uses original image coordinates. PNG uses the analysis grid. White = kept, black = excluded, transparent = outside the box or no data.</p>
         <p>Restore JSON with the same image open. It contains settings and source information, without image data.</p>
       </section>
       <details id="trHelp"><summary>Method &amp; shortcuts</summary>
@@ -107,7 +121,7 @@ const markup=`
 
 const style=document.createElement('link');
 style.rel='stylesheet';
-style.href=new URL('./workbench.css?v=1',import.meta.url).href;
+style.href=new URL('./workbench.css?v=2',import.meta.url).href;
 document.head.append(style);
 
 export function mount({stage,signal=new AbortController().signal}){
@@ -121,6 +135,12 @@ export function mount({stage,signal=new AbortController().signal}){
   const canvas=$('fwCanvas'),render=$('trRender'),frame=$('fwFrame'),viewport=$('fwViewport');
   const worker=new Worker(new URL('./worker.js?v=1',import.meta.url),{type:'module'});
   let img,grid,result,samples=[],source,original,sx,sy,settings,active=0,gen=0,seq=0,pending=false;
+  const footer=stage.parentElement.querySelector('.instrument-foot');
+  const units=document.createElement('span');
+  units.id='traceUnits';
+  footer?.prepend(units);
+  let first=0;
+  const pageSize=8;
   let view='compare',tool='pan',page='extract',zoom=1,dx=0,dy=0,split=50,drag,anchor;
   let timer,loading=false,running=false,dirty=false,newImage=false,stopped=false;
   const w=()=>img.width,h=()=>img.height,full=()=>[0,0,w(),h()];
@@ -135,6 +155,7 @@ export function mount({stage,signal=new AbortController().signal}){
     page=next;pressed('trTabs','page',page);
     for(const panel of root.querySelectorAll('[data-panel]'))panel.hidden=panel.dataset.panel!==page;
     $('trPages').scrollTop=0;
+    if(next==='regions'&&active)$('trSelected').scrollIntoView({block:'nearest'});
   }
   const hint=()=>({pan:'Probe a cell · drag to pan · scroll to zoom',line:'Drag A → B to sample a profile',box:'Drag a box to restrict the analysis',pick:'Select a pixel to match its colour'})[tool];
   function choose(next){
@@ -170,11 +191,12 @@ export function mount({stage,signal=new AbortController().signal}){
     worker.postMessage({id:seq,source:newImage?img:null,settings});newImage=false;
   }
   function calculate(){
-    active=0;seq++;pending=dirty=true;
+    first=active=0;$('trSelected').hidden=true;seq++;pending=dirty=true;
     sync();lock();status('Tracing…');clearTimeout(timer);timer=setTimeout(dispatch,45);
   }
   function lock(){
     const busy=pending||loading||!result;
+    $('trSelected').inert=$('trPager').inert=$('trList').inert=busy;
     for(const b of root.querySelectorAll('#trExports button,#profileCsv,#regionsCsv'))b.disabled=busy;
     $('fwExportPng').disabled=busy||!result.paths;
     $('fwExportSvg').disabled=busy||result.limited||!result.paths?.size;
@@ -227,10 +249,10 @@ export function mount({stage,signal=new AbortController().signal}){
       attr(id,{x:clamp(u+.5+radius*2,0,w()-radius*3),y:clamp(v+.5-radius*2,radius*3,h()),'font-size':radius*3});
     }
   }
-  function mask(ctx,binary){
+  function mask(ctx,binary,only=0){
     const out=ctx.createImageData(w(),h()),[x,y,r,b]=settings.box;
     for(let j=y;j<b;j++)for(let i=j*w()+x;i<j*w()+r;i++)if(grid.valid[i]){
-      const k=i*4, on=result.labels[i]>0;
+      const k=i*4, on=only ? result.labels[i]===only : result.labels[i]>0;
       out.data[k]=out.data[k+1]=out.data[k+2]=on?255:0;
       out.data[k+3]=255;
     }
@@ -282,23 +304,54 @@ export function mount({stage,signal=new AbortController().signal}){
   }
   function measure(){
     if(!result||pending)return;
-    const {pixels,count,stats,labels,regions}=result;
+    const {pixels,count,stats,labels}=result;
     $('fwCoverage').textContent=stats.n?fmt(pixels/stats.n*100,2)+'%':'—';
     $('trCount').textContent=fmt(count);$('trArea').textContent=area(pixels);
     const [x,y,r,b]=settings.box;
     $('trExtent').textContent=fmt(pixels)+' of '+fmt(stats.n)+' valid cells · box '+(r-x)+' × '+(b-y)+' · largest first';
+    units.textContent=settings.scale?'INPUT SCALE / '+settings.scale+' m per source px':'IMAGE SPACE / UNCALIBRATED';
+    const info=conditions?.querySelector('dd');
+    if(info)info.textContent=source.id==='local'?'Local · '+source.width+' × '+source.height:source.name;
+    regionList();
+    samples=transect(img,grid.values,grid.valid,labels,settings.line,sx,sy);
+    profileLabel();graph();
+  }
+  function regionList(){
+    const {count,regions,paths}=result;
+    const current=regions.find(r=>r.id===active);
+    $('trSelected').hidden=!current;
+    if(current){
+      $('regionLabel').textContent='REGION '+active+'  /  '+area(current.pixels);
+      $('regionInfo').textContent='Centre ('+fmt(current.x*sx)+', '+fmt(current.y*sy)+') px · mean '+fmt(current.mean);
+      $('regionSvg').disabled=!paths?.has(active);
+    }
+    $('trPager').hidden=regions.length<=pageSize;
+    $('prevRegions').disabled=first===0;
+    $('nextRegions').disabled=first+pageSize>=count;
+    $('trRange').textContent=(first+1)+'–'+Math.min(first+pageSize,count)+' of '+count;
     const list=$('trList');list.replaceChildren();
-    for(const row of regions.slice(0,8)){
+    for(const row of regions.slice(first,first+pageSize)){
       const b=document.createElement('button');b.type='button';b.dataset.region=row.id;
-      b.textContent='#'+row.id+'    '+area(row.pixels)+'    μ '+fmt(row.mean);
+      for(const v of ['#'+row.id,area(row.pixels),'μ '+fmt(row.mean)]){
+        const label=document.createElement('span');label.textContent=v;b.appendChild(label);
+      }
       b.setAttribute('aria-pressed',String(active===row.id));list.appendChild(b);
     }
     $('trMore').textContent=count>30000?'Region table exceeds 30,000 rows. Filter small regions.':
-      !count?'No regions. Adjust the cut.':(count>8?'Top 8 shown. CSV includes all '+fmt(count)+'. ':'')+'Select a row to highlight its boundary.';
-    samples=transect(img,grid.values,grid.valid,labels,settings.line,sx,sy);
-    const d=samples.at(-1).d;
-    $('trDist').textContent=fmt(d*(settings.scale||1),2)+(settings.scale?' m':' px')+' · '+samples.length+' samples';
-    graph();
+      !count?'No regions. Adjust the cut.':'Select a region on the image or in the list to export it separately.';
+  }
+  function turnPage(delta){
+    if(!result||pending||loading)return;
+    first+=delta*pageSize;regionList();
+  }
+  $('prevRegions').onclick=()=>turnPage(-1);
+  $('nextRegions').onclick=()=>turnPage(1);
+  $('trDeselect').onclick=()=>selectRegion(active);
+  const distance=d=>fmt(d*(settings.scale||1),2)+(settings.scale?' m':' px');
+  function profileLabel(p){
+    if(!samples.length)return;
+    $('trDist').textContent=p?'A + '+distance(p.d)+' · '+(p.v===null?'No data':'F '+p.v):
+      distance(samples.at(-1).d)+' · '+samples.length+' samples';
   }
   function graph(index=-1){
     const g=$('trGraph'),W=g.width=Math.max(100,g.clientWidth*2),H=g.height=Math.max(48,g.clientHeight*2);
@@ -319,12 +372,21 @@ export function mount({stage,signal=new AbortController().signal}){
     if(index>=0){c.fillStyle='#fff';c.fillRect(px(index),0,2,H);}
   }
   function selectRegion(id){
+    if(!result||pending||loading)return;
     active=active===id?0:id;
+    if(active){
+      const rank=result.regions.findIndex(row=>row.id===active);
+      first=rank<0?0:Math.floor(rank/pageSize)*pageSize;
+    }
     if(view!=='overlay')setView('overlay');else paint();
-    measure();
+    regionList();
+    $('trPages').scrollTop=0;
+    if(active&&page==='regions'&&$('trSelected').offsetParent){
+      $('trSelected').scrollIntoView({block:'nearest'});
+    }
   }
   $('trList').onclick=e=>{
-    const id=Number(e.target.dataset.region);if(id&&!pending)selectRegion(id);
+    const id=Number(e.target.closest('button')?.dataset.region);if(id&&!pending)selectRegion(id);
   };
   const point=e=>{
     const r=frame.getBoundingClientRect();
@@ -345,9 +407,9 @@ export function mount({stage,signal=new AbortController().signal}){
     if(!samples.length||pending)return;
     const r=$('trGraph').getBoundingClientRect();
     const i=clamp(Math.round((e.clientX-r.left)/r.width*(samples.length-1)),0,samples.length-1),p=samples[i];
-    probe([Math.floor(p.x/sx),Math.floor(p.y/sy)]);graph(i);
+    probe([Math.floor(p.x/sx),Math.floor(p.y/sy)]);profileLabel(p);graph(i);
   };
-  $('trGraph').onpointerleave=()=>{leave();graph();};
+  $('trGraph').onpointerleave=()=>{leave();profileLabel();graph();};
   function boxFor([x,y],[a,b]){
     return [Math.min(x,a),Math.min(y,b),Math.max(x,a)+1,Math.max(y,b)+1];
   }
@@ -453,6 +515,7 @@ export function mount({stage,signal=new AbortController().signal}){
     $('fwSource').hidden=!scene?.page;
     if(scene?.page)$('fwSource').href=scene.page;
     $('fwScene').title=scene?.description||name;
+    $('trProvenance').textContent=(scene?.description||'Local raster · '+name)+' Use image coordinates unless a uniform pixel scale is known.';
     $('fwSize').textContent=W+' × '+H+(sx!==1||sy!==1?' → '+w()+' × '+h():' px');
     reset();
   }
@@ -521,24 +584,38 @@ export function mount({stage,signal=new AbortController().signal}){
     exportCsv('profile',['distance_px','distance_m','x_px','y_px','r','g','b','value','region_id'],samples.map(p=>
       [p.d,s?p.d*s:'',p.x,p.y,...(p.v===null?['','','']:p.rgb),p.v,p.id]));
   };
-  $('saveRegions').onclick=$('regionsCsv').onclick=()=>{
+  const filename=(only,kind)=>only?'region-'+only:kind;
+  function regionCsv(only=0){
     const s=settings.scale;
-    exportCsv('regions',['region_id','grid_cells','area_px2','area_m2','centroid_x_px','centroid_y_px','mean_value','left_px','top_px','right_px','bottom_px'],
-      result.regions.map(r=>[r.id,r.pixels,r.pixels*sx*sy,s?r.pixels*sx*sy*s*s:'',r.x*sx,r.y*sy,r.mean,...r.box.map((v,i)=>v*(i%2?sy:sx))]));
+    exportCsv(filename(only,'regions'),['region_id','grid_cells','area_px2','area_m2','centroid_x_px','centroid_y_px','mean_value','left_px','top_px','right_px','bottom_px'],
+      result.regions.filter(r=>!only||r.id===only).map(r=>[r.id,r.pixels,r.pixels*sx*sy,s?r.pixels*sx*sy*s*s:'',r.x*sx,r.y*sy,r.mean,...r.box.map((v,i)=>v*(i%2?sy:sx))]));
   };
-  $('fwExportSvg').onclick=()=>{
+  $('saveRegions').onclick=$('regionsCsv').onclick=()=>regionCsv();
+  $('regionCsv').onclick=()=>regionCsv(active);
+  function regionSvg(only=0){
     const {width,height}=source;
-    const meta=JSON.stringify(manifest()).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+    const data=manifest();
+    if(only){
+      data.regionId=only;
+      data.kept=result.regions.find(row=>row.id===only).pixels;
+      data.count=1;
+    }
+    const paths=only?[[only,result.paths.get(only)]]:[...result.paths];
+    const guides=only?[]:result.extra;
+    const meta=JSON.stringify(data).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
     const xml=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
 <metadata>${meta}</metadata><g transform="scale(${sx} ${sy})" fill="none" fill-rule="evenodd" stroke-linejoin="round">
-<g id="guides" stroke="#568299" stroke-width=".7">${result.extra.map(l=>'<path data-cut="'+l.cut+'" d="'+l.d+'"/>').join('')}</g>
-<g id="regions" data-cut="${result.cut}" stroke="#b25e20" stroke-width="1">${[...result.paths].map(([id,d])=>'<path id="region-'+id+'" d="'+d+'"/>').join('')}</g></g></svg>`;
-    download('regions.svg',xml,'image/svg+xml');
+<g id="guides" stroke="#568299" stroke-width=".7">${guides.map(l=>'<path data-cut="'+l.cut+'" d="'+l.d+'"/>').join('')}</g>
+<g id="regions" data-cut="${result.cut}" stroke="#b25e20" stroke-width="1">${paths.map(([id,d])=>'<path id="region-'+id+'" d="'+d+'"/>').join('')}</g></g></svg>`;
+    download(filename(only,'regions')+'.svg',xml,'image/svg+xml');
   };
-  function png(binary){
+  $('fwExportSvg').onclick=()=>regionSvg();
+  $('regionSvg').onclick=()=>regionSvg(active);
+  $('regionMask').onclick=()=>png(true,active);
+  function png(binary,only=0){
     const c=document.createElement('canvas');c.width=w();c.height=h();
-    const ctx=c.getContext('2d');if(binary)mask(ctx,true);else draw(ctx,'overlay',0);
-    c.toBlob(blob=>download(binary?'mask.png':'overlay.png',blob),'image/png');
+    const ctx=c.getContext('2d');if(binary)mask(ctx,true,only);else draw(ctx,'overlay',0);
+    c.toBlob(blob=>download(binary?filename(only,'mask')+'.png':'overlay.png',blob),'image/png');
   }
   $('fwExportPng').onclick=()=>png(false);
   $('maskPng').onclick=()=>png(true);
@@ -568,7 +645,7 @@ export function mount({stage,signal=new AbortController().signal}){
   function cleanup(){
     if(stopped)return;
     stopped=true;controller?.abort();clearTimeout(timer);worker.terminate();observer.disconnect();
-    document.removeEventListener('paste',paste);root.remove();
+    units.remove();document.removeEventListener('paste',paste);root.remove();
   }
   signal.addEventListener('abort',cleanup,{once:true});
   open(null,'delta');
