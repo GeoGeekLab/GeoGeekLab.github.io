@@ -139,8 +139,8 @@
     dock.setAttribute('aria-label', 'Primary');
     const items = [
       ['/', 'Home', 'home'],
-      ['field-notes.html', 'Field Notes', 'notes'],
       ['lab.html', 'Lab', 'lab'],
+      ['field-notes.html', 'Field Notes', 'notes'],
       ['atlas.html', 'Atlas', 'atlas'],
       ['elsewhere.html', 'Elsewhere', 'elsewhere']
     ];

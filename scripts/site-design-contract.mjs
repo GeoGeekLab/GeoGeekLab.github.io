@@ -2,8 +2,8 @@ import { SITE_ASSET_RELEASE, LAB_DOCUMENT_RELEASE } from './site-release-contrac
 
 const origin = 'https://geogeeklab.github.io/';
 const destinations = new Map([
-  ['index.html', 'Home'], ['field-notes.html', 'Field Notes'],
-  ['lab.html', 'Lab'], ['atlas.html', 'Atlas'], ['elsewhere.html', 'Elsewhere'],
+  ['index.html', 'Home'], ['lab.html', 'Lab'], ['field-notes.html', 'Field Notes'],
+  ['atlas.html', 'Atlas'], ['elsewhere.html', 'Elsewhere'],
 ]);
 const themeRelease = SITE_ASSET_RELEASE + '-theme2';
 const atlasAssets = /^\/(?:atlas\/atlas-v2\.js|round3-accessibility\.js)$/;
@@ -13,7 +13,7 @@ const brandIcons = [
   '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=weiji1">'
 ].join('\n');
 const themeAssets = /^\/(?:design-tokens|geo-interactions|coordinates-field|elsewhere-page|lab-optimization|stories\/geospatial-ai-limits\/style)\.css$/;
-const entryAssets = /^\/(?:(?:app|ux-refinements|geo-interactions|runtime-stability|core\/site-model)\.js|(?:styles(?:\.base)?|ux-refinements|atlas-page)\.css)$/;
+const entryAssets = /^\/(?:(?:app|geo-interactions|runtime-stability|core\/site-model)\.js|(?:styles(?:\.base)?|ux-refinements|atlas-page)\.css)$/;
 const attr = (tag, name) => tag.match(new RegExp(`\\s${name}\\s*=\\s*(["'])(.*?)\\1`, 'i'))?.[2];
 const setAttr = (tag, name, value) => tag.replace(new RegExp(`(\\s${name}\\s*=\\s*)(["'])(.*?)\\2`, 'i'), (_match, prefix, quote) => `${prefix}${quote}${value}${quote}`);
 
@@ -74,22 +74,33 @@ export function normalizePageDesign(html, relative = 'index.html') {
   });
   html = html.replace(/(<nav\b[^>]*>)([\s\S]*?)(<\/nav>)/gi, (nav, open, links, close) => {
     if (attr(open, 'id') !== 'primaryNav' && !(attr(open, 'class') || '').split(/\s+/).includes('nav-links')) return nav;
-    const normalized = links.replace(/(<a\b[^>]*>)([\s\S]*?)(<\/a>)/gi, (link, tag, label, end) => {
+    // Reorder whole links so keyboard order and current-page markers follow the visible navigation.
+    const parts = links.split(/(<a\b[^>]*>[\s\S]*?<\/a>)/gi);
+    const slots = [];
+    const items = new Map();
+    for (let i = 1; i < parts.length; i += 2) {
+      let tag = parts[i].match(/^<a\b[^>]*>/i)[0];
       const href = attr(tag, 'href');
       const url = href && localUrl(href);
       const name = url?.pathname.split('/').at(-1);
-      if (!destinations.has(name)) return link;
+      if (!destinations.has(name) || items.has(name)) continue;
       if (collection === name && !attr(tag, 'aria-current')) tag = tag.replace('>', ' aria-current="page">');
       const destination = name === 'lab.html' ? `/lab.html?release=${LAB_DOCUMENT_RELEASE}` : name;
-      return `${setAttr(tag, 'href', destination)}${destinations.get(name)}${end}`;
-    });
-    return `${open}${normalized}${close}`;
+      slots.push(i);
+      items.set(name, `${setAttr(tag, 'href', destination)}${destinations.get(name)}</a>`);
+    }
+    for (const name of destinations.keys()) {
+      if (items.has(name)) parts[slots.shift()] = items.get(name);
+    }
+    return `${open}${parts.join('')}${close}`;
   });
   html = html.replace(/<(?:script|link)\b[^>]*>/gi, tag => {
     for (const name of ['src', 'data-idle-src', 'href']) {
       const raw = attr(tag, name);
       const url = raw && localUrl(raw);
-      if (url && entryAssets.test(url.pathname)) {
+      if (url?.pathname === '/ux-refinements.js') {
+        tag = setAttr(tag, name, '/ux-refinements.js?v=nav20261230');
+      } else if (url && entryAssets.test(url.pathname)) {
         tag = setAttr(tag, name, `${url.pathname}?v=entry20261227`);
       } else if (relative === 'atlas.html' && url && atlasAssets.test(url.pathname)) tag = setAttr(tag, name, `${url.pathname}?v=atlas20261227`);
       else if (url && themeAssets.test(url.pathname)) tag = setAttr(tag, name, `${url.pathname}?v=${themeRelease}`);

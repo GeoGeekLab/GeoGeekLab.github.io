@@ -165,9 +165,9 @@ html[data-gg-colour="observatory"] .hero-actions a{
   background:transparent;color:var(--gc-ivory);border-color:transparent;box-shadow:none;filter:none;
   text-shadow:0 0 2px var(--gc-night),0 1px 3px var(--gc-night),0 1px 8px var(--gc-night)
 }
-html[data-gg-colour="observatory"] .hero-actions .action-primary{color:var(--gc-horizon)}
 html[data-gg-colour="observatory"] .hero-actions a:is(:hover,:focus-visible){color:var(--gc-glow);border-bottom-color:currentColor}
 html[data-gg-colour="observatory"] .hero-actions a:active{color:var(--gc-cinder)}
+html[data-gg-colour="observatory"] .hero-actions a.action-primary{color:#fff}
 html[data-gg-colour="observatory"] .hero-actions a .touch-ripple{display:none}
 html[data-gg-colour="observatory"] #frame-03.v12-commons{
   --atlas-void:var(--gc-night);--atlas-sea-top:var(--gc-sea);--atlas-sea-mid:var(--gc-sea);--atlas-sea-bottom:var(--gc-sea);

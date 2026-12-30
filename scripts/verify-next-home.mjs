@@ -40,6 +40,9 @@ try {
       assert.equal(await page.locator('html').getAttribute('data-geogeek-edition'),'next-v1');
       assert.equal(await page.locator('html').getAttribute('data-gg-colour'), 'observatory');
       if (route === '/' && width >= 768) {
+        const labColors = await page.locator('.hero-actions .action-primary').evaluate(link =>
+          [link, link.querySelector('.arrow')].map(el => getComputedStyle(el).color));
+        assert.deepEqual(labColors, ['rgb(255, 255, 255)', 'rgb(255, 255, 255)'], 'Explore the Lab text and arrow');
         for (const selector of ['.action-primary', '.action-secondary']) {
           const action = page.locator('.hero-actions ' + selector);
           await assertTransparent(action);
