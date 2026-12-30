@@ -1,7 +1,7 @@
 import {test, expect} from '@playwright/test';
 
 test('document navigation keeps its targets, readable palette and one current rule', async ({page}) => {
-  for (const route of ['field-notes','lab','atlas','elsewhere']) {
+  for (const route of ['lab','field-notes','atlas','elsewhere']) {
     await page.goto('/' + route + '.html', {waitUntil:'domcontentloaded'});
     await expect(page.locator('html')).toHaveAttribute('data-geogeek-boot','ready');
     const bar = page.locator('header.site-nav');
@@ -16,7 +16,7 @@ test('document navigation keeps its targets, readable palette and one current ru
     }
     const links = bar.locator('.nav-links a');
     expect(await links.evaluateAll(nodes=>nodes.map(a=>a.pathname))).toEqual([
-      '/field-notes.html','/lab.html','/atlas.html','/elsewhere.html'
+      '/lab.html','/field-notes.html','/atlas.html','/elsewhere.html'
     ]);
     const current = bar.locator('a[aria-current="page"]');
     expect(await current.evaluate(a=>a.pathname)).toBe('/' + route + '.html');
